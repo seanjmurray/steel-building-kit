@@ -2,7 +2,7 @@
 
 A mod for **Dirt Town** by **Taco's Mods**. Set the footings, crane every piece into place, bolt it on. Then run the site: quarries, belts that load your trucks, a steelworks, oil, coal, and a power grid. Works in multiplayer.
 
-![Ramps and sloped roofs](images/ramps_and_roofs_preview.png)
+![A haul truck on the large scale](images/haul_truck_on_the_scale.jpg)
 
 ## Get it
 
@@ -11,6 +11,15 @@ Download the finished mod from its [Nexus page](https://www.nexusmods.com/dirtto
 You need the [Dirt Town Mod Loader](https://www.nexusmods.com/dirttown/mods/87) and [CZ Site Build](https://www.nexusmods.com/dirttown/mods/550). CZ Concrete Works is optional, for poured foundations, floors and walls.
 
 Install steps and the manual: [the kit](docs/README_STEEL_KIT.txt), [the grid and machines](docs/README_GRID.txt). What changed: [CHANGELOG](CHANGELOG.md).
+
+## Pictures
+
+| | |
+|---|---|
+| ![Cable bridge](images/cable_bridge.jpg) Look at a piece and bolt it | ![Floor form](images/poured_floor.jpg) Pour your own floors |
+| ![Showcase map](images/showcase_from_above.jpg) The optional showcase map | ![Ramps and roofs](images/ramps_and_roofs_preview.png) Ramps and sloped roofs |
+
+Vehicles in the pictures are from the game or from other mods and are not included.
 
 ## Is my copy the real one?
 
