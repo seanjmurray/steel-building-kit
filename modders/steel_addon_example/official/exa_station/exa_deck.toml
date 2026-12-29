@@ -1,0 +1,21 @@
+name = "Compressor pad 8 x 4 m"
+
+[[body]]
+name = "body"
+part = "body"
+mass = 21000
+shape = [
+  { box = [4.4000, 0.4500, 2.1000], at = [0.2000, -0.1500, 0.0000] },
+]
+
+[model]
+file = "exa_deck.mesh"
+offset = [0.0, 0.0, 0.0]
+color = [0.86, 0.85, 0.80]
+trim = [0.23, 0.25, 0.27]
+
+[hooks]
+offset = [0.0, -0.2191, 0.4069]
+bar = [0.000, 0.600, 0.300]
+ear_x = 0.5115
+seat_radius = 0.0726

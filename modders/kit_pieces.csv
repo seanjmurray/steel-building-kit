@@ -1,0 +1,327 @@
+id,name,tab,price,kg,x_low,y_low,z_low,x_high,y_high,z_high,bolted_ends,pack
+stl_m_plate,Column anchor plate,Steel buildings,90,120,-0.36,-0.62,-0.36,0.36,0.01,0.36,0,stl_steel
+stl_m_slab,Ready-made bay 8 x 8 m,Steel buildings,1200,40000,-4.4,-0.9,-4.4,4.4,0.55,4.4,0,stl_steel
+stl_m_col,Column 5 m,Steel buildings,350,900,-0.4,0.0,-0.4,0.4,5.12,0.4,1,stl_steel
+stl_m_beam,Floor beam 8 m,Steel buildings,420,1100,-0.15,-0.0,-3.77,0.15,0.57,3.77,2,stl_steel
+stl_m_deck,Floor 8 x 8 m,Steel buildings,900,6500,-4.0,-0.07,-4.0,4.0,0.35,4.0,4,stl_steel
+stl_m_open,Floor with stair opening,Steel buildings,950,5200,-4.0,-0.03,-4.0,4.0,1.27,4.0,4,stl_steel
+stl_m_stair,"Stair, one storey",Steel buildings,600,1400,-0.95,0.0,-3.25,0.95,6.02,3.03,2,stl_steel
+stl_m_roof,Roof 8 x 8 m,Steel buildings,700,2600,-4.01,-0.07,-4.01,4.01,0.77,4.01,4,stl_steel
+stl_m_sky,Roof with skylights,Steel buildings,950,2900,-4.0,0.0,-4.0,4.0,0.51,4.0,4,stl_steel
+stl_m_wall,Wall 8 m,Steel buildings,380,1100,-3.78,0.0,-0.09,3.78,4.29,0.09,2,stl_steel
+stl_m_wall_a,Acoustic wall 8 m,Steel buildings,560,1300,-3.78,0.0,-0.09,3.78,4.29,0.09,2,stl_steel
+stl_m_win,Wall with windows,Steel buildings,480,1200,-3.78,0.0,-0.09,3.78,4.29,0.09,2,stl_steel
+stl_m_glass,Glass wall,Steel buildings,800,1500,-3.78,0.0,-0.09,3.78,4.29,0.09,2,stl_steel
+stl_m_gate,Wall with truck doorway,Steel buildings,650,1000,-3.78,0.0,-0.47,3.78,4.29,0.12,2,stl_steel
+stl_m_door,Wall with door,Steel buildings,520,1100,-3.78,0.0,-1.18,3.78,4.29,0.53,2,stl_steel
+stl_m_rail,Edge guard rail 8 m,Steel buildings,180,160,-3.8,0.0,-0.07,3.8,1.12,0.07,2,stl_steel
+stl_base,"Steel column bases, 14 m pair",Steel buildings,250,2000,-7.7,0.0,-0.7,7.7,0.31,0.7,0,stl_steel
+stl_colm,Steel column 10 m,Steel buildings,800,1300,-0.45,0.0,-0.45,0.6,10.0,0.45,1,stl_steel
+stl_truss,Roof truss 14.8 m,Steel buildings,1400,1400,-7.41,0.0,-0.28,7.41,1.76,0.28,2,stl_steel
+stl_eave,Eave beam 6 m,Steel buildings,350,300,-0.12,-0.0,-2.99,0.12,0.56,2.99,2,stl_steel
+stl_roof,Roof panel 7.4 x 6 m,Steel buildings,800,700,-3.7,-0.03,-3.0,3.7,1.25,3.0,2,stl_steel
+stl_wall_side,Side wall sheet 6 x 3 m,Steel buildings,450,450,-2.99,0.0,-0.13,2.99,3.02,0.06,2,stl_steel
+stl_wall_end,Back wall sheet 14.8 x 3 m,Steel buildings,900,1000,-7.38,0.0,-0.13,7.38,3.02,0.06,2,stl_steel
+stl_gable,Gable end,Steel buildings,600,700,-7.38,0.0,-0.39,7.38,2.72,0.04,2,stl_steel
+stl_embed,"Cast-in bearing plates, 4 girders",Bridges,300,600,-4.85,-0.62,-0.45,4.85,0.03,0.45,0,stl_steel
+stl_embed2,"Cast-in bearing plates, 2 girders",Bridges,200,300,-2.15,-0.62,-0.45,2.15,0.03,0.45,0,stl_steel
+stl_girder_s,Bridge girder 6 m,Bridges,500,1300,-0.25,0.0,-2.98,0.25,0.8,2.98,2,stl_steel
+stl_girder,Bridge girder 12 m,Bridges,900,2500,-0.25,0.0,-5.98,0.25,0.8,5.98,2,stl_steel
+stl_girder_t,Truss girder 24 m,Bridges,2400,6500,-0.45,-1.26,-11.98,0.45,0.8,11.98,2,stl_steel
+stl_slab,Bridge deck slab 12 x 3 m,Bridges,700,5000,-6.0,0.0,-1.49,6.0,0.25,1.49,2,stl_steel
+stl_slab2,Bridge deck slab 6 x 3 m,Bridges,400,2500,-3.0,0.0,-1.49,3.0,0.25,1.49,2,stl_steel
+stl_rail_s,Bridge guard rail 6 m,Bridges,200,450,-0.2,0.0,-2.98,0.2,1.34,2.98,2,stl_steel
+stl_rail,Bridge guard rail 12 m,Bridges,350,900,-0.2,0.0,-5.98,0.2,1.34,5.99,2,stl_steel
+stl_bowarch,Side arch 24 m,Bridges,2000,4000,-0.8,0.0,-11.98,0.8,4.63,11.98,2,stl_steel
+stl_tside,"Through truss side 24 m, 14 t",Bridges,5200,14000,-0.8,0.0,-11.98,0.8,6.51,11.98,2,stl_steel
+stl_tbrace,Truss overhead brace,Bridges,900,2600,-6.1,0.0,-1.4,6.1,0.46,1.4,2,stl_steel
+stl_cmast,Cable mast 13 m,Bridges,3800,5200,-0.48,0.0,-0.6,0.48,13.32,0.6,1,stl_steel
+stl_fbt,Footbridge tower with stair,Bridges,2600,9000,-1.25,-0.4,-1.15,9.45,7.07,1.15,0,stl_steel
+stl_fb12,Footbridge 12 m,Bridges,1900,2600,-0.91,-0.0,-5.98,0.91,2.38,5.98,2,stl_steel
+stl_tfoot,Tower footings,Power lines,300,3000,-2.5,0.0,-2.5,2.5,0.3,2.5,0,stl_steel
+stl_tsec1,"Tower section, bottom",Power lines,900,2500,-2.1,-0.02,-2.1,2.1,6.04,2.1,2,stl_steel
+stl_tsec2,"Tower section, middle",Power lines,700,1800,-1.6,-0.02,-1.6,1.6,6.04,1.6,2,stl_steel
+stl_tsec3,"Tower section, top",Power lines,600,1200,-1.2,-0.01,-1.2,1.2,6.04,1.2,2,stl_steel
+stl_tarm,Tower cross-arm,Power lines,600,900,-7.01,-0.02,-0.9,7.01,3.2,0.9,2,stl_steel
+stl_busbar,Busbar gantry,Power lines,700,3000,-3.7,0.0,-1.2,3.7,5.24,1.2,2,stl_steel
+stl_trafo,"Power transformer, 60 t",Power lines,4000,60000,-1.85,0.0,-3.0,1.85,4.1,3.0,2,stl_steel
+stl_swgear,Switchgear,Power lines,900,4000,-1.8,0.0,-0.6,1.8,2.72,0.6,2,stl_steel
+stl_b_busbar,Busbar base,Power lines,500,10000,-4.26,-0.4,-1.46,4.26,0.31,1.46,0,stl_steel
+stl_b_trafo,Power transformer base,Power lines,900,14800,-1.86,-0.4,-3.56,1.86,0.5,3.56,0,stl_steel
+stl_b_swgear,Switchgear base,Power lines,350,8200,-2.36,-0.4,-1.16,2.36,0.31,1.16,0,stl_steel
+stl_mfoot,Conveyor footing,Quarry and conveyors,150,2000,-1.68,-0.3,-1.13,1.68,0.31,1.13,0,stl_steel
+stl_trestle,Conveyor trestle 6 m,Quarry and conveyors,600,1500,-1.54,0.0,-0.99,1.54,6.0,0.99,2,stl_steel
+stl_belt,Conveyor span 12 m,Quarry and conveyors,1100,3000,-0.75,0.0,-5.98,1.7,1.09,5.98,2,stl_steel
+stl_hfoot,Mine shaft footings,Mine and crushing,600,11000,-3.0,0.0,-3.0,3.52,2.2,3.0,0,stl_steel
+stl_hframe,Mine shaft headframe legs 10 m,Mine and crushing,2000,9000,-2.6,0.0,-2.6,2.6,10.0,2.6,2,stl_steel
+stl_sheave,Mine shaft hoist deck,Mine and crushing,1800,6000,-2.6,0.0,-2.6,2.6,5.06,2.6,2,stl_steel
+stl_b_winder,Mine shaft winder base,Mine and crushing,500,10000,-2.38,-0.4,-3.15,2.38,0.31,3.15,0,stl_steel
+stl_winder,"Mine shaft winder, 12 t",Mine and crushing,2200,12000,-2.0,0.0,-2.8,2.0,3.05,2.8,2,stl_steel
+stl_pfoot,Plant tower footings,Mine and crushing,400,9000,-2.9,0.0,-2.9,2.9,0.31,2.9,0,stl_steel
+stl_pframe,Plant tower frame 6 m,Mine and crushing,1500,7000,-3.0,0.0,-3.0,3.0,7.11,3.0,2,stl_steel
+stl_crusher,"Jaw crusher unit, 25 t",Mine and crushing,3500,25000,-1.45,0.0,-1.9,1.45,3.14,1.9,2,stl_steel
+stl_screen,Screen deck unit,Mine and crushing,2200,8000,-1.57,0.0,-2.64,1.57,2.35,2.64,2,stl_steel
+stl_bin,Surge bin,Mine and crushing,1600,6000,-2.1,0.0,-2.67,2.1,3.97,2.67,2,stl_steel
+stl_incline,"Inclined conveyor, ground to tower",Mine and crushing,1400,5000,-1.03,0.0,-6.05,1.03,7.23,6.05,2,stl_steel
+stl_an_c,"Hall anchor plates, 14 m pair",Planning and foundations,120,240,-7.5,-0.6,-0.5,7.5,0.08,0.5,0,stl_steel
+stl_an_w,"Anchor set, works, 7.8 x 11.6 m",Planning and foundations,340,760,-3.94,-0.45,-6.04,3.94,0.08,5.64,0,stl_steel
+stl_an_l,"Anchor set, large, 7.7 x 8 m",Planning and foundations,260,520,-3.89,-0.45,-4.04,3.89,0.08,4.04,0,stl_steel
+stl_an_m,"Anchor set, medium, 4 x 7.2 m",Planning and foundations,180,320,-2.04,-0.45,-3.64,2.04,0.08,3.64,0,stl_steel
+stl_an_b,"Anchor set, boards 4.4 m",Planning and foundations,110,110,-2.24,-0.45,-0.79,2.24,0.08,0.64,0,stl_steel
+stl_an_s,"Anchor set, small 1.4 m",Planning and foundations,60,60,-0.74,-0.45,-0.74,0.74,0.08,0.74,0,stl_steel
+stl_pad,Equipment pad 4 x 8 m,Planning and foundations,300,4000,-2.2,0.0,-4.2,2.2,0.3,4.2,0,stl_steel
+stl_b_genset,Generator base,Power plants,500,10000,-1.86,-0.4,-4.06,1.86,0.31,4.06,0,stl_steel
+stl_genset,"Generator set, 20 t",Power plants,2500,20000,-1.3,0.0,-3.5,1.3,3.3,3.5,2,stl_steel
+stl_b_ftank,Fuel tank base,Power plants,300,7600,-1.65,-0.4,-2.6,1.65,0.5,2.6,0,stl_steel
+stl_ftank,"Fuel tank, skid",Power plants,700,6000,-1.17,0.0,-2.82,1.17,2.95,2.8,2,stl_steel
+stl_wfoot,Turbine footing,Power plants,600,12000,-2.2,0.0,-2.2,3.9,0.3,2.2,0,stl_steel
+stl_wsec1,"Turbine tower, bottom, 14 t",Power plants,1200,14000,-1.38,0.0,-1.38,1.38,5.0,1.38,2,stl_steel
+stl_wsec2,"Turbine tower, middle, 12 t",Power plants,1100,12000,-1.28,0.0,-1.28,1.28,5.0,1.28,2,stl_steel
+stl_wsec3,"Turbine tower, top, 10 t",Power plants,1000,10000,-1.18,0.0,-1.18,1.18,5.0,1.18,2,stl_steel
+stl_nacelle,"Turbine nacelle, 30 t",Power plants,3000,30000,-1.3,-0.14,-2.61,1.3,3.15,3.2,2,stl_steel
+stl_rotor,Turbine rotor and blades,Power plants,2500,8000,-7.01,-0.14,-0.3,7.01,12.0,0.35,1,stl_steel
+stl_wtrafo,Turbine transformer,Power plants,1400,3200,-1.92,0.0,-0.78,0.74,2.34,0.78,2,stl_steel
+stl_b_pump,Pump station base,Coal station,400,8800,-1.95,-0.4,-3.05,1.95,0.31,3.05,0,stl_steel
+stl_pump,Pump station skid,Coal station,900,6000,-1.4,0.0,-2.5,1.4,2.6,2.5,2,stl_steel
+stl_snd,Sound barrier 6 x 4 m,Site gear,380,2400,-2.99,0.0,-0.86,2.99,4.08,0.86,0,stl_steel
+stl_mat,Crane mat 2.4 x 6 m,Site gear,120,900,-1.2,0.0,-3.0,1.2,0.23,3.0,0,stl_steel
+stl_mat_s,Crane mat 2.4 x 2.4 m,Site gear,60,360,-1.2,0.0,-1.2,1.2,0.23,1.2,0,stl_steel
+stl_mat_w,Road mat 4.8 x 6 m,Site gear,240,1800,-2.4,0.0,-3.0,2.4,0.23,3.0,0,stl_steel
+stl_ramp_on,"Mat ramp, ground to mat",Site gear,60,300,-2.4,0.0,-0.8,2.4,0.22,0.8,0,stl_steel
+stl_ramp_lo,"Ramp 0.6 m, 4 m long",Site gear,150,900,-2.4,0.0,-2.0,2.4,0.6,2.0,0,stl_steel
+stl_ramp_hi,"Ramp 1.2 m, 7.2 m long",Site gear,300,1800,-2.4,0.0,-3.6,2.4,1.2,3.6,0,stl_steel
+stl_crib1,Cribbing 0.3 m,Site gear,25,150,-0.6,0.0,-0.6,0.6,0.3,0.6,0,stl_steel
+stl_crib2,Cribbing 0.6 m,Site gear,45,300,-0.6,0.0,-0.6,0.6,0.6,0.6,0,stl_steel
+stl_crib4,Cribbing 1.2 m,Site gear,85,600,-0.6,0.0,-0.6,0.6,1.2,0.6,0,stl_steel
+stl_scaf,Scaffold lift 2 m,Site gear,200,250,-1.0,0.0,-1.0,1.0,2.0,1.04,0,stl_steel
+stl_scaf_rail,Scaffold top guard rail,Site gear,80,90,-1.0,0.0,-1.0,1.0,1.15,1.0,0,stl_steel
+stl_scaf_walk,Scaffold walkway 4 m,Site gear,120,140,-0.6,0.0,-2.0,0.6,1.18,2.0,0,stl_steel
+stl_scaf_stair,"Scaffold stair, 2 m rise",Site gear,180,220,-0.62,0.0,-1.5,0.62,2.0,1.52,0,stl_steel
+stl_wrench,Bolting wrench (spare),Site gear,20,8,-0.09,0.0,-0.32,0.09,0.26,0.45,0,stl_steel
+stl_bunk,Haul skid 12.6 m,Site gear,2000,3000,-1.75,0.0,-6.45,1.75,1.6,6.45,0,stl_steel
+stl_rwall,Retaining wall 6 m,Site gear,300,5000,-2.98,0.0,-1.5,2.98,3.6,0.5,0,stl_steel
+stl_culvert,Culvert pipe 4 m,Site gear,250,4000,-1.3,-0.0,-1.98,1.3,2.6,1.98,0,stl_steel
+stl_arch,Truck wash arch,Site gear,900,5000,-6.6,0.0,-1.5,6.6,9.12,1.5,0,stl_steel
+stl_wtfoot,Water tower footings,Site gear,400,9000,-3.0,0.0,-3.0,3.0,0.3,3.0,0,stl_steel
+stl_wtframe,Water tower legs 8 m,Site gear,1200,4000,-2.7,0.0,-2.7,2.7,8.1,2.7,2,stl_steel
+stl_tank,Water tank,Site gear,1800,9000,-3.0,0.0,-3.0,3.0,5.0,3.0,2,stl_steel
+stl_b_mast,Light mast base,Signs and lights,120,5440,-1.4,-0.4,-1.4,1.4,0.31,1.4,0,stl_steel
+stl_mast,Light mast 9 m,Signs and lights,350,1500,-1.1,0.0,-1.0,1.1,9.7,1.0,2,stl_steel
+stl_m_slab4,Ready-made bay 8 x 4 m,Angles and 4 m bays,700,20000,-4.4,-0.9,-2.4,4.4,0.55,2.4,0,stl_steel
+stl_m_slab_q,Ready-made bay 4 x 4 m,Angles and 4 m bays,400,10000,-2.4,-0.9,-2.4,2.4,0.55,2.4,0,stl_steel
+stl_m_slab_c,Ready-made corner bay 8 m,Angles and 4 m bays,700,20000,-4.25,-0.9,-4.25,4.25,0.55,4.25,0,stl_steel
+stl_m_slab_c4,Ready-made corner bay 4 m,Angles and 4 m bays,250,5500,-2.35,-0.9,-2.35,2.35,0.55,2.35,0,stl_steel
+stl_m_beam4,Floor beam 4 m,Angles and 4 m bays,240,560,-0.15,-0.0,-1.77,0.15,0.57,1.77,2,stl_steel
+stl_m_beam_d,45 degree beam 11.3 m,Angles and 4 m bays,600,1550,-0.13,-0.0,-5.41,0.13,0.57,5.41,2,stl_steel
+stl_m_beam_d4,45 degree beam 5.7 m,Angles and 4 m bays,330,780,-0.13,-0.0,-2.58,0.13,0.57,2.58,2,stl_steel
+stl_m_deck4,Floor 8 x 4 m,Angles and 4 m bays,500,3300,-4.0,-0.07,-2.0,4.0,0.35,2.0,4,stl_steel
+stl_m_deck_q,Floor 4 x 4 m,Angles and 4 m bays,280,1700,-2.0,-0.07,-2.0,2.0,0.35,2.0,4,stl_steel
+stl_m_deck_c,Corner floor 8 m,Angles and 4 m bays,500,3300,-4.0,-0.03,-4.0,3.5,0.35,3.5,3,stl_steel
+stl_m_deck_c4,Corner floor 4 m,Angles and 4 m bays,180,900,-2.0,-0.03,-2.0,1.5,0.35,1.5,3,stl_steel
+stl_m_open4,Floor 8 x 4 m with stair opening,Angles and 4 m bays,560,2300,-2.0,-0.03,-4.0,2.0,1.27,4.0,4,stl_steel
+stl_m_roof4,Roof 8 x 4 m,Angles and 4 m bays,400,1300,-4.01,-0.07,-2.01,4.01,0.3,2.01,4,stl_steel
+stl_m_roof_q,Roof 4 x 4 m,Angles and 4 m bays,220,700,-2.01,-0.07,-2.01,2.01,0.3,2.01,4,stl_steel
+stl_m_roof_c,Corner roof 8 m,Angles and 4 m bays,400,1300,-4.0,0.0,-4.0,3.5,0.3,3.5,3,stl_steel
+stl_m_roof_c4,Corner roof 4 m,Angles and 4 m bays,140,360,-2.0,0.0,-2.0,1.5,0.3,1.5,3,stl_steel
+stl_m_wall4,Wall 4 m,Angles and 4 m bays,220,560,-1.78,0.0,-0.09,1.78,4.29,0.28,2,stl_steel
+stl_m_wall_a4,Acoustic wall 4 m,Angles and 4 m bays,320,660,-1.78,0.0,-0.09,1.78,4.29,0.09,2,stl_steel
+stl_m_win4,Wall 4 m with window,Angles and 4 m bays,270,600,-1.78,0.0,-0.09,1.78,4.29,0.28,2,stl_steel
+stl_m_door4,Wall 4 m with door,Angles and 4 m bays,290,540,-1.78,0.0,-1.18,1.78,4.29,0.53,2,stl_steel
+stl_m_wall_d,45 degree wall 11.3 m,Angles and 4 m bays,520,1550,-5.3,0.0,-0.09,5.3,4.29,0.28,2,stl_steel
+stl_m_win_d,45 degree wall 11.3 m with windows,Angles and 4 m bays,640,1650,-5.3,0.0,-0.09,5.3,4.29,0.28,2,stl_steel
+stl_m_wall_d4,45 degree wall 5.7 m,Angles and 4 m bays,300,780,-2.47,0.0,-0.09,2.47,4.29,0.28,2,stl_steel
+stl_m_win_d4,45 degree wall 5.7 m with windows,Angles and 4 m bays,370,830,-2.47,0.0,-0.09,2.47,4.29,0.28,2,stl_steel
+stl_m_rail4,Edge guard rail 4 m,Angles and 4 m bays,100,80,-1.8,0.0,-0.07,1.8,1.12,0.07,2,stl_steel
+stl_m_rail_d,45 degree guard rail 11.3 m,Angles and 4 m bays,250,230,-5.32,0.0,-0.07,5.32,1.12,0.07,2,stl_steel
+stl_m_rail_d4,45 degree guard rail 5.7 m,Angles and 4 m bays,130,110,-2.49,0.0,-0.07,2.49,1.12,0.07,2,stl_steel
+stl_m_kerb,"Drive-on ramp, 14 t",Ramps and sloped roofs,380,14000,-3.4,-0.6,-1.53,3.4,0.56,1.53,2,stl_steel
+stl_m_c1,Short column 1.25 m,Ramps and sloped roofs,130,260,-0.4,0.0,-0.4,0.4,1.37,0.4,1,stl_steel
+stl_m_c2,Short column 2.5 m,Ramps and sloped roofs,200,470,-0.4,0.0,-0.4,0.4,2.62,0.4,1,stl_steel
+stl_m_c3,Short column 3.75 m,Ramps and sloped roofs,280,690,-0.4,0.0,-0.4,0.4,3.87,0.4,1,stl_steel
+stl_m_ramp,Ramp 8 x 8 m,Ramps and sloped roofs,950,6800,-4.0,-0.63,-4.0,4.0,0.88,4.04,2,stl_steel
+stl_m_rail_s,Ramp guard rail,Ramps and sloped roofs,150,180,-0.07,-0.58,-3.77,0.07,1.71,3.77,2,stl_steel
+stl_m_beam_s,Sloped beam 8 m,Ramps and sloped roofs,440,1130,-0.15,-0.59,-3.84,0.15,1.08,3.76,2,stl_steel
+stl_m_roof_s,Sloped roof 8 x 8 m,Ramps and sloped roofs,720,2700,-4.0,-0.62,-4.0,4.0,0.86,4.03,2,stl_steel
+stl_m_ridge,Roof ridge cap 8 m,Ramps and sloped roofs,120,130,-0.51,-0.07,-3.95,0.51,0.19,3.95,2,stl_steel
+stl_m_tri,Sloped side wall 8 m,Ramps and sloped roofs,260,430,-3.63,-0.01,-0.09,3.79,1.2,0.09,2,stl_steel
+stl_m_strip,Low wall 8 x 1.25 m,Ramps and sloped roofs,210,390,-3.78,0.0,-0.09,3.78,1.3,0.09,2,stl_steel
+stl_f2_p,Foundation post 20 cm,Forms for poured concrete,8,6,-0.06,0.0,-0.06,0.06,0.2,0.06,0,stl_steel
+stl_f2_5m,Foundation board 20 cm 5 m,Forms for poured concrete,42,31,-2.45,-0.0,-0.02,2.45,0.3,0.11,0,stl_steel
+stl_f2_8m,Foundation board 20 cm 8 m,Forms for poured concrete,60,49,-3.95,-0.0,-0.02,3.95,0.3,0.11,0,stl_steel
+stl_f2_9m,Foundation board 20 cm 9 m,Forms for poured concrete,66,56,-4.45,-0.0,-0.02,4.45,0.3,0.11,0,stl_steel
+stl_f2_13m,Foundation board 20 cm 13 m,Forms for poured concrete,90,81,-6.45,-0.0,-0.02,6.45,0.3,0.11,0,stl_steel
+stl_f3_p,Foundation post 30 cm,Forms for poured concrete,8,6,-0.06,0.0,-0.06,0.06,0.3,0.06,0,stl_steel
+stl_f3_5m,Foundation board 30 cm 5 m,Forms for poured concrete,52,43,-2.45,-0.0,-0.02,2.45,0.4,0.11,0,stl_steel
+stl_f3_8m,Foundation board 30 cm 8 m,Forms for poured concrete,76,69,-3.95,-0.0,-0.02,3.95,0.4,0.11,0,stl_steel
+stl_f3_9m,Foundation board 30 cm 9 m,Forms for poured concrete,84,77,-4.45,-0.0,-0.02,4.45,0.4,0.11,0,stl_steel
+stl_f3_13m,Foundation board 30 cm 13 m,Forms for poured concrete,116,112,-6.45,-0.0,-0.02,6.45,0.4,0.11,0,stl_steel
+stl_m_fdk,Floor form 8 x 8 m,Forms for poured concrete,900,1500,-3.83,-0.33,-4.02,3.83,0.1,4.02,2,stl_steel
+stl_m_fdk4,Floor form 8 x 4 m,Forms for poured concrete,520,800,-3.83,-0.33,-2.02,3.83,0.1,2.02,2,stl_steel
+stl_m_fdk_q,Floor form 4 x 4 m,Forms for poured concrete,300,420,-1.83,-0.33,-2.02,1.83,0.1,2.02,2,stl_steel
+stl_fe_p,Floor edge post 25 cm,Forms for poured concrete,8,6,-0.06,0.0,-0.06,0.06,0.25,0.06,0,stl_steel
+stl_fe_8m,Floor edge board 25 cm 8 m,Forms for poured concrete,60,46,-3.95,-0.0,-0.02,3.95,0.35,0.11,0,stl_steel
+stl_fe_4m,Floor edge board 25 cm 4 m,Forms for poured concrete,34,23,-1.95,-0.0,-0.02,1.95,0.35,0.11,0,stl_steel
+stl_fw_p,Wall form post 4.2 m,Forms for poured concrete,60,22,-0.06,0.0,-0.06,0.06,4.24,0.06,0,stl_steel
+stl_fw_8m,"Wall form 4.2 m, 8 m wide",Forms for poured concrete,780,610,-3.7,0.0,-0.01,3.7,4.34,1.5,0,stl_steel
+stl_fw_4m,"Wall form 4.2 m, 4 m wide",Forms for poured concrete,420,290,-1.7,-0.0,-0.01,1.7,4.34,1.5,0,stl_steel
+stl_fw_e,Wall end form 4.2 m,Forms for poured concrete,130,60,-0.1,-0.0,-0.01,0.1,4.34,0.14,0,stl_steel
+stl_office,Grid office,Power lines,1200,9000,-3.2,0.0,-1.4,3.36,6.4,1.85,0,stl_grid
+stl_gpole_f,Line pole footing,Power lines,80,1500,-0.6,0.0,-0.6,0.6,0.3,0.6,0,stl_grid
+stl_gpole,Line pole 11 m,Power lines,260,900,-1.55,0.0,-0.42,1.55,11.55,0.42,1,stl_grid
+stl_ptrafo,Pole transformer,Power lines,450,420,-0.96,0.06,-0.17,0.96,3.37,1.0,1,stl_grid
+stl_mpole_f,Medium pole footing,Power lines,160,4500,-1.1,-0.1,-1.1,1.1,0.3,1.1,0,stl_grid
+stl_mpole,Medium line pole 16 m,Power lines,900,2600,-1.91,0.0,-0.62,1.91,16.1,0.62,1,stl_grid
+stl_myard,Medium substation foundation,Power lines,900,16000,-6.6,-0.4,-2.8,6.6,0.31,2.8,0,stl_grid
+stl_mframe,Medium line gantry,Power lines,700,2200,-1.9,0.0,-0.55,1.95,5.03,0.74,2,stl_grid
+stl_mtrafo,"Medium transformer, 18 t",Power lines,1900,18000,-1.2,0.0,-1.7,1.2,2.95,1.7,2,stl_grid
+stl_lpanel,Low voltage cabinets,Power lines,800,1800,-1.3,0.0,-0.45,1.3,2.25,0.45,2,stl_grid
+stl_b_mtrafo,Medium transformer base,Power lines,450,9000,-1.76,-0.4,-2.26,1.76,0.5,2.26,0,stl_grid
+stl_yard,Switchyard foundation,Power lines,2600,52000,-11.4,-0.4,-4.6,11.4,0.31,4.6,0,stl_grid
+stl_sol_f,Solar footing,Power plants,120,3500,-2.75,0.0,-1.7,2.75,0.3,1.7,0,stl_grid
+stl_sol,Solar table 8 x 4 m,Power plants,900,900,-4.0,0.0,-1.95,4.0,2.92,2.05,2,stl_grid
+stl_wheel_f,Water wheel base,Power plants,500,14000,-1.8,-1.15,-2.6,1.8,0.31,2.6,0,stl_grid
+stl_wheel,"Water wheel, 9 t",Power plants,6500,9000,-1.32,-0.03,-2.15,1.32,3.64,5.3,2,stl_grid
+stl_hyd_in,River intake,Power plants,2200,14000,-2.4,-1.3,-2.0,2.4,3.13,2.0,0,stl_grid
+stl_hyd_f,Powerhouse base,Power plants,600,12000,-2.8,0.0,-3.6,2.8,0.3,3.6,0,stl_grid
+stl_hyd_t,"Hydro turbine, 22 t",Power plants,8500,22000,-1.6,0.0,-3.2,1.76,3.75,2.8,2,stl_grid
+stl_tp_base,Power station foundation,Coal station,6000,60000,-14.0,-0.5,-8.0,14.0,0.31,8.0,0,stl_grid
+stl_tp_boil1,"Boiler, furnace block, 38 t",Coal station,18000,38000,-3.0,0.0,-3.0,3.0,7.0,3.12,2,stl_grid
+stl_tp_boil2,"Boiler, upper block, 30 t",Coal station,14000,30000,-3.0,0.0,-3.35,3.0,6.0,3.35,2,stl_grid
+stl_tp_drum,"Steam drum, 16 t",Coal station,9000,16000,-2.8,0.0,-0.9,2.8,2.85,2.72,2,stl_grid
+stl_tp_feed,Coal feeder,Coal station,5000,7000,-4.55,-0.6,-1.15,3.55,6.16,1.15,2,stl_grid
+stl_tp_duct,Ash filter,Coal station,6000,9000,-1.35,0.0,-1.3,1.75,6.35,1.3,2,stl_grid
+stl_tp_st1,"Stack, bottom 8 m, 16 t",Coal station,4000,16000,-1.68,0.0,-1.68,1.68,8.09,1.68,2,stl_grid
+stl_tp_st2,"Stack, middle 8 m, 13 t",Coal station,3500,13000,-1.5,0.0,-1.5,1.5,8.09,1.5,2,stl_grid
+stl_tp_st3,"Stack, top 8 m, 10 t",Coal station,3000,10000,-1.34,0.0,-1.34,1.34,8.09,1.34,2,stl_grid
+stl_tp_turb,"Steam turbine, 32 t",Coal station,22000,32000,-2.9,0.0,-1.5,3.4,3.42,1.5,2,stl_grid
+stl_tp_gen,"Station generator, 35 t",Coal station,20000,35000,-2.75,0.0,-1.4,2.7,3.6,1.4,2,stl_grid
+stl_tp_pipe,Steam main,Coal station,4000,5000,-0.5,0.0,-2.7,3.42,14.76,0.88,1,stl_grid
+stl_tp_cool,"Cooling tower, 18 t",Coal station,8000,18000,-3.07,0.0,-3.07,3.07,6.65,3.07,2,stl_grid
+stl_tp_bay,"Fuel bay, 3 boxes",Coal station,900,15000,-6.6,-0.2,-3.6,6.6,1.3,3.6,0,stl_grid
+stl_bunker,"Fuel bunker, tip in",Coal station,2400,30000,-6.43,-0.8,-5.1,6.43,3.5,3.65,0,stl_grid
+stl_fuel,"Coal box, 14 t",Coal station,2500,14000,-1.26,0.0,-3.03,1.26,1.77,3.03,0,stl_grid
+stl_press_f,Coal press foundation,Coal station,1500,30000,-2.9,-0.4,-4.3,2.9,0.31,4.3,0,stl_grid
+stl_press,"Coal press, 22 t",Coal station,16000,22000,-2.87,0.0,-3.75,2.37,6.5,3.6,2,stl_grid
+stl_load_f,Coal loader footings,Coal station,300,7000,-3.2,0.0,-2.2,3.2,0.3,2.2,0,stl_grid
+stl_load,"Coal loader, 12 t",Coal station,6500,12000,-2.76,0.0,-1.9,3.3,9.45,1.9,2,stl_grid
+stl_chip_f,Log processor lane,Coal station,2200,40000,-3.29,-1.2,-8.06,11.62,1.31,8.06,0,stl_grid
+stl_chip,"Log processor, 24 t",Coal station,14000,24000,-2.5,0.0,-2.1,4.65,4.15,2.1,2,stl_grid
+stl_dump,Haul truck tip 18 m,Quarry and conveyors,5200,60000,-10.3,-1.0,-7.97,10.3,5.1,7.03,0,stl_grid
+stl_feed,"Conveyor feed, tip in",Quarry and conveyors,2400,30000,-6.43,-0.8,-5.1,6.43,3.5,3.65,0,stl_grid
+stl_cv24,Conveyor section 24 m,Quarry and conveyors,1700,3800,-1.04,0.0,-12.03,1.04,1.75,12.03,0,stl_grid
+stl_cv12,Conveyor section 12 m,Quarry and conveyors,900,2600,-0.98,0.0,-6.1,0.98,1.66,6.1,0,stl_grid
+stl_cv6,Conveyor section 6 m,Quarry and conveyors,500,1400,-0.98,0.0,-3.1,0.98,1.66,3.1,0,stl_grid
+stl_cvr,"Pit ramp conveyor, 4 m up",Quarry and conveyors,1500,2400,-1.36,0.0,-6.09,1.36,5.36,6.09,0,stl_grid
+stl_sort_f,Sorting station base,Quarry and conveyors,500,16000,-3.0,-0.6,-3.6,3.0,0.31,3.6,0,stl_grid
+stl_sort,Sorting station,Quarry and conveyors,7800,9000,-2.94,0.0,-3.74,3.22,5.12,3.72,2,stl_grid
+stl_stkb_t,Large stacker tower base 3.5 m,Quarry and conveyors,2600,48000,-2.9,-0.6,-2.9,2.9,3.51,2.9,0,stl_grid
+stl_stk_f,Stacker base,Quarry and conveyors,200,5000,-1.6,-0.4,-1.6,1.6,0.31,1.6,0,stl_grid
+stl_stk,Stacker conveyor,Quarry and conveyors,3200,6000,-1.1,0.0,-1.43,1.1,5.6,7.75,2,stl_grid
+stl_stkb_f,Large stacker base,Quarry and conveyors,400,12000,-2.6,-0.6,-2.6,2.6,0.31,2.6,0,stl_grid
+stl_stkb,"Large stacker, 16 m boom, 12 t",Quarry and conveyors,7400,12000,-1.9,0.0,-2.27,1.9,9.13,15.02,2,stl_grid
+stl_sell_f,Sales silo base,Quarry and conveyors,400,16000,-3.2,-0.6,-3.2,3.2,0.31,3.2,0,stl_grid
+stl_sell,Sales silo,Quarry and conveyors,6500,8000,-2.22,0.0,-3.32,2.18,9.35,2.66,2,stl_grid
+stl_msg_f,Message board base,Signs and lights,250,5000,-2.4,-0.6,-0.8,2.4,0.31,0.8,0,stl_grid
+stl_msg,Message board 5 m,Signs and lights,5500,1800,-2.68,0.0,-0.69,2.68,4.84,0.34,2,stl_grid
+stl_dsp_f,Dispatch board base,Signs and lights,250,5000,-2.4,-0.6,-0.8,2.4,0.31,0.8,0,stl_grid
+stl_dsp,Dispatch board 5 m,Signs and lights,6000,1800,-2.68,0.0,-0.69,2.68,4.84,0.34,2,stl_grid
+stl_shf_f,Shift board base,Signs and lights,250,5000,-2.4,-0.6,-0.8,2.4,0.31,0.8,0,stl_grid
+stl_shf,Shift board 6 m,Signs and lights,7000,2200,-2.68,0.0,-0.74,2.68,6.51,0.34,2,stl_grid
+stl_loc,Location beacon,Signs and lights,650,900,-2.03,-0.25,-0.4,2.03,3.98,0.4,0,stl_grid
+stl_bcn_p,Beacon on a post 3.5 m,Signs and lights,350,400,-0.45,-0.25,-0.45,0.45,3.48,0.45,0,stl_grid
+stl_bcn,"Beacon, small",Signs and lights,150,40,-0.26,0.0,-0.26,0.26,0.58,0.26,0,stl_grid
+stl_lamp_f,Street light base,Signs and lights,60,1200,-0.55,-0.26,-0.55,0.55,0.31,0.56,0,stl_grid
+stl_lamp,Street light 9 m,Signs and lights,650,700,-0.32,0.0,-0.32,0.32,9.39,2.57,1,stl_grid
+stl_well_f,Oil well pad,Oil field,2500,40000,-3.17,-0.4,-5.2,3.17,1.6,5.2,0,stl_grid
+stl_derrick,"Drilling derrick, 9 t",Oil field,16000,9000,-1.9,-0.01,-1.94,1.9,15.01,1.9,2,stl_grid
+stl_pjack,"Pumpjack, 8 t",Oil field,9000,8000,-0.74,0.0,-4.2,0.72,4.64,2.2,2,stl_grid
+stl_pipe,Pipe section 12 m,Oil field,350,1500,-0.6,0.0,-6.26,0.6,0.85,6.26,0,stl_grid
+stl_pipe6,Pipe section 6 m,Oil field,200,800,-0.6,0.0,-3.26,0.6,0.85,3.26,0,stl_grid
+stl_pipe_x,Pipe bridge over a road,Oil field,1400,5200,-1.1,0.0,-6.26,1.1,6.22,6.26,0,stl_grid
+stl_pipe_b,Bridge pipe 12 m,Oil field,600,1400,-0.41,-0.15,-6.26,0.3,0.48,6.26,2,stl_grid
+stl_pipe_b6,Bridge pipe 6 m,Oil field,350,750,-0.41,-0.15,-3.26,0.3,0.48,3.26,2,stl_grid
+stl_otank_f,Oil tank base,Oil field,900,26000,-3.7,-0.4,-3.7,3.7,0.3,3.7,0,stl_grid
+stl_otank,"Oil tank 100 m3, 11 t",Oil field,6000,11000,-3.75,-0.03,-3.74,3.75,5.22,3.82,2,stl_grid
+stl_oref_f,Refinery foundation,Oil field,3000,60000,-6.07,-0.4,-3.2,6.07,1.52,3.2,0,stl_grid
+stl_oheat,"Refinery furnace, 14 t",Oil field,15000,14000,-1.7,0.0,-1.7,2.5,9.5,1.75,2,stl_grid
+stl_ocol,"Refinery column, 12 t",Oil field,18000,12000,-1.52,0.0,-1.7,1.52,15.25,1.52,2,stl_grid
+stl_orack_f,Loading rack base,Oil field,400,9000,-1.62,-0.4,-3.26,4.05,0.85,3.26,0,stl_grid
+stl_orack,Loading rack,Oil field,4500,3500,-0.75,0.0,-1.5,2.76,6.52,1.5,2,stl_grid
+stl_ocan,Tank container 20 m3,Oil field,2500,3500,-1.23,0.0,-3.03,1.23,2.62,3.03,0,stl_grid
+stl_odep_f,Fuel depot foundation,Oil field,2500,50000,-5.47,-0.4,-3.7,4.8,1.2,3.7,0,stl_grid
+stl_odep,Fuel depot office,Oil field,7000,4500,-1.6,0.0,-1.9,2.0,3.7,1.9,2,stl_grid
+stl_oburn_f,Oil burner foundation,Oil field,2000,50000,-5.47,-0.4,-3.7,4.8,1.2,3.7,0,stl_grid
+stl_oburn,"Oil burner, 5 t",Oil field,9000,5000,-1.5,0.0,-1.8,1.5,2.18,1.8,2,stl_grid
+stl_d_cabin,Site cabin,Scenery,900,200,-3.08,0.0,-1.33,3.08,3.4,2.09,0,stl_grid
+stl_d_store,"Store container, open",Scenery,700,200,-3.04,0.0,-1.23,3.04,2.58,2.4,0,stl_grid
+stl_d_booth,Gate house,Scenery,500,200,-1.15,0.0,-1.15,1.15,2.6,1.17,0,stl_grid
+stl_d_gate,Barrier gate,Scenery,400,200,-3.9,0.0,-0.5,3.5,1.45,0.5,0,stl_grid
+stl_d_fence,Site fence 3.5 m,Scenery,40,200,-1.87,0.0,-0.32,1.87,2.05,0.32,0,stl_grid
+stl_d_jersey,Concrete barrier 3 m,Scenery,60,200,-0.3,0.0,-1.49,0.3,0.85,1.49,0,stl_grid
+stl_d_cones,Traffic cones,Scenery,15,200,-1.69,0.0,-0.29,1.69,0.69,0.29,0,stl_grid
+stl_d_board,Project board,Scenery,250,200,-2.6,0.0,-0.35,2.6,3.6,0.35,0,stl_grid
+stl_d_speed,Speed limit sign,Scenery,30,200,-0.36,0.0,-0.25,0.36,2.46,0.25,0,stl_grid
+stl_d_warn,Warning sign,Scenery,30,200,-0.42,0.0,-0.25,0.42,2.5,0.25,0,stl_grid
+stl_flag_us,"Flagpole 8 m, American flag",Scenery,220,200,-0.45,0.0,-0.45,0.45,8.21,0.45,0,stl_grid
+stl_flag_tm,"Flagpole 8 m, Taco's Mods flag",Scenery,220,200,-0.45,0.0,-0.45,0.45,8.21,0.45,0,stl_grid
+stl_d_flag,"Flagpole 8 m, plain flag",Scenery,150,200,-0.45,0.0,-0.45,0.45,8.21,0.45,0,stl_grid
+stl_flagb_f,Big flagpole base,Scenery,120,3500,-0.9,-0.2,-0.9,0.9,0.31,0.9,0,stl_grid
+stl_flagb_us,"Big flagpole 14 m, American flag",Scenery,900,320,-0.34,-0.08,-0.34,0.34,14.31,0.34,1,stl_grid
+stl_flagb_tm,"Big flagpole 14 m, Taco's Mods flag",Scenery,900,320,-0.34,-0.08,-0.34,0.34,14.31,0.34,1,stl_grid
+stl_d_sock,Windsock 6 m,Scenery,120,200,-0.4,0.0,-0.4,0.4,6.0,0.4,0,stl_grid
+stl_d_radio,Radio mast 18 m,Scenery,1200,200,-1.0,0.0,-1.0,1.0,18.9,1.0,0,stl_grid
+stl_d_bollard,Path light,Scenery,40,200,-0.16,0.0,-0.16,0.16,1.12,0.16,0,stl_grid
+stl_d_park,Two parking places,Scenery,50,200,-3.06,0.0,-2.6,3.06,0.16,2.6,0,stl_grid
+stl_d_shelter,Shelter with bench,Scenery,250,200,-1.9,0.0,-0.95,1.9,2.39,0.95,0,stl_grid
+stl_d_table,Picnic table,Scenery,120,200,-1.3,0.0,-1.24,1.3,2.45,1.24,0,stl_grid
+stl_d_toilet,Site toilet,Scenery,180,200,-0.6,0.0,-0.6,0.6,2.65,0.6,0,stl_grid
+stl_d_skip,Waste skip,Scenery,200,200,-1.95,0.0,-0.86,1.95,1.4,0.86,0,stl_grid
+stl_d_fire,Fire point,Scenery,90,200,-0.75,0.0,-0.37,0.75,2.08,0.32,0,stl_grid
+stl_d_bench,Workbench,Scenery,160,200,-1.1,0.0,-0.4,1.1,1.95,0.4,0,stl_grid
+stl_d_worker1,Worker with a flag,Scenery,50,200,-0.21,0.0,-0.13,0.35,1.84,0.19,0,stl_grid
+stl_d_worker2,Welder,Scenery,50,200,-1.12,-0.0,-0.65,1.0,1.84,0.98,0,stl_grid
+stl_d_worker3,Worker with plans,Scenery,50,200,-0.32,0.0,-0.13,0.32,1.84,0.55,0,stl_grid
+stl_d_worker4,Worker with a spade,Scenery,50,200,-0.93,0.0,-0.11,0.3,1.84,1.4,0,stl_grid
+stl_d_reel,Cable reel,Scenery,80,200,-0.56,0.0,-1.0,0.56,1.99,1.0,0,stl_grid
+stl_d_insul,Insulators and spares,Scenery,80,200,-1.0,0.0,-0.6,1.0,1.25,0.6,0,stl_grid
+stl_d_pipes,Stack of pipes,Scenery,150,200,-1.24,0.0,-2.91,1.24,1.36,2.91,0,stl_grid
+stl_d_drums,Oil drums on a pallet,Scenery,60,200,-0.68,0.0,-0.68,0.68,1.06,0.68,0,stl_grid
+stl_d_ibc,Liquid container,Scenery,60,200,-0.61,0.0,-0.51,0.61,1.25,0.58,0,stl_grid
+stl_d_gas,Gas bottles,Scenery,80,200,-0.8,0.0,-0.4,0.8,2.05,0.4,0,stl_grid
+stl_d_beams,Stack of steel beams,Scenery,200,200,-1.0,0.0,-2.9,1.0,1.15,2.9,0,stl_grid
+stl_d_bags,Cement and stone,Scenery,50,200,-0.65,0.0,-0.55,1.6,0.73,0.55,0,stl_grid
+stl_d_tyres,Stack of tyres,Scenery,70,200,-1.37,-0.05,-0.67,1.32,1.44,1.67,0,stl_grid
+stl_d_crates,Crates,Scenery,50,200,-1.15,-0.0,-0.54,1.15,1.54,1.54,0,stl_grid
+stl_mill_f,Steelworks base,Manufacturing,600,24000,-4.2,-0.6,-4.4,4.2,0.31,4.4,0,stl_grid
+stl_mill,"Steelworks, 30 t",Manufacturing,18000,30000,-3.84,0.0,-4.12,3.84,9.2,3.95,2,stl_grid
+stl_fab_f,Workshop base with bay,Manufacturing,1500,50000,-8.2,-0.6,-6.9,8.2,0.36,6.9,0,stl_grid
+stl_fab,"Workshop, 14 t",Manufacturing,12000,14000,-3.2,0.0,-5.2,3.2,5.92,5.2,2,stl_grid
+stl_cast_f,Precast plant base with bay,Manufacturing,1500,50000,-8.2,-0.6,-6.9,8.2,0.36,6.9,0,stl_grid
+stl_cast,"Precast plant, 16 t",Manufacturing,12000,16000,-3.2,0.0,-5.77,3.2,5.92,5.2,2,stl_grid
+stl_lo_f,Loadout bin footings,Loadout and scales,900,16000,-6.2,-0.6,-5.45,4.35,0.31,5.45,0,stl_grid
+stl_lo_l,"Loadout legs with bucket lift, 12 t",Loadout and scales,4200,12000,-6.12,0.0,-2.96,3.96,11.25,3.69,2,stl_grid
+stl_lo,"Loadout bin 80 m3, 9 t",Loadout and scales,3800,9000,-3.78,0.0,-2.78,3.78,4.87,2.78,2,stl_grid
+stl_ch_gravel,Truck gate: gravel,Loadout and scales,600,26,-0.4,0.0,-0.3,0.4,1.3,0.3,0,stl_grid
+stl_ch_sand,Truck gate: sand,Loadout and scales,600,26,-0.4,0.0,-0.3,0.4,1.3,0.3,0,stl_grid
+stl_ch_rock,Truck gate: rock,Loadout and scales,600,26,-0.4,0.0,-0.3,0.4,1.3,0.3,0,stl_grid
+stl_ch_dirt,Truck gate: dirt,Loadout and scales,600,26,-0.4,0.0,-0.3,0.4,1.3,0.3,0,stl_grid
+stl_ch_soil,Truck gate: topsoil,Loadout and scales,600,26,-0.4,0.0,-0.3,0.4,1.3,0.3,0,stl_grid
+stl_ch_iron,Truck gate: iron ore,Loadout and scales,600,26,-0.4,0.0,-0.3,0.4,1.3,0.3,0,stl_grid
+stl_bbox,Bulk box 16 m3,Loadout and scales,1800,2600,-1.34,0.0,-3.14,1.34,2.09,3.22,0,stl_grid
+stl_scale,Truck scale 16 m,Loadout and scales,9000,60000,-3.45,-0.5,-10.8,3.45,0.51,10.8,0,stl_grid
+stl_scr_f,Scale board base,Loadout and scales,150,3000,-1.6,-0.6,-0.7,1.6,0.31,0.7,0,stl_grid
+stl_scr,Digital scale board,Loadout and scales,3500,900,-1.62,0.0,-0.57,1.62,5.23,0.42,2,stl_grid
+stl_sig_f,Loader signal base,Loadout and scales,120,1500,-0.7,-0.6,-0.7,0.7,0.3,0.7,0,stl_grid
+stl_sig,Loader signal 5 m,Loadout and scales,2800,450,-1.13,0.0,-0.3,1.13,5.62,0.34,1,stl_grid
+stl_lo2_f,Large loadout footings,Loadout and scales,2400,38000,-11.1,-0.8,-10.75,8.15,0.31,10.75,0,stl_grid
+stl_lo2_l,"Large loadout legs with lift, 30 t",Loadout and scales,11500,30000,-11.0,0.0,-5.15,7.65,17.02,5.69,2,stl_grid
+stl_lo2,"Large loadout bin 300 m3, 22 t",Loadout and scales,9800,22000,-7.35,0.0,-4.85,7.35,6.45,4.85,2,stl_grid
+stl_cx_gravel,Large truck gate: gravel,Loadout and scales,1100,80,-0.58,0.0,-0.43,0.58,1.89,0.43,0,stl_grid
+stl_cx_sand,Large truck gate: sand,Loadout and scales,1100,80,-0.58,0.0,-0.43,0.58,1.89,0.43,0,stl_grid
+stl_cx_rock,Large truck gate: rock,Loadout and scales,1100,80,-0.58,0.0,-0.43,0.58,1.89,0.43,0,stl_grid
+stl_cx_dirt,Large truck gate: dirt,Loadout and scales,1100,80,-0.58,0.0,-0.43,0.58,1.89,0.43,0,stl_grid
+stl_cx_soil,Large truck gate: topsoil,Loadout and scales,1100,80,-0.58,0.0,-0.43,0.58,1.89,0.43,0,stl_grid
+stl_cx_iron,Large truck gate: iron ore,Loadout and scales,1100,80,-0.58,0.0,-0.43,0.58,1.89,0.43,0,stl_grid
+stl_scale2,Large truck scale 26 m,Loadout and scales,24000,60000,-7.75,-0.7,-17.4,7.75,2.46,17.4,0,stl_grid
+stl_blamp,Bridge lamp 7 m,Bridges,420,260,-2.17,0.0,-0.26,0.35,7.2,0.62,1,stl_grid
+stl_plan,Site plan board,Planning and foundations,150,60,-0.78,0.0,-0.36,0.78,2.04,0.36,0,stl_grid

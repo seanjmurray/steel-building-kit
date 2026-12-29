@@ -1,0 +1,21 @@
+format = 2
+id = "exa_station"
+name = "Compressor station (example)"
+author = "Example"
+version = 1
+
+[[item]]
+id = "exa_deck"
+file = "exa_deck.toml"
+
+[[item]]
+id = "exa_comp"
+file = "exa_comp.toml"
+
+[[item]]
+id = "exa_gas"
+file = "exa_gas.toml"
+
+[[item]]
+id = "exa_roof"
+file = "exa_roof.toml"
