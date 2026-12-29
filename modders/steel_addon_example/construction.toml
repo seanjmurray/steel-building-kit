@@ -1,0 +1,43 @@
+format = 1
+
+[pack]
+name = "Compressor station (example)"
+author = "Example"
+
+[[object]]
+id = "exa_deck"
+name = "Compressor pad 8 x 4 m"
+price = 900
+text = "For the compressor station. Set it down on level ground."
+mesh = "official/exa_station/exa_deck.mesh"
+category = "Compressor station"
+
+[[object]]
+id = "exa_comp"
+name = "Air compressor"
+price = 6500
+text = "Crane it onto the pad, or any machine foundation, and bolt both ends. Uses 0.4 MW."
+mesh = "official/exa_station/exa_comp.mesh"
+category = "Compressor station"
+movable = true
+fixed_once_settled = true
+
+[[object]]
+id = "exa_gas"
+name = "Gas generator 1 MW"
+price = 14000
+text = "Crane it onto the pad and bolt both ends. Makes 1 MW."
+mesh = "official/exa_station/exa_gas.mesh"
+category = "Compressor station"
+movable = true
+fixed_once_settled = true
+
+[[object]]
+id = "exa_roof"
+name = "Shelter for the station"
+price = 2400
+text = "Crane it over the machines and bolt all four posts."
+mesh = "official/exa_station/exa_roof.mesh"
+category = "Compressor station"
+movable = true
+fixed_once_settled = true

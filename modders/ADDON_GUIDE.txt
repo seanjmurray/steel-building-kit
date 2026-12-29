@@ -1,0 +1,110 @@
+ADD-ONS FOR THE STEEL BUILDING KIT
+How to add your own bolted pieces and machines. No code needed. From release 1.2. By Taco's Mods.
+
+WHAT YOU GET
+Put one text file, steel_addon.toml, in your mod. Then your pieces
+  - go to their place and bolt like the kit's: end by end, with the glow, the card, the wrench and the
+    three levels of difficulty, on your own pieces or on the kit's
+  - can be steered on the crane with a tag line
+  - use power from the grid, or make it, with a cable that runs by itself
+  - are heard: one of the kit's sounds, or a .wav of yours
+  - work in multiplayer and stay bolted in a saved game
+You may use the kit's name to say what your add-on is for. Please do not ship the kit's files: ask
+people to install it.
+
+START FROM THE EXAMPLE
+steel_addon_example is a working mod: a pad, a compressor, a generator and a shelter. Copy its folder to
+"mods", start the game and build it (tab "Compressor station"). Then copy it under a new name and change
+it piece by piece. Everything in it is yours to use.
+
+  mods\your_mod\
+    mod.toml                    name, version, description
+    construction.toml           what CZ Site Build sells: names, prices, tabs
+    official\your_folder\       the pieces: .toml, .mesh and .jpg for each, 32 at most in one folder
+    steel_addon.toml            what this guide is about
+    sounds\                     your .wav files, if you have any
+
+Making the pieces themselves is the same as for any CZ Site Build pack: see CZ's and the Mod Loader's
+own guides. Two things matter here:
+  - in construction.toml, a piece that gets bolted needs movable = true and fixed_once_settled = true
+  - ids are for good: start them with letters of your own (not stl_), and never rename them once released
+
+THE FILE
+At the top:
+  kit  = 1                      the version of this format
+  name = "Compressor station"   how it is called in messages
+
+[[piece]]   one for each piece that gets bolted
+  id      its id in construction.toml
+  title   its name on the card
+  kg      its weight; without it there is no tag line
+  ends    where its bolts are: 1 to 4 points [x, y, z]. Each is bolted on its own, and the piece is done
+          when all are. Leave it out for one bolt in the middle
+  box     how big it is: [[low x, y, z], [high x, y, z]], or a list of up to 24 of them. It is what the
+          player looks at, and what glows
+  same    how often it looks the same in one full turn: 1 (the usual), 2 or 4. Only for hard bolting
+  reach   how near its place it has to hang, in m. 2.5 when left out
+  eyes    two points for the tag line. Left out: the ends of its longest side
+  corners for hard bolting, [end, x, y, z] for each bolt; ends count from 0. Left out: one for each end
+
+[[place]]   one for each place a piece can go to
+  piece     what goes there: a piece of yours, or one of the kit's
+  on        what it goes on: a piece of yours, one of the kit's, or anything else CZ Site Build sells
+  at        where, [x, y, z] from the origin of the piece it goes on
+  turn      how far it is turned there, in degrees; more is to the left, seen from above
+  comes_off how far it moves when it is unbolted, [x, y, z]. 0.3 m up when left out
+  bolted    false: it may go there before the piece under it is bolted. true when left out
+  also      the id of one more piece that has to stand, at also_at = [x, y, z] from the same origin:
+            for a beam, the column at its other end
+
+[[machine]]   one for each piece that uses or makes power
+  id      its id. If it has a [[place]], it works once it is bolted
+  title   its name in messages
+  uses    MW it needs, or
+  makes   MW it makes
+  pay     $ a minute it earns while it runs on the grid of an office. Below 0 it costs
+  cable   where its cable ends, [x, y, z] in the piece
+  line    "low" (the usual), "medium" or "high": the kind of pole it is wired to
+  sound   one of the kit's: diesel steam crusher screen belt mill shop winder pump blades water pour hum
+          flame corona. Or "./name" for sounds\name.wav in your mod. Left out: silent
+  loud    1 is the usual; 0.5 is quieter, 2 the most
+  waits   true: it stands still until your code or script says it runs (see SCRIPTS)
+
+Lengths are in metres, y is up. A place may be up to 200 m off. The kit's own pieces, with their size
+and weight, are in kit_pieces.csv. Good ones to build on: stl_pad (any machine), stl_m_plate and
+stl_m_col (the 8 m frame), stl_m_deck (a floor: its top is 0.25 m over its origin).
+
+BOLTS THAT APPEAR (if you like)
+Give the .mesh a part for the bolts of each end. The first has its pivot 0.4371 m straight above the
+piece's origin, the next 0.5371, 0.6371 and 0.7371 m. The kit hides each until that end is bolted.
+
+CHECK IT
+Run    python check_addon.py mods\your_mod    It needs Python 3.11 and finds most mistakes: unknown
+ids, a missing file, an end outside its box, a sound of the wrong kind.
+In the game, mistakes are listed in mods\modloader.log. Look for "add-on". A mistake costs you that
+line or that piece, never the rest of the kit.
+
+SCRIPTS (Luau, in the [scripts] of your piece's .toml)
+  stl_grid.run(name, share, seconds)       your [[machine]] works at this share of its MW, 0 to 1, for so
+                                           long. Say it again before the time is over
+  stl_grid.running(name)                   1 it has power and runs, 0 it does not, nil no such machine
+  stl_grid.bolted(name)                    1 when every bolt is in
+  stl_grid.count("tonnes")                 a total of the site; the words are in steel_kit_api.h
+  stl_grid.sound(sound, x, y, z, gain)     once
+  stl_grid.loop(key, sound, x, y, z, gain) for as long as you keep calling it
+name is the name of the placed piece, as CZ gives it: delivered_exa_comp, delivered_exa_comp_2 and so on.
+Check that stl_grid is there first: without Grid and Contracts it is nil. run counts in the host's game;
+guests are told. The same exists for DLLs: README_FOR_MODDERS.txt.
+
+MULTIPLAYER
+Everyone needs the same add-ons in the same version, like any mod with pieces.
+
+SOUNDS
+16 bit PCM .wav, one channel is enough, up to 24 MB. A loop has to end where it begins. Use only sounds
+you made or have the rights to. The player's volume setting for the kit works on yours too.
+
+WHAT WE PROMISE
+kit = 1 files go on working with every later release. If the format has to change, there will be a
+kit = 2, and both are read.
+
+Something you need is missing? Tell us: a new line in this file is easier to add than you think.

@@ -1,0 +1,6 @@
+* text=auto
+*.mesh binary
+*.jpg binary
+*.png binary
+*.wav binary
+modders/*.txt text eol=crlf

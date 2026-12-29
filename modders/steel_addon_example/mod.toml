@@ -1,0 +1,5 @@
+name = "Compressor station (example add-on)"
+version = "1.0.0"
+description = "Shows how a mod adds bolted pieces and machines to the Steel Building Kit. Needs the Steel Building Kit 1.2 and Grid and Contracts 1.2."
+loader = "4.0"
+enabled = true
