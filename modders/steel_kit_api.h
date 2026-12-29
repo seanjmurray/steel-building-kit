@@ -50,7 +50,7 @@ struct SteelKit {
     int (*Sound)(const char* sound, const double at[3], double gain, int delay_ms) = 0;      // STLG_SoundV1: heard once, from there, in this player's game. See SOUNDS
     int (*Loop)(const char* key, const char* sound, const double at[3], double gain) = 0;    // STLG_LoopV1: goes on for as long as you call it, at least twice a second. key: your own name for it, so that it is one sound and not many
     int (*Addon)(int k, char* pack, int n) = 0;                // STL_AddonV1: the mods whose steel_addon.toml was read, k = 0, 1, 2 ... until it gives 0
-    int (*Version)() = 0;                                      // STLG_VersionV1: 10200 for 1.2.0
+    int (*Version)() = 0;                                      // STLG_VersionV1: 10221 for 1.2.21. Two digits each: ask for >= 10200
     // SOUNDS. Ours, by name: wrench done unbolt hook rope horn beep chime diesel steam crusher screen belt mill shop winder pump blades water pour hum flame corona
     // Yours: "your_mod/name" plays mods/your_mod/sounds/name.wav (16 bit PCM). gain 1 is as loud as ours; the player's volume setting and the distance do the rest
     bool kit() { look(); return Bolted != 0; }

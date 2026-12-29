@@ -6,7 +6,7 @@ A mod for **Dirt Town** by **Taco's Mods**. Set the footings, crane every piece 
 
 ## Get it
 
-Download the finished mod from its [Nexus page](https://www.nexusmods.com/dirttown/mods/766). The green *Code* button gives you the source, not the mod.
+Download the finished mod from its [Nexus page](https://www.nexusmods.com/dirttown/mods/766) or from this repository's [Releases](https://github.com/seanjmurray/steel-building-kit/releases). The green *Code* button gives you the source, not the mod.
 
 You need the [Dirt Town Mod Loader](https://www.nexusmods.com/dirttown/mods/87) and [CZ Site Build](https://www.nexusmods.com/dirttown/mods/550). CZ Concrete Works is optional, for poured foundations, floors and walls.
 

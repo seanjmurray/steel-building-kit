@@ -1,4 +1,4 @@
-STEEL BUILDING KIT 1.2.0
+STEEL BUILDING KIT 1.2.21
 by Taco's Mods
 
 Crane-built steel buildings, bridges, power, wind and water towers, mine plant and site equipment

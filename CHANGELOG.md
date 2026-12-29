@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0, with Grid and Contracts 1.2.0
+## 1.2.21, with Grid and Contracts 1.2.21
 
 **Building**
 

@@ -9,6 +9,7 @@ Every release has one fingerprint, its SHA-256. Change one byte and it is a diff
 
 | Release | File | SHA-256 |
 |---|---|---|
-| 1.2.0 | `Steel_Building_Kit_and_Grid_1.2.0.zip` | `bcc791d8442bc6e7e13082f7cf4d00cba048bc8982bd274df893c316725d7a91` |
+| 1.2.21 | `Steel_Building_Kit_and_Grid_1.2.21.zip` | `ee1122c4083ac1773128fb4aa9292a4fdb92ee3db5458a35f4e5ff1701f55f10` |
+| 1.2.21 | `Steel_Kit_for_modders.zip` | `9906c1b15902de856b8782d65bf35f86331ceeb1f2d31bd6cea1ee0917d68158` |
 
 The kit never asks for a password, never needs administrator rights, and never tells you to switch off your antivirus.
