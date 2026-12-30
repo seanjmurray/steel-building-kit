@@ -27,17 +27,20 @@ Compare the SHA-256 of your zip with the one listed here: [VERIFY](VERIFY.md).
 
 ## Make something for it
 
-[`modders/`](modders) has everything, free to use and ship in your own mods:
+The kit is open to other mods. **[Start here: the modding guide](modders/README.md)**
 
-- **No code:** add bolted pieces, machines, generators and sounds with one text file. Start with [ADDON_GUIDE.txt](modders/ADDON_GUIDE.txt) and copy the working example
-- **With a DLL:** [steel_kit_api.h](modders/steel_kit_api.h) gives you plans, part lists, bolted ends, machines, totals and events
+- **No code:** one text file adds your own bolted pieces, machines, generators and sounds. They get the bolting, the glow, the cables, multiplayer and saving from the kit
+- **Luau:** switch your machine up and down, ask if a piece is bolted, play sounds
+- **With a DLL:** one header gives you parts lists for whole buildings, a check of what stands, machines, totals and events
+
+There is a [working example](modders/steel_addon_example) to copy and a [checker](modders/check_addon.py) that finds mistakes before you start the game. Everything in [`modders`](modders) is free to use and ship in your own mods.
 
 ## What is in here
 
 | Folder | Holds |
 |---|---|
 | `src` | the C++ and Luau source of both DLLs. See [BUILD](src/BUILD.md) |
-| `modders` | guide, example, checker, piece list and header |
+| `modders` | for modders: [guide](modders/README.md), example, checker, piece list and header |
 | `docs` | the manuals that come with the mod |
 | `checksums` | the fingerprint of every release |
 
