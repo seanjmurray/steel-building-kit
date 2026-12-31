@@ -80,7 +80,7 @@ jobs:
           filename: ${{ needs.check.outputs.zip }}
           version: ${{ needs.check.outputs.version }}
           display_name: Steel Building Kit and Grid
-          description: Needs Dirt Town Mod Loader and CZ Site Build. Read README_STEEL_KIT.txt first
+          description: Needs Dirt Town Mod Loader and CZ Site Build. Read README_STEEL_KIT.txt first. Help and feedback on Discord - https://discord.gg/mrkXR2KN9g
           changelog: ${{ needs.check.outputs.changelog }}
           update_mod_version: true
           archive_existing_version: true

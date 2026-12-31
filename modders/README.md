@@ -114,4 +114,4 @@ Worked examples, with a contract that pays for a finished building, are in [READ
 - Say in your description that everyone in a multiplayer game needs the same add-ons in the same version
 - Use only sounds and models you made or have the rights to
 
-Something missing, or something doesn't work? [Open an issue](https://github.com/seanjmurray/steel-building-kit/issues) or write on the Nexus page. For a bug, add your `steel_addon.toml` and `modloader.log`.
+Something missing, or something doesn't work? [Open an issue](https://github.com/seanjmurray/steel-building-kit/issues) or ask on the [Discord](https://discord.gg/mrkXR2KN9g). For a bug, add your `steel_addon.toml` and `modloader.log`.

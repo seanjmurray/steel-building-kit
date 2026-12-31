@@ -12,6 +12,8 @@ You need the [Dirt Town Mod Loader](https://www.nexusmods.com/dirttown/mods/87) 
 
 Install steps and the manual: [the kit](docs/README_STEEL_KIT.txt), [the grid and machines](docs/README_GRID.txt). What changed: [CHANGELOG](CHANGELOG.md).
 
+Questions, bugs, ideas or pictures of your site: join the [Discord](https://discord.gg/mrkXR2KN9g).
+
 ## Pictures
 
 | | |
