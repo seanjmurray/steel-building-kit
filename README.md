@@ -1,18 +1,28 @@
 # Steel Building Kit ADDON for CZ Site
 
-**Build it piece by piece in Dirt Town, then put it to work.** Set the footings, crane in every beam, bolt it down with your own wrench. Then run what you built: quarries, belts that load your trucks, a steelworks, oil, coal and a power grid. By **Taco's Mods**. Works in multiplayer.
+**Build it piece by piece in Dirt Town, put it to work, and take it down again.** Set the footings, crane in every beam, bolt it down with your own wrench. Then run what you built: quarries, belts that load your trucks, a steelworks, oil, coal and a power grid. When you are done with it, cut it up and sell the steel. By **Taco's Mods**. Works in multiplayer.
 
 [**Download on Nexus**](https://www.nexusmods.com/dirttown/mods/766) · [Releases](https://github.com/seanjmurray/steel-building-kit/releases) · [**How to build**](docs/README_STEEL_KIT.txt) · [Discord](https://discord.gg/mrkXR2KN9g)
 
 ![A truck crosses a 24 m truss bridge built from the kit](images/truss_bridge.jpg)
+
+## New in 1.2.37
+
+- **Demolition:** a beam shear for the excavator, a magnet that picks up the scrap, and a bay that buys it. Cut a post, and the bolts that are left hold or let go
+- **Lift it in one piece:** bolt a frame, a tower or a bridge span together on the ground and crane all of it at once
+- **Eight ready-made plants** in the site planner, from a wind turbine to an oil field
+- **Doors that open** when you come near, and placing without a crane if you want it
+- **Faster on big sites**
+
+Everything else: [CHANGELOG](CHANGELOG.md)
 
 ## What you can build
 
 | | |
 |---|---|
 | ![A crane sets the roof truss of a steel hall](images/steel_frame_and_crane.jpg)<br>**Steel buildings.** Columns, beams, floors, walls and roofs, up to any size. Each piece is craned in and bolted | ![A red steel frame with a roof and blue walls](images/steel_hall.jpg)<br>**Your own shape.** 8 m and 4 m bays, 45 degree corners, stairs, ramps to drive up, pitched roofs |
-| ![Bolting a girder under a cable bridge](images/cable_bridge.jpg)<br>**Bridges.** Spans of 6, 12 and 24 m on piers you pour. Look at a piece, press N, and it is bolted | ![The outline of a planned building over white paint on the ground](images/site_plan.jpg)<br>**Site plans.** Pick a building, see every part it takes, have it marked on the ground, or have it built for you |
-| ![A crane carries a bolted steel frame](images/section_lift.jpg)<br>**Lift it in one piece.** Bolt a frame, a tower or a bridge span together on the ground, hook the crane to the green lights, set it down. It bolts itself on | ![The beam shear in front of a half demolished building](images/demolition.jpg)<br>**Take it down again.** Cut posts and beams with the beam shear. The bolts groan, hold or let go. Collect the scrap with the magnet and sell it |
+| ![Bolting a girder under a cable bridge](images/cable_bridge.jpg)<br>**Bridges.** Spans of 6, 12 and 24 m on piers you pour. Look at a piece, press N, and it is bolted | ![The outline of a planned building over white paint on the ground](images/site_plan.jpg)<br>**Site plans.** Pick a building, see every part it takes, have it marked on the ground, or have it built for you. Whole plants too |
+| ![A crane carries two floors of bolted steel frame](images/two_floors_on_the_hook.jpg)<br>**Lift it in one piece.** Bolt a frame, a tower or a bridge span together on the ground, hook the crane to the green lights, set it down. It bolts itself on | ![The corner of a three-storey building comes down](images/corner_comes_down.jpg)<br>**Take it down again.** Cut posts and beams with the beam shear. The bolts groan, hold or let go. Collect the scrap with the magnet and sell it |
 
 ## What you can run
 
@@ -22,7 +32,7 @@
 | ![Boiler, stack and turbine of the coal station](images/coal_power_station.jpg)<br>**Power stations.** Coal, wind, sun and water. Sell what you do not use | ![A high voltage tower with its lines](images/high_voltage_line.jpg)<br>**A real grid.** Three classes of line, transformers and a grid office that pays you |
 | ![A pipeline and an oil tank](images/oil_tank.jpg)<br>**Oil.** Survey the ground, drill, bolt the pipeline, refine, sell | ![A beam on the workshop's roller table](images/workshop.jpg)<br>**Make your own parts.** Your ore becomes steel, your steel becomes beams for the next building |
 
-New here? Start a game on the map **Taco Valley 2**, press F6, page Site, and have the showcase built: 18 places with everything set up and running. Then build your own: the steps are in [the kit's manual](docs/README_STEEL_KIT.txt).
+New here? Start a game on the map **Taco Valley 2**, press F6, page Site, and have the showcase built: 18 places with everything set up and running. There is a small version for slower computers. Then build your own: the steps are in [the kit's manual](docs/README_STEEL_KIT.txt).
 
 Vehicles in the pictures are from the game or from other mods and are not included.
 
@@ -30,7 +40,7 @@ Vehicles in the pictures are from the game or from other mods and are not includ
 
 Download the finished mod from its [Nexus page](https://www.nexusmods.com/dirttown/mods/766) or from this repository's [Releases](https://github.com/seanjmurray/steel-building-kit/releases). The green *Code* button gives you the source, not the mod.
 
-You need the [Dirt Town Mod Loader](https://www.nexusmods.com/dirttown/mods/87) and [CZ Site Build](https://www.nexusmods.com/dirttown/mods/550). CZ Concrete Works is optional, for poured foundations, floors and walls.
+You need the [Dirt Town Mod Loader](https://www.nexusmods.com/dirttown/mods/87) and [CZ Site Build](https://www.nexusmods.com/dirttown/mods/550). CZ Concrete Works is optional, for poured foundations, floors and walls. For big sites you want **CZ Opti** from the CZ Enhanced Pack: Taco Valley with its 633 pieces ran at more than 60 frames a second with it, and at 11 on another computer without it.
 
 ### Install or update
 
@@ -38,7 +48,7 @@ You need the [Dirt Town Mod Loader](https://www.nexusmods.com/dirttown/mods/87) 
 2. Close the game and extract the zip
 3. Drag the folder `mods` from the zip onto your Dirt Town folder and let Windows merge it. In Steam: right-click Dirt Town > Manage > Browse local files
 
-That is all. Start the game, press **P** on foot for the pieces and **F6** for the menu. Saves and settings stay when you update.
+That is all. Start the game, press **P** on foot for the pieces and **F6** for the menu. Saves and settings stay when you update. In multiplayer, everybody needs the same version.
 
 ### Manuals
 
