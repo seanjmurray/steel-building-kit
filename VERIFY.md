@@ -9,6 +9,8 @@ Every release has one fingerprint, its SHA-256. Change one byte and it is a diff
 
 | Release | File | SHA-256 |
 |---|---|---|
+| 1.2.37 | `Steel_Building_Kit_ADDON_for_CZ_Site_1.2.37.zip` | `833807e5d51299c1fcaf47cf858a9911191dab2b11dd372c4880de9b5d8285b9` |
+| 1.2.37 | `Steel_Kit_for_modders.zip` | `00c4e0588686b83f6d3594198b21bf9bf9ea9576eb0ae1fde3d9e1271c1b1392` |
 | 1.2.26 | `Steel_Building_Kit_ADDON_for_CZ_Site_1.2.26.zip` | `98e5e4107be1572579b3a917d6c169ab03f096161baf359d07ee402b4601d014` |
 | 1.2.26 | `Steel_Kit_for_modders.zip` | `b07a3e4804fb81485fac149b3a455a4bf47c9e321c8e7bc971f13652305dfe5a` |
 | 1.2.25 | `Steel_Building_Kit_ADDON_for_CZ_Site_1.2.25.zip` | `5a1280ad3efd8c1b7fc14e5e0adc521e1ff919be067aac995a4ee153259097ad` |

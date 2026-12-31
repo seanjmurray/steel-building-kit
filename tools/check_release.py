@@ -9,7 +9,7 @@ import hashlib, re, sys, tomllib, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODS = ("stl_steel", "stl_steel_code", "stl_grid", "stl_grid_code", "stl_survey")
+MODS = ("stl_steel", "stl_steel_code", "stl_grid", "stl_grid_code", "stl_survey", "stl_shear")
 MAP = "Optional showcase map"
 EXTRA = ("stl_demo", "taco_valley")          # the showcase map, since 1.2.25
 TEXTS = ("START_HERE.txt", "README_TACO_VALLEY.txt", "CHANGELOG.txt", "README_GRID.txt", "README_STEEL_KIT.txt", "VERIFY.txt")

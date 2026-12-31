@@ -1,4 +1,4 @@
-Steel Building Kit ADDON for CZ Site 1.2.26
+Steel Building Kit ADDON for CZ Site 1.2.37
 by Taco's Mods
 
 Crane-built steel buildings, bridges, power, wind and water towers, mine plant and site equipment
@@ -31,7 +31,7 @@ GOES WELL WITH
 
 TACO VALLEY, THE SHOWCASE MAP
 A valley with 18 places where every part of the kit is set up and running. It is installed with the kit: start a new
-game on the map Taco Valley 2, press F6, page Site, and choose "Build in its place". See README_TACO_VALLEY.txt.
+game on the map Taco Valley 2, press F6, page Site, and choose "All of it", or a smaller version. See README_TACO_VALLEY.txt.
 You do not want it? Delete mods\stl_demo and mods\taco_valley.
 
 IS THIS THE REAL ONE
@@ -123,6 +123,18 @@ order you need them.
 Stairs stand under a floor with a stair opening. Guard rails go on open edges.
 You can go on building years later: set another anchor plate 8 m from the old hall.
 
+PLACE WITHOUT A CRANE
+F6, page Options, "Placing from the building view". The host's setting counts.
+  By crane                as ever: set it down, crane it, bolt it
+  In place, you bolt it   the piece goes to its place and is held there. Bolt it on foot before anything goes on it
+  In place, bolted        it comes bolted, so you can put up a whole building without leaving the view
+1. Press P and take the piece in hand
+2. Point the mouse at the spot where it belongs: a column top, the gap between two columns, the top of four beams. The
+   piece jumps there, turned the right way. Faint green boxes show where else it could go
+3. Click. The next one comes to hand
+CZ's snapping must be on. It stays on the ground? Then what should carry it is not all bolted yet, or the mouse is too
+far from the place. Move the mouse a few metres away to set it down somewhere else.
+
 LIFT BOLTED PARTS AS ONE (on trial, off until you switch it on)
 F6, page Options, "Bolted parts move as one": On. The host's setting counts. Save your game first.
 Parts that are bolted to each other, and to no foundation, then hang together: chain one of them and the crane takes
@@ -156,6 +168,61 @@ mods\modloader.log, and whether you were host or guest.
 CREDITS
 Built on CZ Site Build by CZ. Runs on the Dirt Town Mod Loader.
 Code, 3D models, menu pictures and text were made with AI (Claude), directed and tested by Taco's Mods.
+
+BEAM SHEAR (sold at the station with the excavator's tools)
+Set it down, drive the coupler of the game's excavator onto it. The thumb's keys work the jaws, the keys that turn a
+tool turn the head. Close the jaws on bolted steel and keep the key held: a line on the screen counts until it is
+through. A guard rail takes under a second, a truss up to five.
+- A column, beam or girder is cut in two where you bite. The pieces are real: they fall, and you have to haul
+  them. Let the jaws go before the next cut. While they are shut on a piece they hold it, so you can carry it
+- Walls, floors and roofs come loose at the first bite. Bite again and they are cut into bent sheets; stairs and machines
+  into tangles of steel. Everything can be cut down to pieces of about 1 m
+- Each end has its own bolts. The foot of a cut column stays on its plate, its head stays on the beams above. Both halves
+  of a cut beam stay on their posts, unless one is too long for its bolts: then it swings down and tears loose. Cut a beam
+  near both ends to drop its middle; bite a short end once more to take it off
+- What stood on the piece now hangs on the bolts that are left. If those carry it, it stays up. If not, they groan for
+  a while and it breaks off as one part, and falls apart where it lands. Bolts that took over once are good for half the
+  next time. F6, page Options, "How strong bolts are"
+- Up to one and a half times what the bolts are good for, it groans and hangs on. The next cut near it brings it down
+- The scrap bay (tab Site gear) buys cut steel for $160 a tonne: drop it in, or park the loaded truck in it for three seconds
+- Foundations and concrete are not cut
+- In multiplayer the host decides who may: it takes the same right as unbolting
+
+SCRAP MAGNET (sold beside the beam shear)
+Set it down, drive the coupler of the game's excavator onto it. The keys of the thumb switch it: arm up is live, arm down
+is off. The keys that turn a tool turn it. Come within a metre of loose steel and it jumps up; the line on the screen says
+how much hangs on it. Switch it off over the truck or the scrap bay.
+- It takes everything of steel that is not bolted down: cut beams, sheets, tangles, whole loose parts. 5 tonnes in all,
+  3.2 tonnes for one piece. Heavier pieces go to the shear or the crane
+- The machine feels the weight. Too much too far out and the magnet cannot hold it
+- Leave the seat and it lets go
+
+BUILD A SECTION ON THE GROUND, LIFT IT IN ONE PIECE
+1. Stand a column upright anywhere on level ground, look at it and press N: it is braced there
+2. Stand the next one 8 m or 4 m beside it and press N: it goes exactly in line. Two make a frame, four make a bay
+3. Bolt beams, floor, walls and roof to them as always
+4. Look at any part of it and press J: it is free for the crane, as one. The card says how many parts, and the toast how
+   heavy it is. Hook the chain where the green light is, or one chain to each green light: then it hangs level. The crane
+   feels all of its weight
+5. Hang it over anchor plates, a ready-made bay or the columns of the floor below, look at one foot and press N. If the
+   chains still hold it too high, it says how far: lower the hook, and it goes on by itself. It keeps the way it hangs, to
+   the nearest quarter turn, and the other feet are bolted too. Or set it down on the ground and press J again
+You can also lift a bay you built on a foundation: take out the bolts at the feet of its columns, then press J.
+The same goes for the rest of the kit:
+- What stands by itself and carries something is braced with N where it stands: the bottom of a turbine or power line
+  tower, a pole, a crusher or tank frame, headframe legs, a boiler, a floor with its railings. Bolt the rest on, J, lift
+- A bridge span: set two assembly stands (tab Bridges, for the wide or the narrow bridge) 6, 12 or 24 m apart on level
+  ground. Girders, slabs and rails go on them as on piers. J frees the one span between two stands. Hang it over the
+  piers, N at a girder
+- A steel hall: assembly stands for the hall (tab Steel buildings), 6 m apart. Columns, truss, eaves, roof and walls as on
+  the bases. J frees all of it. Hang it over bases or anchor plates, N at a column
+
+The sounds of cutting and falling steel are made from recordings by Kenney (kenney.nl), which he gives away freely (CC0).
+
+DOORS
+Walls with a door and the wall with the truck doorway have doors that open when somebody comes near, on foot or in a
+machine. Hold O (d-pad left) for a second beside one to switch it to manual; a short press then opens or shuts it.
+They need the folder cz_site_build_pack_code of CZ Site Build Pack. Without it the doorways are open.
 
 QUESTIONS, BUGS, IDEAS
 Discord: https://discord.gg/mrkXR2KN9g

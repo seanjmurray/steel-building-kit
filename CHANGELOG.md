@@ -1,5 +1,54 @@
 # Changelog
 
+## 1.2.37, with Grid and Contracts 1.2.37
+
+**New: demolition**
+
+- Beam shear: an excavator tool that cuts bolted steel. Beams and columns are cut in two where you bite, floors, walls and roofs into sheets, stairs and machines into tangles, all real pieces with a lifting eye. A folder of its own: stl_shear
+- Every end of a beam or column has its own bolts, and bolts have a strength. What stood on a cut post hangs on the bolts that are left: they groan, hold or let go, and what breaks off falls as one part. "How strong bolts are" on the page Options (F6) changes it
+- Scrap magnet: an excavator tool that picks up loose and cut steel, up to 5 tonnes
+- Scrap bay (tab Site gear): buys cut steel, $160 a tonne
+- Its own sounds for cutting, tearing and falling steel
+
+**New: build on the ground, lift it in one piece**
+
+- N braces the first part where it stands, bolt the rest on, J frees it all for the crane, which feels the whole weight. Green lights show where to hook it so that it hangs level. Press N at a foot over its place and lower the hook: it lines up and bolts itself down. For steel frames, towers of wind turbines and power lines, machines on their frames and more
+- Assembly stands for bridge spans of 6, 12 and 24 m and for frames of the steel hall
+
+**New: planning and placing**
+
+- Eight ready-made plants in the site planner: wind turbine, solar field, coal power station, switchyard, oil field, truck loadout, haul loadout, mine and steelworks. Build one piece by piece, or press "Build it for me" (F6, page Site)
+- Quick placing: in CZ Site Build's view a part goes straight to its place at the right height, no crane needed. F6, page Options, "Placing from the building view". It stays "By crane" until you change it
+- Taco Valley can be set up in parts, or as a small version of 226 pieces for slower computers (F6, page Site)
+
+**New: doors**
+
+- The door in a wall swings open when you come near, the truck door goes up. Hold O beside one to switch it to manual. Needs the folder cz_site_build_pack_code from CZ Site Build; without it the doorways stay open as before
+
+**Changed**
+
+- Faster on big sites: steel that lies still and makes no sound is left out of the game's sound step
+- Windows are open frames you can look through. The game draws no clear glass on building pieces
+- In a machine there is no card and no coloured light round a piece any more. Step out and they are back
+- "Build it for me" tells you when the ground is not level enough, before anything is paid
+- A column on a loose floor piece: the card says that a floor carries nothing until it lies on beams
+- The page Options is in three groups. The kit says so when CZ Opti is not running and the site is big
+
+**Fixed**
+
+- What was bolted could lose its bolts when a save was loaded after some seconds in the main menu
+- A stair stayed in the air when the floor under it was gone
+- A piece bolted from more than a hand away could drop for a second before it was put in its place
+- Setting up a layout: a piece that got stuck at the delivery place is ordered again
+
+**For map makers**
+
+- A line "# part: NAME" in a layout file begins a part that can be set up by itself; "# small part: NAME" also puts it into the small version
+
+**Good to know**
+
+- The versions between 1.2.26 and 1.2.37 were test builds. Saves and settings carry over. No piece was removed or renamed
+
 ## 1.2.26, with Grid and Contracts 1.2.26
 
 **Fixed**
