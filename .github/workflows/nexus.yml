@@ -1,0 +1,86 @@
+# A full release on GitHub goes to Nexus Mods by itself. Drafts and pre-releases do not.
+# By hand: Actions, Nexus, Run workflow. Without the tick it only checks.
+# Set-up: docs/RELEASING.md
+name: Nexus
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release, for example v1.2.21
+        required: true
+      publish:
+        description: Upload to Nexus Mods. Off means check only
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.get.outputs.version }}
+      zip: ${{ steps.get.outputs.zip }}
+      changelog: ${{ steps.get.outputs.changelog }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the zip from the release and check it
+        id: get
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${TAG#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::The tag must look like v1.2.21"; exit 1; }
+          zip="Steel_Building_Kit_ADDON_for_CZ_Site_$version.zip"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$zip"
+          python3 tools/check_release.py "$version" "$zip"
+          {
+            echo "version=$version"
+            echo "zip=$zip"
+            echo "changelog<<END_OF_CHANGELOG"
+            python3 tools/check_release.py --changelog "$version"
+            echo "END_OF_CHANGELOG"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked
+          path: ${{ steps.get.outputs.zip }}
+          retention-days: 7
+      - name: Say so when Nexus is not set up
+        if: vars.NEXUS_FILE_ID == '' || vars.NEXUS_MOD_ID == ''
+        run: echo "::warning::Nothing goes to Nexus yet, NEXUS_FILE_ID or NEXUS_MOD_ID is not set. See docs/RELEASING.md"
+
+  upload:
+    needs: check
+    if: vars.NEXUS_FILE_ID != '' && vars.NEXUS_MOD_ID != '' && (github.event_name == 'release' || inputs.publish)
+    runs-on: ubuntu-24.04
+    environment: nexus
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checked
+      - uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars.NEXUS_FILE_ID }}
+          mod_id: ${{ vars.NEXUS_MOD_ID }}
+          filename: ${{ needs.check.outputs.zip }}
+          version: ${{ needs.check.outputs.version }}
+          display_name: Steel Building Kit ADDON for CZ Site
+          description: Needs Dirt Town Mod Loader and CZ Site Build. Install - drag the folder "mods" onto your Dirt Town folder. The installer in the zip is optional. Discord - https://discord.gg/mrkXR2KN9g
+          changelog: ${{ needs.check.outputs.changelog }}
+          update_mod_version: true
+          archive_existing_version: true

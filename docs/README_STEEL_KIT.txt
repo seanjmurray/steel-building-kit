@@ -1,4 +1,4 @@
-STEEL BUILDING KIT 1.2.21
+Steel Building Kit ADDON for CZ Site 1.2.25
 by Taco's Mods
 
 Crane-built steel buildings, bridges, power, wind and water towers, mine plant and site equipment
@@ -16,11 +16,12 @@ CZ's mods and the Mod Loader are not included in this download.
 
 INSTALL
 1. Install the Mod Loader and CZ Site Build first, and check that CZ's Construction menu works.
-2. Close the game. In Steam: right-click Dirt Town > Manage > Browse local files.
-3. Copy the five folders stl_steel, stl_steel_code, stl_grid, stl_grid_code and stl_survey into
-   the "mods" folder. For the kit without the add-on, copy only the first two.
-4. Check that you have:   mods\stl_steel\mod.toml   and   mods\stl_steel_code\mod.toml
-5. Start the game, press P on foot (CZ's menu key).
+2. Close the game. Extract this zip (right-click, Extract All).
+3. Drag the folder "mods" from the zip onto your Dirt Town folder and let Windows merge it. That is all.
+   To find the Dirt Town folder: in Steam, right-click Dirt Town > Manage > Browse local files.
+4. Start the game, press P on foot (CZ's menu key).
+OPTIONAL: OPTIONAL_installer.bat does step 3 for you. You do not need it. It is a plain text file, you can read it
+first, and it copies the same folders. Windows may ask whether you trust it, since it came from the internet.
 If the menu does not open, look in mods\modloader.log for "site_build.dll" and "FAILED to load (error
 225)". That is your antivirus blocking CZ Site Build. Without it no piece of this kit can be placed.
 See Protection history in Windows Security, and ask on CZ's page before you allow the file.
@@ -30,16 +31,18 @@ GOES WELL WITH
   from this kit                              https://www.nexusmods.com/dirttown/mods/768
 - CZ Site Build and CZ Concrete Works by CZ: the ground this kit stands on. Thank you, CZ
 
-SHOWCASE MAP (OPTIONAL)
-A flat site and a sign that sets up every piece by itself, in about five minutes. Not needed to play. See
-README.txt in the folder "Optional showcase map".
+TACO VALLEY, THE SHOWCASE MAP
+A valley with 18 places where every part of the kit is set up and running. It is installed with the kit: start a new
+game on the map Taco Valley 2, press F6, page Site, and choose "Build in its place". See README_TACO_VALLEY.txt.
+You do not want it? Delete mods\stl_demo and mods\taco_valley.
 
 IS THIS THE REAL ONE
 The zip you downloaded has a fingerprint (SHA-256). The right one is on the mod's own Nexus page, not in this
 zip. See VERIFY.txt.
 
 UPDATING FROM AN EARLIER VERSION
-Close the game, delete the old stl_ folders in "mods", then copy the new ones.
+Close the game and do the same again: drag the folder "mods" of the new zip onto your Dirt Town folder and let Windows
+replace the files. Saves and settings stay.
 If you have a folder named tim_timber_code, delete it, or pieces bolt twice.
 The deck pour forms from earlier test builds are no longer sold. If you used ADD BRIDGE FORMS.bat,
 the file formwork.toml.before_stl next to CZ's formwork.toml is your original. Updating or
@@ -47,7 +50,7 @@ reinstalling CZ's formwork pack also removes the addition.
 
 REMOVING THE MOD
 1. In the game, demolish the pieces of the kit and of the add-on, and save.
-2. Close the game and delete the five stl_ folders in "mods".
+2. Close the game and delete the stl_ folders and taco_valley in "mods".
 The game may keep its own installed copy under %APPDATA%\Dirt Town\<number>\mods.
 Delete the stl_ folders there too if pieces still appear.
 
@@ -122,6 +125,16 @@ order you need them.
 Stairs stand under a floor with a stair opening. Guard rails go on open edges.
 You can go on building years later: set another anchor plate 8 m from the old hall.
 
+LIFT BOLTED PARTS AS ONE (on trial, off until you switch it on)
+F6, page Options, "Bolted parts move as one": On. The host's setting counts. Save your game first.
+Parts that are bolted to each other, and to no foundation, then hang together: chain one of them and the crane takes
+all of them. Set them down, or bring them over new footings and bolt one post: the whole goes to its place and its
+other posts are bolted too. Take away what is under them and they fall. Until then nothing changes on a foundation.
+1. Build a bay on ready-made bays and bolt it
+2. Unbolt the feet of its columns
+3. Chain the roof or a beam in the middle, and lift. Tag lines (H) turn it
+The crane feels only the part on the chain, not the weight of the rest. It works when the host drives the crane.
+
 MULTIPLAYER
 - Everyone needs the same folders, in the same version, and the Mod Loader.
 - Guests bolt and unbolt like the host: stand at an end, press N. Everyone sees the same bolts and
@@ -145,3 +158,6 @@ mods\modloader.log, and whether you were host or guest.
 CREDITS
 Built on CZ Site Build by CZ. Runs on the Dirt Town Mod Loader.
 Code, 3D models, menu pictures and text were made with AI (Claude), directed and tested by Taco's Mods.
+
+QUESTIONS, BUGS, IDEAS
+Discord: https://discord.gg/mrkXR2KN9g
