@@ -7,7 +7,7 @@ local LIST = { -- piece, x, height over its stop's ground, z, turned, stop, the 
 local STOPS = { -- key, name, x, z, near enough, ground, what it does, what to try, 1 if it counts
 --STOPS
 }
-local FILL = { -- where a pile is kept up: x, z, radius, what, how high, ground
+local FILL = { -- where a pile is kept up: x, z, radius, what, how high, ground, stop
 --FILL
 }
 local WELLS = { -- x, z, turned, ground, stop, then where on it the pumpjack and the derrick stand
@@ -21,6 +21,8 @@ local wellNow
 local phase, k, wait, ordered, tries, missed, inRow, began, came, asked, why, round = "look", 1, 0, false, 0, 0, 0, 0, 0, false, "", 1
 local shownAt, fillAt, wellAt, found, counted, dy, mats, drillFrom = 0, 0, 0, {}, 0, {}, {}, {}
 for _, s in STOPS do if s[9] == 1 then counted += 1 end end
+local ALL = counted
+local up, have, need, lookAt = nil, {}, {}, 0 -- which stops stand: the valley can be set up in parts
 
 local function off(n) -- how far this stop's ground is from what the map was made with
 	if dy[n] then return dy[n] end
@@ -44,12 +46,20 @@ end
 local function near(name, x, z, within) return (grid.find(name, x, z, within)) end -- a piece of this kind at this place
 local ck, cn = 1, 0
 local function count() -- how many of the list stand already; nil: not through yet
-	if ck == 1 then cn = 0 end
+	if ck == 1 then cn, have, need = 0, {}, {} end
 	local last = math.min(#LIST, ck + 39)
-	for k = ck, last do if grid.find(LIST[k][1], LIST[k][2], LIST[k][4], 2) then cn += 1 end end
+	for k = ck, last do
+		local q = LIST[k]
+		need[q[6]] = (need[q[6]] or 0) + 1
+		if grid.find(q[1], q[2], q[4], 2) then cn += 1 have[q[6]] = (have[q[6]] or 0) + 1 end
+	end
 	ck = last + 1
 	if ck <= #LIST then return nil end
-	ck = 1
+	ck, up, counted = 1, {}, 0
+	for i, s in STOPS do
+		up[i] = need[i] ~= nil and (have[i] or 0) >= need[i] * 0.8
+		if up[i] and s[9] == 1 then counted += 1 end
+	end
 	return cn
 end
 local function set(q) -- one piece: ordered, then set down. true when it stands or cannot come
@@ -79,6 +89,7 @@ local function set(q) -- one piece: ordered, then set down. true when it stands 
 end
 local function keepUp() -- the tips and the bunker never run dry
 	for _, f in FILL do
+		if up and not up[f[7]] then continue end
 		local h = terrain.height(f[1], f[2])
 		local m = mats[f[4]]
 		if m == nil then
@@ -95,7 +106,7 @@ local function keepUp() -- the tips and the bunker never run dry
 end
 local function wells() -- a derrick for three minutes, then a pumpjack
 	for i, w in WELLS do
-		if drillFrom[i] ~= "done" then
+		if drillFrom[i] ~= "done" and near("stl_well_f", w[1], w[2], 3) then
 			if near("stl_pjack", w[1], w[2], 5) then drillFrom[i] = "done"
 			else
 				local rig = near("stl_derrick", w[1], w[2], 5)
@@ -114,14 +125,14 @@ local DIR = { "south", "south-east", "east", "north-east", "north", "north-west"
 local function guide(me)
 	local n, at, todo, dist = 0, nil, nil, 1e9
 	for i, s in STOPS do
-		if s[9] == 1 then
+		if s[9] == 1 and (not up or up[i]) then
 			local d = math.sqrt((s[3] - me.x) ^ 2 + (s[4] - me.z) ^ 2)
 			if d < s[5] and not found[i] then
 				found[i] = true
 				if store then store.set(WHO, s[1], true) end
 				local c = 0
-				for j, t in STOPS do if t[9] == 1 and found[j] then c += 1 end end
-				loader.toast(if c == counted then "Found: " .. s[2] .. ". That is all of Taco Valley. Now build your own" else string.format("Found: %s. %d of %d", s[2], c, counted))
+				for j, t in STOPS do if t[9] == 1 and found[j] and (not up or up[j]) then c += 1 end end
+				loader.toast(if c == counted then "Found: " .. s[2] .. (if counted < ALL then ". That is all that stands. F6 > Site sets up more of the valley" else ". That is all of Taco Valley. Now build your own") else string.format("Found: %s. %d of %d", s[2], c, counted))
 			end
 			if found[i] then n += 1 elseif d < dist then todo, dist = i, d end
 			if d < s[5] and (not at or d < at[2]) then at = { i, d } end
@@ -153,7 +164,7 @@ function step(dt)
 		if ck == 1 and store then for i, s in STOPS do if store.get(WHO, s[1]) then found[i] = true end end end
 		local n = count()
 		if n == nil then return end
-		phase = if n > #LIST * 0.8 then (if KEEP then "stands" else "done") else (if KEEP then "later" else "wait")
+		phase = if KEEP then (if counted > 0 then "stands" else "later") else (if n > #LIST * 0.8 then "done" else "wait")
 		began = 0
 		return
 	end
@@ -163,7 +174,7 @@ function step(dt)
 	local laying = grid.count and grid.count("laying") == 1 -- the kit is still setting pieces down: nothing else is ordered until it is through
 	if phase == "later" then if laying then began, ck = 0, 1 elseif began > 5 then
 			local n = count()
-			if n then began = 0 if n > #LIST * 0.95 then phase = "stands" loader.log("Taco Valley: it stands, " .. n .. " of " .. #LIST .. ". The map board keeps it running") end end
+			if n then began = 0 if counted > 0 then phase = "stands" lookAt = 30 loader.log("Taco Valley: " .. n .. " of " .. #LIST .. " pieces stand, " .. counted .. " of " .. ALL .. " places. The map board keeps them running") end end
 		end return end
 	if phase == "wait" and host then
 		if began < 10 then loader.show(WHO, string.format("Taco Valley: starts in %d s. Stay on foot and stand clear. Demolish the sign to stop it", math.ceil(10 - began)), 0.5) return end
@@ -188,6 +199,11 @@ function step(dt)
 		return
 	end
 	if phase == "stopped" then return end
+	if KEEP then
+		if laying then phase, began, ck = "later", 0, 1 return end -- another part comes: look again when it is through
+		lookAt -= dt
+		if lookAt <= 0 and count() then lookAt = 30 end
+	end
 	if host then
 		fillAt -= dt
 		if fillAt <= 0 then fillAt = 4 keepUp() end

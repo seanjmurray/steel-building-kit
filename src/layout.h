@@ -1,18 +1,24 @@
 // Layouts: what stands on a site, as a text file, and the other way round. For people who make maps, and to hand somebody a whole test site.
 // One line for each piece: id, x, height, z, turned in degrees. "joint x height z" is a bolted pipe joint, "name = ..." what it is called, # a remark.
+// "# part: NAME" begins a part that can be set up by itself; "# small part: NAME" one that also belongs to the small version. Older kits take both for remarks.
 // They are read from mods\stl_layouts\*.txt and from steel_layout.txt in any mod's folder. Made by the host; free of charge; what stands already is left.
-struct LayPiece { std::string id; double at[3]; float yaw; };
-struct SiteLay { std::string name, from; std::vector<LayPiece> p; std::vector<std::array<double, 3>> joints; int bad = 0; };
+struct LayPiece { std::string id; double at[3]; float yaw; int part = -1; };
+struct LayPart { std::string name; bool small; int n; };
+struct SiteLay { std::string name, from; std::vector<LayPart> parts; std::vector<LayPiece> p; std::vector<std::array<double, 3>> joints; int bad = 0; };
 static SiteLay LayoutRead(const std::string& text, const std::string& usual) {
     SiteLay L; L.name = usual; size_t a = 0;
     while (a < text.size()) {
-        size_t e = text.find('\n', a); if (e == std::string::npos) e = text.size(); std::string s = text.substr(a, e - a); a = e + 1; while (!s.empty() && (unsigned char)s.back() <= ' ') s.pop_back(); size_t b = 0; while (b < s.size() && (unsigned char)s[b] <= ' ') b++; s = s.substr(b); if (!s.compare(0, 3, "\xEF\xBB\xBF")) s = s.substr(3); if (s.empty() || s[0] == '#') continue;
+        size_t e = text.find('\n', a); if (e == std::string::npos) e = text.size(); std::string s = text.substr(a, e - a); a = e + 1; while (!s.empty() && (unsigned char)s.back() <= ' ') s.pop_back(); size_t b = 0; while (b < s.size() && (unsigned char)s[b] <= ' ') b++; s = s.substr(b); if (!s.compare(0, 3, "\xEF\xBB\xBF")) s = s.substr(3); if (s.empty()) continue;
+        if (s[0] == '#') { const bool sm = !s.compare(0, 14, "# small part: "); if ((sm || !s.compare(0, 8, "# part: ")) && L.parts.size() < 24) L.parts.push_back({ s.substr(sm ? 14 : 8, 40), sm, 0 }); continue; }
         if (!s.compare(0, 4, "name") && s.find('=') != std::string::npos) { std::string v = s.substr(s.find('=') + 1); while (!v.empty() && (v[0] == ' ' || v[0] == '"')) v.erase(0, 1); while (!v.empty() && (v.back() == ' ' || v.back() == '"')) v.pop_back(); if (!v.empty()) L.name = v.substr(0, 40); continue; }
         char id[64]; double x, y, z, w = 0; const int k = sscanf(s.c_str(), "%63s %lf %lf %lf %lf", id, &x, &y, &z, &w); bool ok = k >= 4 && std::isfinite(x + y + z + w) && fabs(x) < 1e4 && fabs(y) < 1e4 && fabs(z) < 1e4 && fabs(w) <= 720; for (const char* c = id; ok && *c; c++) ok = isalnum((unsigned char)*c) || *c == '_' || *c == '-';
         if (!ok || L.p.size() >= 2000 || L.joints.size() >= 2000) { L.bad++; continue; }
-        if (!strcmp(id, "joint")) L.joints.push_back({ x, y, z }); else L.p.push_back({ id, { x, y, z }, (float)(w * PI / 180) });
+        if (!strcmp(id, "joint")) L.joints.push_back({ x, y, z }); else { L.p.push_back({ id, { x, y, z }, (float)(w * PI / 180), (int)L.parts.size() - 1 }); if (!L.parts.empty()) L.parts.back().n++; }
     }
     std::stable_sort(L.p.begin(), L.p.end(), [](const LayPiece& a, const LayPiece& b) { auto rank = [](const LayPiece& q) { return q.id == "stl_office" ? 0 : 1; }; return rank(a) < rank(b); }); return L;
+}
+static SiteLay LayoutPart(const SiteLay& A, int part) {        // one part of it; -1: the small version. The pipe joints are looked for by place, so all of them may stay
+    SiteLay L; L.from = A.from; L.joints = A.joints; L.name = A.name + (part < 0 ? ", small version" : ": " + A.parts[part].name); for (auto& q : A.p) if (q.part < 0 || (part < 0 ? A.parts[q.part].small : q.part == part)) L.p.push_back(q); return L;
 }
 static std::string LayoutText(const char* name, int n) {       // what stands now: the lower first, so that everything finds what it stands on
     std::vector<int> v; for (int i = 0; i < n; i++) if (!all[i].moving && strncmp(all[i].id, "stl_demo", 8)) v.push_back(i); std::vector<bool> lone; std::stable_sort(v.begin(), v.end(), [](int a, int b) { return all[a].at[1] < all[b].at[1] - 0.05; });
@@ -34,7 +40,7 @@ static std::string LayoutWrite(const std::string& name, const std::string& text)
 static std::string written_; static void LayoutsFind() {} static std::string LayoutWrite(const std::string& name, const std::string& text) { written_ = text; return "mods\\stl_layouts\\" + name + ".txt"; }
 #endif
 // ---- setting one up: one piece ordered, set down, and on to the next while it settles; then once more over all of them
-static struct Laying { bool on; SiteLay L; size_t k; int round, stage, tries, missed, came; DWORD at, began, seen; double off[3]; uintptr_t site; std::string why; double bank; bool paid; double due, spent; } lay_;      // paid: a site plan. Each piece that comes costs what it costs in the build menu; a layout is free
+static struct Laying { bool on; SiteLay L; size_t k; int round, stage, tries, missed, came; DWORD at, began, seen; double off[3]; uintptr_t site; std::string why; double bank; bool paid; double due, spent; double pipes[3]; } lay_;      // paid: a site plan. Each piece that comes costs what it costs in the build menu; a layout is free
 static void LayoutStart(const SiteLay& L, const double* here, uintptr_t site, DWORD now) {      // here: where its middle goes, on the ground; NULL: where it was made
     lay_ = Laying(); lay_.L = L; lay_.on = laying_ = true; lay_.round = 1; lay_.at = lay_.began = lay_.seen = now; lay_.site = site;
     if (here) { double lo = 1e9, m[2] = { 0, 0 }; for (auto& q : L.p) lo = std::min(lo, q.at[1]), m[0] += q.at[0] / L.p.size(), m[1] += q.at[2] / L.p.size(); lay_.off[0] = here[0] - m[0]; lay_.off[1] = here[1] - lo; lay_.off[2] = here[2] - m[1]; }
@@ -48,7 +54,8 @@ static void LayoutTick(uintptr_t site, DWORD now) {      // every tick on the ho
     if (lay_.k >= lay_.L.p.size()) {
         if (lay_.stage == 0) { lay_.stage = 9; lay_.at = now; AcquireSRWLockExclusive(&placeLock); placeAsk = PlaceAsk(); ReleaseSRWLockExclusive(&placeLock); return; }
         if (now - lay_.at < 5000) return; if (lay_.round == 1) { lay_.round = 2; lay_.k = 0; lay_.stage = 0; lay_.missed = 0; return; }
-        int j = 0; quiet = true; for (auto& q : lay_.L.joints) { const double at[3] = { q[0] + lay_.off[0], q[1] + lay_.off[1], q[2] + lay_.off[2] }; const int k = nearJoint(at, 1.0, true); if (k >= 0) Toggle(k), j++; } quiet = false; if (!lay_.L.joints.empty()) ml->Log(MOD, "layout: %d of %zu pipe joints bolted", j, lay_.L.joints.size());
+        int j = 0; quiet = true; for (auto& q : lay_.L.joints) { const double at[3] = { q[0] + lay_.off[0], q[1] + lay_.off[1], q[2] + lay_.off[2] }; const int k = nearJoint(at, 1.0, true); if (k >= 0) Toggle(k), j++; } if (lay_.pipes[2] > 0) { std::vector<std::array<double, 3>> open; for (auto& p : jointPts) if (!p.on && hypot(p.at[0] - lay_.pipes[0], p.at[2] - lay_.pipes[1]) < lay_.pipes[2]) open.push_back({ p.at[0], p.at[1], p.at[2] }); for (auto& p : open) { const int k = nearJoint(p.data(), 0.4, true); if (k >= 0) Toggle(k), j++; } ml->Log(MOD, "layout: %d of the plant's pipe joints bolted", j); }      // a plant's own pipes
+        quiet = false; if (!lay_.L.joints.empty()) ml->Log(MOD, "layout: %d of %zu pipe joints bolted", j, lay_.L.joints.size());
         char b[160]; snprintf(b, sizeof b, lay_.missed ? "%.40s stands, but for %d pieces: see modloader.log" : "%.40s stands: %d pieces. Save your game", lay_.L.name.c_str(), lay_.missed ? lay_.missed : (int)lay_.L.p.size()); ml->Toast(b); LayoutStop("done"); return;
     }
     const LayPiece& q = lay_.L.p[lay_.k]; const double w[3] = { q.at[0] + lay_.off[0], q.at[1] + lay_.off[1], q.at[2] + lay_.off[2] };

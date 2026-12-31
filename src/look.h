@@ -31,9 +31,10 @@ static void StepOut(uintptr_t site, int n, const double me[3], bool foot, bool h
 }
 static CamFinder finder_("camera, tick"), frame_("camera, picture"); static double tickEye[3], tickDir[3]; static float tickFov = 55; static bool camOwn, camFoot;
 // on foot what you control is your own figure; the name says so. In doubt: not on foot, and the camera is not questioned
+static bool sits_;      // in a machine for certain: what you control has a name, and it is not that of a figure
 static bool onFoot(uintptr_t site) {
     const uintptr_t m = ml->Controlled ? ml->Controlled(site) : 0; static uintptr_t was = 1; static bool is; if (m == was) return is; was = m; char b[64] = ""; if (m && ml->MachineName) ml->MachineName(m, b, sizeof b);
-    std::string n = b; for (char& c : n) c = (char)tolower(c); is = !m; for (const char* w : { "walk", "figure", "player", "character", "human", "person", "worker", "operator" }) is |= n.find(w) != std::string::npos;
+    std::string n = b; for (char& c : n) c = (char)tolower(c); is = !m; for (const char* w : { "walk", "figure", "player", "character", "human", "person", "worker", "operator" }) is |= n.find(w) != std::string::npos; sits_ = !is && b[0];
     static int said; if (said < 6) { said++; ml->Log(MOD, "you control %s: %s", m ? b : "nothing", is ? "on foot" : "a machine"); } return is;
 }
 static void LookNow(uintptr_t site, const double me[3], bool own) {          // each tick
@@ -58,10 +59,12 @@ extern "C" __declspec(dllexport) int STL_LookV1(double eye[3], double dir[3]) {
     if (!l.ok || GetTickCount() - l.at > 200) return 0; memcpy(eye, l.eye, sizeof l.eye); memcpy(dir, l.dir, sizeof l.dir); return 1;
 }
 static const Shape* shapeOf(const char* id) { static std::unordered_map<std::string, const Shape*> m; if (m.empty()) for (auto& s : SHAPES) m[s.id] = &s; auto it = m.find(id); return it == m.end() ? NULL : it->second; }
+static bool liesHow(const SBPlaced& p, double o[3], double ax[9]);      // cut.h: how a loose piece lies
 // how far along the look this piece is, m; -1: not in it. wide: as if it were this much bigger on all sides
 static double seenAt(const Look& l, const SBPlaced& p, double wide) {
     const double c = cos(p.yaw), s = sin(p.yaw), r[3] = { l.eye[0] - p.at[0], l.eye[1] - p.at[1], l.eye[2] - p.at[2] };
-    const double o[3] = { r[0] * c - r[2] * s, r[1], r[0] * s + r[2] * c }, d[3] = { l.dir[0] * c - l.dir[2] * s, l.dir[1], l.dir[0] * s + l.dir[2] * c };
+    double o[3] = { r[0] * c - r[2] * s, r[1], r[0] * s + r[2] * c }, d[3] = { l.dir[0] * c - l.dir[2] * s, l.dir[1], l.dir[0] * s + l.dir[2] * c };
+    { double z[3], ax[9]; if (fabs(r[0]) < 14 && fabs(r[2]) < 14 && fabs(r[1]) < 14 && liesHow(p, z, ax)) for (int k = 0; k < 3; k++) { o[k] = d[k] = 0; for (int j = 0; j < 3; j++) o[k] += ax[3 * k + j] * (l.eye[j] - z[j]), d[k] += ax[3 * k + j] * l.dir[j]; } }      // it lies on its side
     static const HugBox any = { { -.5f, 0, -.5f }, { .5f, 1, .5f } }; const Shape* S = shapeOf(p.id); const HugBox* b = S ? HUGS + S->first : &any; double best = -1;
     for (int k = S ? S->n : 1; k--; b++) {
         double in = 0, out = 40; for (int a = 0; a < 3 && in <= out; a++) {
@@ -78,9 +81,9 @@ static int seen_(const Look& l, const SBPlaced& p, double* t) {
     for (int k = 0; k < 3; k++) { *t = seenAt(l, p, WIDE[k]); if (*t >= 0) return k; } return -1;
 }
 // light round a piece: the grid's code draws it over the picture. false: it does not, so the piece moves instead
-struct GlowBox { double at[3], axes[9], half[3], rgba; }; static GlowBox glows[40]; static int glowN; static DWORD glowAt;
+struct GlowBox { double at[3], axes[9], half[3], rgba; }; static GlowBox glows[40]; static int glowN; static DWORD glowAt; static GlowBox marks_[12]; static int markN; static DWORD markAt;      // marks: lights that are there whatever you look at (lifteye.h)
 extern "C" __declspec(dllexport) int STL_GlowV1(double* out, int most) {
-    AcquireSRWLockShared(&lookLock); const int n = GetTickCount() - glowAt > 150 ? 0 : std::min(glowN, most); memcpy(out, glows, n * sizeof *glows); ReleaseSRWLockShared(&lookLock); return n;
+    AcquireSRWLockShared(&lookLock); const int n = GetTickCount() - glowAt > 150 ? 0 : std::min(glowN, most); const int m = GetTickCount() - markAt > 400 ? 0 : std::min(markN, most - n); memcpy(out, glows, n * sizeof *glows); memcpy(out + n * (sizeof *glows / sizeof(double)), marks_, m * sizeof *marks_); ReleaseSRWLockShared(&lookLock); return n + m;
 }
 // how the game draws that piece: it may lie on a slope, and what CZ Site Build knows of it is its heading alone
 static double drawAt[3], drawnPos[3], drawnAx[9]; static volatile DWORD drawnWhen, drawWant; static float drawYaw;
@@ -105,6 +108,7 @@ static bool Glow(const SBPlaced& p, unsigned rgba, const double* joint, int end 
     AcquireSRWLockExclusive(&lookLock);
     if (gap3(drawAt, p.at) > 0.02 || drawYaw != p.yaw) { memcpy(drawAt, p.at, sizeof drawAt); drawYaw = p.yaw; drawnWhen = 0; } drawWant = GetTickCount();
     if (drawnWhen && GetTickCount() - drawnWhen < 300) { memcpy(ax, drawnAx, sizeof ax); static int said; if (said < 4 && gap3(drawnPos, p.at) > 0.05) { said++; ml->Log(MOD, "%s is drawn %.2f m above its place", p.name, drawnPos[1] - p.at[1]); } }      // its slope; its place is the one CZ Site Build gives
+    else { double z[3], a[9]; if (liesHow(p, z, a)) memcpy(o, z, sizeof o), memcpy(ax, a, sizeof ax); }      // it toppled: the light lies down with it
     auto put = [&](const double* q, double* w) { for (int j = 0; j < 3; j++) w[j] = o[j] + q[0] * ax[j] + q[1] * ax[3 + j] + q[2] * ax[6 + j]; };
     for (int k = 0; k < n; k++, b++) {
         double mid[3]; GlowBox& g = glows[k]; for (int a = 0; a < 3; a++) mid[a] = (b->lo[a] + b->hi[a]) / 2, g.half[a] = (b->hi[a] - b->lo[a]) / 2 + 0.02;

@@ -5,7 +5,8 @@
 #include "tags.h"
 static auto tags_x = growOf(TAGS);
 #define TAGS tags_x
-struct Motion { float v[4], w[4], inv[4], frame[4], push[3], twist[3], perKg, damp, damp2, most, mostSpin, gravity; unsigned active, island; };      // 128 bytes
+struct Motion { float v[4], w[4], inv[4], frame[4], push[3], twist[3], perKg, damp, damp2, most, mostSpin, gravity; unsigned active, island; };      // 120 bytes; then, a byte each: how it is moved on, whether it may fall asleep, which ways it may go (all six: 63)
+static_assert(sizeof(Motion) == 120, "the engine's layout");
 struct BodyRef { uintptr_t at, motion; double pos[3]; float q[4]; Motion m; };
 static struct Finder {
     uintptr_t list, site; int n, posBytes, motionAt; bool found, given; size_t next; unsigned reads; DWORD began, quickAt; int quick; std::string how;
@@ -14,8 +15,10 @@ static struct Finder {
 static bool heap_(uintptr_t p) { return p > 0x100000 && p < 0x7FFFFFFF0000ull && !(p & 7); }
 static bool unit_(const float* q) { const double s = (double)q[0] * q[0] + (double)q[1] * q[1] + (double)q[2] * q[2] + (double)q[3] * q[3]; return s > 0.999 && s < 1.001; }
 static const TagDef* tagOf(const char* id) { static std::unordered_map<std::string, const TagDef*> m; if (m.empty()) for (auto& t : TAGS) m[t.id] = &t; auto i = m.find(id); return i == m.end() ? NULL : i->second; }
+static std::unordered_map<std::string, double> heft_;      // a part on the hook weighs what hangs on it, as long as it hangs: how many times its own mass (hoist.h)
+static double heftOf(const char* name) { if (heft_.empty()) return 1; auto h = heft_.find(name); return h == heft_.end() ? 1 : h->second; }
 struct Aim_ { double at[3], perKg; };                         // where a piece's middle must be, and one over its mass
-static Aim_ middleOf(const SBPlaced& p, const TagDef* t) { Aim_ a; SB_World(p.at, p.yaw, t->mid, a.at); a.perKg = 1 / t->kg; return a; }
+static Aim_ middleOf(const SBPlaced& p, const TagDef* t) { Aim_ a; SB_World(p.at, p.yaw, t->mid, a.at); a.perKg = 1 / (t->kg * heftOf(p.name)); return a; }
 // one block: a body? posBytes 32: doubles, 16: floats
 static bool readBody(uintptr_t at, int posBytes, int motionAt, BodyRef* r) {
     uint8_t b[176]; if ((at & 15) || !heap_(at) || !rd(at, b, sizeof b)) return false; memcpy(r->q, b + posBytes, 16); if (!unit_(r->q)) return false;
@@ -75,3 +78,4 @@ static double perTwist(const BodyRef& r) {
     const double u[3] = { 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x) }; return r.m.inv[0] * u[0] * u[0] + r.m.inv[1] * u[1] * u[1] + r.m.inv[2] * u[2] * u[2];      // the upright, as the inertia's own frame sees it
 }
 static bool wr(uintptr_t at, const void* v, size_t n) { return putHere(at, v, n); }
+static bool rests(uintptr_t motion, bool may) { uint8_t b[3]; if (!rd(motion + sizeof(Motion), b, 3) || b[0] > 1 || b[1] > 1 || b[2] != 63) return false; const uint8_t v = may; return b[1] == v || wr(motion + sizeof(Motion) + 1, &v, 1); }      // may it fall asleep? A body that hangs or falls with others must not

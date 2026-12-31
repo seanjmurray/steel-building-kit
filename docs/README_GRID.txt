@@ -6,7 +6,7 @@ Back up any save you care about first: this mod changes the site's money.
 
 NEW IN 1.2
 - You bolt the piece you look at, not the nearest one, and it lights up. See LOOK AND BOLT
-- Site plans: choose a building, a hall or a bridge, see what it takes, and have it marked out on the
+- Site plans: choose a building, a hall, a bridge or a whole plant, see what it takes, and have it marked out on the
   ground. See SITE PLANS
 - Foundations you pour yourself, with CZ Concrete Works. See POURED FOUNDATIONS
 - 45 degree beams, walls, floors, roofs and rails, and bays of 4 m, on the same 5 m column (Angles and
@@ -67,10 +67,12 @@ and for sharing a build.
 3. Open the menu again. Each layout has two buttons:
    Build in its place      where it was saved. For the same map
    Build in front of me    on flat ground, ahead of where you look
+   A layout made of parts, such as Taco Valley, has a button for all of it, for its small version, and for each part
 It is free of charge, and pieces that stand there already are left alone. Stay on foot while it works: some hundred
 pieces a minute. Stop keeps what came. Everybody needs the mods whose pieces are in it. Bolted pipe joints are
 saved too; piles of soil, vehicles and the settings of boards are not. You may write or change the file by hand:
-piece, x, height, z, turned in degrees.
+piece, x, height, z, turned in degrees. "# part: NAME" begins a part that can be set up by itself, "# small part: NAME" one
+that is also in the small version.
 
 LARGE TRUCKS
 Build it like the small loadout: footings, legs with a crane, the bin on top. Lead conveyors to the
@@ -179,6 +181,18 @@ SITE PLANS (Planning and foundations tab)
      Building    1 to 4 bays of 8 or 4 m each way, 1 to 3 floors, square or with its corners cut
      Hall        14 m wide, 1 to 8 bays of 6 m, empty or for a steelworks, workshop or coal press
      Bridge      1 to 4 spans of 6, 12 or 24 m, 6 or 12 m wide
+     Plants      ready to run, on foundations of their own. Each needs level ground, metres across x deep:
+       Wind turbine         34 x 9     up to 3 MW
+       Solar field          36 x 22    2.4 MW by day
+       Coal power station   91 x 41    25 MW. Bring fuel to its bunker, then it starts
+       Switchyard           53 x 9     between a tower line and the medium line
+       Oil field           100 x 23    two wells, tank, refinery, depot and their pipes. Set it where there is
+                                       oil. When the derricks have drilled, put a pumpjack in place of each
+       Truck loadout        47 x 46    tip, belt, bin, truck scale with its board
+       Haul loadout         63 x 62    the same for trucks of 100 to 400 t
+       Mine and steelworks  58 x 57    shaft, sorter, steelworks in its hall, workshop, precast plant
+     "Grid office: Yes" adds the office that pays you. "Runs by itself: Yes" adds generators and an office;
+     with No the plant waits for your own line. For water power there is no plan: it needs your river
    The drawing shows green what stands, amber what comes next. Under it: every piece with how many
    you have, what is still to buy, the heaviest lift and the concrete to pour. "3 ready" means your
    own workshop or precast plant has three in stock.
@@ -199,6 +213,7 @@ BUILD IT FOR ME
 The host can have a plan built: F6, page Site, beside the plan. Each piece costs what it costs in the menu, and they come
 bolted. A building or a hall needs ready-made foundations in the plan, or your own concrete with its first anchor plate
 set. For a bridge, pour the piers first.
+A plant needs level ground. The kit tells you when it is more than 0.8 m off; press again to build anyway.
 
 POURED FOUNDATIONS (Planning and foundations tab)
 Instead of a ready-made base you pour a floor, lay an anchor set on it and crane the machine on.
@@ -301,7 +316,7 @@ Everything you built stays where it is. Coal boxes keep what is in them; new one
 
 NEEDS
 - Dirt Town game build 8bc760ee0dcf, Dirt Town Mod Loader, CZ Site Build
-- Steel Building Kit 1.2.26 (in this zip)
+- Steel Building Kit 1.2.37 (in this zip)
 
 INSTALL
 1. Close the game. Drag the folder "mods" from the zip onto your Dirt Town folder.

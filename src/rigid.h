@@ -28,10 +28,11 @@ struct Part {
     V rx; Q rq;                                                // where its middle is in the whole, and how it is turned there
     V x; Q q; V v, w;                                          // as the engine left it. In
     V V_, W_;                                                  // the speed and spin it is to have. Out
-    V cv, cw; bool pushed;                                     // what it was given last time; the last step met something
+    double s = 1;                                              // how many times that mass the engine took it for in the last step
+    V cv, cw; double took = 0; V tug{}; bool pushed;                                     // what it was given last time; the last step met something
 };
 struct Whole {
-    std::vector<Part> p; double M = 0; V X{}, v{}, w{}; Q R{ 0, 0, 0, 1 }; M3 I0{}; bool fresh = true; double off = 0, offTurn = 0; int pushes = 0; double times = 1; bool held = false;      // off: how far a part is from its place, at most; held: something under it bears it
+    std::vector<Part> p; double M = 0; V X{}, v{}, w{}; Q R{ 0, 0, 0, 1 }; M3 I0{}; bool fresh = true; double off = 0, offTurn = 0; int pushes = 0; double most = 0, times = 1, gave = 0, used = 0; bool held = false, led = false;      // led: v and w are given from outside, whatever pushes. off: how far a part is from its place, at most; held: something under it bears it
     V inertia(const Part& b, const V& a) const { const Q q = qmul(b.q, b.If); V l = turn(conj(q), a); for (int k = 0; k < 3; k++) l[k] *= b.Id[k]; return turn(q, l); }      // a part's inertia times a, in the world
     // x and q of every part must be their right places now
     void Join() {
@@ -45,19 +46,22 @@ struct Whole {
     // one step of the engine has been done since the last call. g: what gravity adds to a speed in one second, down
     void Step(double dt, double g) {
         const M3 Ii = [&] { const M3 r = matOf(R), a = inv(I0); M3 t{}, o{}; for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++) t[3 * i + j] += r[3 * i + k] * a[3 * k + j]; for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) for (int k = 0; k < 3; k++) o[3 * i + j] += t[3 * i + k] * r[3 * j + k]; return o; }();
-        pushes = 0; held = false;
+        pushes = 0; held = false; bool heavy = false; for (auto& b : p) heavy |= b.s > 1.01;
         if (!fresh) {
             // what the engine did to all of them together. Parts that touch each other push each other, and in the sum that is nothing. What is left came from outside
             v[1] -= g * dt; V P{}, L{}; struct C { V n, r; double want, k; bool spin; }; std::vector<C> c;
             for (auto& b : p) {
-                V d = add(b.v, b.cv, -1); d[1] += g * dt; const V s = add(b.w, b.cw, -1); b.pushed = false; const double dv = len(d), ds = len(s); if (dv < 0.004 && ds < 0.004) continue;
-                const V a = add(b.x, X, -1), Pi = mul(d, b.m), Li = inertia(b, s); P = add(P, Pi); L = add(L, add(cross(a, Pi), Li)); if (dv < 0.02 && ds < 0.02) continue; b.pushed = true; pushes++;
-                if (dv >= 0.02) { const V n = mul(d, 1 / dv); V r = mul(cross(Pi, Li), 1 / dot(Pi, Pi)); if (len(r) > 15) r = mul(r, 15 / len(r)); c.push_back({ n, add(a, r), dot(add(b.v, cross(b.w, r)), n), b.m * dv, false }); held |= n[1] > 0.7 && a[1] + r[1] < 0; }
+                V d = add(b.v, b.cv, -1); d[1] += g * dt; const V s = add(b.w, b.cw, -1); b.pushed = false; b.took = 0; b.tug = { 0, 0, 0 }; const double dv = len(d), ds = len(s); if (dv < 0.004 && ds < 0.004) continue;
+                const V a = add(b.x, X, -1), Pi = mul(d, b.m * b.s), Li = mul(inertia(b, s), b.s); P = add(P, Pi); L = add(L, add(cross(a, Pi), Li)); if (dv < 0.02 && ds < 0.02) continue; b.pushed = true; b.took = b.m * b.s * dv; b.tug = Pi; pushes++;
+                if (dv >= 0.02) { const V n = mul(d, 1 / dv); V r = mul(cross(Pi, Li), 1 / dot(Pi, Pi)); if (len(r) > 15) r = mul(r, 15 / len(r)); c.push_back({ n, add(a, r), dot(add(b.v, cross(b.w, r)), n), b.m * b.s * dv, false }); held |= n[1] > 0.7 && a[1] + r[1] < 0; }
                 else c.push_back({ mul(s, 1 / ds), a, dot(b.w, s) / ds, len(Li), true });
             }
+            const V v0 = add(v, { 0, g * dt, 0 }), w0 = w;
             // the engine stopped or pulled one part with that part's mass. The whole is heavier: the same push, as many times as it takes to give the whole what the part got
             const V dV = mul(P, 1 / M), dW = by(Ii, L); double up_ = 0, low = 0; for (auto& q : c) { const double now = q.spin ? dot(w, q.n) : dot(add(v, cross(w, q.r)), q.n), gain = q.spin ? dot(dW, q.n) : dot(add(dV, cross(dW, q.r)), q.n); up_ += q.k * gain * (q.want - now); low += q.k * gain * gain; }
-            double k_ = low > 1e-15 ? up_ / low : 1; k_ = std::max(1.0, std::min(k_, 200.0)); v = add(v, dV, k_); w = add(w, dW, k_); times = k_;
+            double k_ = low > 1e-15 ? up_ / low : 1; k_ = std::max(heavy ? .3 : 1.0, std::min(k_, 200.0)); v = add(v, dV, k_); w = add(w, dW, k_); times = k_; { const double p_ = len(P); gave += (p_ - gave) / 60; used += (p_ * k_ - used) / 60; }      // over the last second: what the engine gave, and what the whole took of it
+            if (led) v = v0, w = w0;
+            if (most > 0) { const double a = len(v), b = len(w); if (a > most) v = mul(v, most / a); if (b > .5) w = mul(w, .5 / b); }      // just taken up again: gently
             X = add(X, v, dt); R = spun(R, w, dt);
         }
         // the whole goes a little toward the parts that something pushed: they know best where the chain and the ground are
@@ -65,7 +69,8 @@ struct Whole {
         if (!fresh) { e = mul(e, 1 / all); for (auto& b : p) { const double k = b.m * (b.pushed ? 1 : 0.02); const V a = turn(R, b.rx), d = add(add(b.x, placeOf(b), -1), e, -1); t = add(t, cross(a, d), k); r2 += k * dot(a, a); } X = add(X, e, 0.2); if (r2 > 1e-6) R = spun(R, mul(t, 0.2 / r2), 1); }
         for (auto& b : p) {
             const V a = turn(R, b.rx); V d = add(add(X, a), b.x, -1), s = vecOf(qmul(turnOf(b), conj(b.q))); const double k = 0.3 / dt, ld = len(d) * k, ls = len(s) * k; d = mul(d, ld > 1.5 ? 1.5 / len(d) : k); s = mul(s, ls > 1.5 ? 1.5 / len(s) : k);
-            b.V_ = add(add(v, cross(w, a)), d); b.W_ = add(w, s); b.cv = b.V_; b.cw = b.W_; }
+            b.V_ = add(add(v, cross(w, a)), d); if (led) b.V_[1] += g * dt; b.W_ = add(w, s);      // led: what gravity takes in the next step is given before, so nothing leans on anything and a push is a pull
+            b.cv = b.V_; b.cw = b.W_; }
         fresh = false;
     }
 };

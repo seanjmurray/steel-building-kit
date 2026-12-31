@@ -19,7 +19,7 @@ inline const std::vector<GuideChapter>& Guide() {
       { { 0, "stl_m_slab", -1, 0, 4, 0, 4, 0 }, { 1, "stl_m_col", -1, 0, 0, .3, 0, 0 }, { 2, "stl_m_col", -1, 0, 8, .3, 0, 0 }, { 2, "stl_m_col", -1, 0, 0, .3, 8, 0 }, { 2, "stl_m_col", -1, 0, 8, .3, 8, 0 }, { 3, "stl_m_beam", -1, 0, 4, 4.805, 0, Q_ }, { 3, "stl_m_beam", -1, 0, 0, 4.805, 4, 0 } } },
     { "Plan it", "The site plan board shows the building before you buy it: what it takes, what it costs, where each piece goes.", {
         { "Set a site plan board where the job begins. The building goes up behind it.", "stl_plan", 1 },
-        { "Press {T} at the board. Take a ready design or choose the sizes. The list under the drawing is your shopping list.", "", 0 },
+        { "Press {T} at the board. Take a ready design, a whole plant, or choose the sizes. The list under the drawing is your shopping list.", "", 0 },
         { "White paint shows the edge of the floor and a cross for each column. Cones stand outside the corners.", "", 0 },
         { "Lay the first foundation in the paint. The plan moves to it, so it need not be exact.", "#plans", 1 },
         { "In the building view, press P, the next pieces show in amber. Each is ticked off when it is bolted.", "", 0 } },

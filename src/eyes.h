@@ -36,6 +36,14 @@ struct EyeSeek {
 // bolt out, or you come near, and it has the real one again. Nothing in the shared record changes, so new pieces and saves know nothing of this.
 // Every step is checked first: the list must hold just the points we made, and the record nothing that points back into itself from outside.
 #include "eye_points.h"
+// what a crane is to take keeps its points, bolted or not: a section that is free (hoist.h), and one that still stands on its braces: a braced column and all that hangs on it by its bolts
+struct EyeKeep {
+    std::set<std::string> on; DWORD at = 0;
+    bool has(const std::string& name) const { return inHoist.count(name) || on.count(name); }
+    void Look(DWORD now) { if (at && now - at < 500) return; at = now ? now : 1; on.clear(); for (auto& k : nails) if ((k.second.slot == KEEP && k.second.host == k.first) || k.second.host.find("stl_asm_") != std::string::npos) on.insert(k.first); if (on.empty()) return;
+        for (bool more = true; more;) { more = false; for (auto& k : nails) if (k.second.mask && !on.count(k.first) && on.count(k.second.host)) on.insert(k.first), more = true; } }
+};
+static EyeKeep eyeKeep;
 struct EyeHide {
     static const size_t REC = 0x1D70, LIST = 0x280, SIZE = 0x8000, CORE = 0x1000, STEP = 0x90; struct Kind { uintptr_t real = 0; uint8_t* bare = 0; const char* why = 0; };
     std::map<std::string, Kind> kinds; std::map<std::string, uintptr_t> now_; uintptr_t site = 0, tried = 0; std::string triedName, triedId; DWORD triedAt = 0; int beat = 0, proven = 0; bool off = false; DWORD told = 0;
@@ -54,14 +62,14 @@ struct EyeHide {
     static bool Bare(uintptr_t m, const Kind& k) { return k.bare && Q(m + REC) == (uintptr_t)k.bare; }
     void All(const SBPlaced* all, int n) { for (int i = 0; i < n; i++) { auto k = kinds.find(all[i].id); if (k != kinds.end() && Bare(all[i].machine, k->second)) putHere(all[i].machine + REC, &k->second.real, 8); } now_.clear(); }
     void Tick(uintptr_t st, const SBPlaced* all, int n, const double* me, bool on, DWORD now) {      // all: what stands now, so its pointers are alive
-        if (st != site) { site = st; now_.clear(); tried = 0; beat = 0; } if (++beat % 6) return; if (off || !on) { if (!now_.empty()) { All(all, n); ml->Log(MOD, "chain points: on every part again"); } return; }
+        if (st != site) { site = st; now_.clear(); tried = 0; beat = 0; } if (++beat % 6) return; eyeKeep.Look(now); if (off || !on) { if (!now_.empty()) { All(all, n); ml->Log(MOD, "chain points: on every part again"); } return; }
         if (tried) {                                           // the very first one: does the game, and does CZ Site Build, still know it?
             int at = -1; for (int i = 0; i < n; i++) if (all[i].machine == tried) at = i; if (at >= 0 && (triedName != all[at].name || triedId != all[at].id)) { off = true; All(all, n); ml->Log(MOD, "chain points: %s was no longer known, so they stay on every part", triedName.c_str()); tried = 0; return; }
             if (at < 0) { off = true; ml->Log(MOD, "chain points: %s was gone from the list, so they stay on every part", triedName.c_str()); uintptr_t v = Q(tried + REC); for (auto& k : kinds) if (k.second.bare && v == (uintptr_t)k.second.bare) putHere(tried + REC, &k.second.real, 8); tried = 0; return; }
             if (now - triedAt < 3000) return; tried = 0; proven++; ml->Log(MOD, "chain points: %s is still known without them, going on", triedName.c_str()); }
         if (beat % 60 == 0) { std::set<uintptr_t> live; for (int i = 0; i < n; i++) live.insert(all[i].machine); for (auto w = now_.begin(); w != now_.end();) if (live.count(w->second)) ++w; else w = now_.erase(w); }
         int work = 24, fresh = 1; for (int i = 0; i < n && work; i++) {
-            const SBPlaced& p = all[i]; if (!ptr(p.machine)) continue; const double dx = p.at[0] - me[0], dy = p.at[1] - me[1], dz = p.at[2] - me[2]; auto w = now_.find(p.name); if (w != now_.end() && w->second != p.machine) now_.erase(w), w = now_.end(); const bool is = w != now_.end(), hide = !p.moving && done(p.name) && dx * dx + dy * dy + dz * dz > (is ? 144 : 196);
+            const SBPlaced& p = all[i]; if (!ptr(p.machine)) continue; const double dx = p.at[0] - me[0], dy = p.at[1] - me[1], dz = p.at[2] - me[2]; auto w = now_.find(p.name); if (w != now_.end() && w->second != p.machine) now_.erase(w), w = now_.end(); const bool is = w != now_.end(), hide = !p.moving && done(p.name) && !eyeKeep.has(p.name) && dx * dx + dy * dy + dz * dz > (is ? 144 : 196);
             if (hide == is) continue; Kind& k = kinds[p.id];
             if (!hide) { if (Bare(p.machine, k)) putHere(p.machine + REC, &k.real, 8); now_.erase(w); work--; continue; }
             if (k.why) continue; if (!k.bare) { if (!fresh) continue; fresh = 0; k.why = Copy(p.id, Q(p.machine + REC), Q(p.machine + REC + 8), k); if (k.why) continue; }

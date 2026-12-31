@@ -510,4 +510,7 @@ static const struct { const char* id; const char* name; } TITLES[] = {
     { "stl_cx_iron", "Large truck gate: iron ore" },
     { "stl_scale2", "Large truck scale 26 m" },
     { "stl_plan", "Site plan board" },
+    { "stl_asm_w", "Assembly stand, wide bridge" },
+    { "stl_asm_n", "Assembly stand, narrow bridge" },
+    { "stl_asm_h", "Assembly stand, steel hall" },
 };

@@ -1327,8 +1327,9 @@ static const Slot SLOTS[] = {
     { "stl_slab2_r", "stl_embed2", { 0, 0.835, 4.5 }, { 0, 0.2, 0 }, 0, 0, 27 },
     { "stl_slab2_r", "stl_embed2", { 0, 0.835, -1.5 }, { 0, 0.2, 0 }, 0, 0, 27 },
     { "stl_slab2_r", "stl_embed2", { 0, 0.835, -4.5 }, { 0, 0.2, 0 }, 0, 0, 27 },
+    { "-", "-", { 0, 0, 0 }, { 0, 0, 0 }, 7, 0, 0 },      // KEEP, always the last one: bolted to that one, wherever it is
 };
-static const int OWNSLOTS = sizeof SLOTS / sizeof *SLOTS; static int NSLOTS = OWNSLOTS;
+static const int OWNSLOTS = sizeof SLOTS / sizeof *SLOTS; static int NSLOTS = OWNSLOTS; static const int KEEP = OWNSLOTS - 1;
 // from here on the tables may have rows of add-ons after ours (addon.h)
 static auto slots_x = growOf(SLOTS); static auto joints_x = growOf(JOINTS); static auto titles_x = growOf(TITLES);
 #define SLOTS slots_x
@@ -1407,8 +1408,12 @@ static bool oneWay(const char* id) { static const char* const L[] = { "stl_m_ram
 static double offTurn(const char* id, double yaw, double want) { const FrameTop* f = frameTop(id); return oneWay(id) || (f && (f->cut || !strncmp(id, "stl_m_open", 10))) ? 0.4 * fabs(remainder(yaw - want, 6.283185307179586)) : 0; }
 static double within(const char* id) { if (const AddPiece* a = addPiece(id)) return a->reach; return !strcmp(id, "stl_post") ? 0.6 : !strncmp(id, "stl_beam", 8) || !strcmp(id, "stl_col") ? 1.2 : !strcmp(id, "stl_insert") ? 1.0 : !strncmp(id, "stl_edge", 8) ? 6.0 : !strncmp(id, "stl_wall", 8) || !strcmp(id, "stl_gable") ? 3.0 : steel(id) ? 2.5 : 1.6; }
 static float yawOf(const SBPlaced& h, const Slot& s) { return (float)(h.yaw + s.dyaw); }
+// what is bolted where no place of the kit is: the ends of what was cut, and what hangs on them. Its place is the one it had then
+struct Kept { double at[3]; float yaw; std::string host; }; static std::map<std::string, Kept> kept_; static bool keptNew;
+static bool keeps(const Slot& s) { return s.panel[0] == '-'; }
 // where this piece goes on that host
 static void aim(int n, const SBPlaced& P, const SBPlaced& h, const Slot& s, double out[3], bool beside) {
+    if (keeps(s)) { auto k = kept_.find(P.name); memcpy(out, k == kept_.end() ? P.at : k->second.at, 24); return; }
     if (s.face != 8) { target(h, s, out); return; }
     const double S = sin(h.yaw), C = cos(h.yaw); double z = (P.at[0] - h.at[0]) * S + (P.at[2] - h.at[2]) * C;
     const double p[3] = { s.p[0], s.p[1], z < -6 ? -6 : z > 6 ? 6 : z }; SB_World(h.at, h.yaw, p, out);
@@ -1424,7 +1429,8 @@ static bool taken(const char* host, int slot) {   // the same place, or boards a
 static std::unordered_map<std::string, int> whereIs;            // where each name was last found: asked many times a tick
 static int byName(int n, const std::string& name) { auto w = whereIs.find(name); if (w != whereIs.end() && w->second < n && name == all[w->second].name) return w->second; for (int i = 0; i < n; i++) if (name == all[i].name) { if (whereIs.size() > 8192) whereIs.clear(); whereIs[name] = i; return i; } return -1; }
 // a column pair is up: the old one-piece pair, or bases with both their columns bolted on
-static bool hallBase(const char* id) { return !strcmp(id, "stl_base") || !strcmp(id, "stl_an_c"); }
+static bool stand_(const char* id) { return !strncmp(id, "stl_asm_", 8); }      // an assembly stand: it holds the parts as the piers or the bases will, but what is built on it is to be lifted off (section.h)
+static bool hallBase(const char* id) { return !strcmp(id, "stl_base") || !strcmp(id, "stl_an_c") || !strcmp(id, "stl_asm_h"); }
 static bool framed(int n, const SBPlaced& h) {
     if (!strcmp(h.id, "stl_frame")) return true;
     if (!hallBase(h.id)) return false;
@@ -1474,7 +1480,7 @@ static bool addedHeld(int n, const SBPlaced& h, const Slot& s) {
     double w[3]; SB_World(h.at, h.yaw, q.alsoAt, w); for (int i = 0; i < n; i++) if (!all[i].moving && !strcmp(all[i].id, q.also.c_str()) && dist(all[i].at, w) < 0.6 && (!isPanel(all[i].id) || done(all[i].name))) return true; return false;
 }
 static bool allowed_(int n, const SBPlaced& h, const Slot& s, const double t[3]) {
-    if (!steel(s.panel)) return true;
+    if (keeps(s) || !steel(s.panel)) return true;
     const bool corner = frameTop(s.panel) && frameTop(s.panel)->cut;      // two corner pieces fill one bay
     if (!corner) for (auto& k : nails) { const int p = byName(n, k.first); if (p >= 0 && !strcmp(all[p].id, s.panel) && dist(all[p].at, t) < 0.6) return false; }
     if (s.need < 1000 && hallBase(h.id) && strcmp(s.panel, "stl_colm") && !framed(n, h)) return false;
@@ -1505,14 +1511,14 @@ static bool allowed_(int n, const SBPlaced& h, const Slot& s, const double t[3])
     const int kind = s.need > 40 ? s.need - 40 : s.need > 20 ? s.need - 20 : s.need;   // over 20: a 6 m span, over 40: 24 m
     const double span = s.need > 40 ? 24.0 : s.need > 20 ? 6.0 : 12.0;
     if (kind == 6 || kind == 7 || kind == 11) {   // bridge: a cap at both ends of the span, and what the piece lies on already bolted
-        const bool narrow = strchr(h.id, '2') != 0;
+        auto slim_ = [](const char* id) { return strchr(id, '2') != 0 || !strcmp(id, "stl_asm_n"); }; const bool narrow = slim_(h.id);
         if (h.id[strlen(h.id) - 1] == 'c' && !done(h.name)) return false;
         const double at[3] = { 0, 0, s.p[2] > 0 ? span : -span }; double w[3];
         SB_World(h.at, h.yaw, at, w);
         bool other = false;
         for (int i = 0; i < n; i++) {
             const char* id = all[i].id;
-            if ((strncmp(id, "stl_cap", 7) && strncmp(id, "stl_embed", 9)) || (strchr(id, '2') != 0) != narrow || (id[strlen(id) - 1] == 'c' && !done(all[i].name))) continue;
+            if ((stand_(h.id) ? strcmp(id, h.id) != 0 : (strncmp(id, "stl_cap", 7) && strncmp(id, "stl_embed", 9))) || slim_(id) != narrow || all[i].moving || (id[strlen(id) - 1] == 'c' && !done(all[i].name))) continue;
             if (hypot(all[i].at[0] - w[0], all[i].at[2] - w[2]) < 1.0 && fabs(all[i].at[1] - h.at[1]) < (strncmp(id, "stl_embed", 9) ? 0.15 : 0.25)) other = true;
         }
         if (!other) return false;
@@ -1548,6 +1554,7 @@ static bool allowed_(int n, const SBPlaced& h, const Slot& s, const double t[3])
     }
     return true;
 }
+static bool sameLift(int a, int b); static bool liftFar(int i, const double* t); static int HoistDock(uintptr_t site, int n, int p, int h, int slot, int end, int corner, DWORD now, std::string* say);     // both are parts of one section that is free for the crane: it cannot be bolted to itself (hoist.h)
 static bool allowed(int n, const SBPlaced& h, const Slot& s, const double t[3]) { return allowed_(n, h, s, t) && frameFree(n, s.panel, t, h.yaw + s.dyaw); }
 
 // the piece the card is about bobs gently, so you see which one it is. Only the drawing moves, not the piece
@@ -1574,7 +1581,8 @@ static bool boltsHidden(uintptr_t object, const double p[3]) {
     }
     return false;
 }
-static void OnDraw(uintptr_t object, uint8_t* item) {
+#include "bend_draw.h"
+static void OnDrawFlat(uintptr_t object, uint8_t* item) {
     DrawnAs(item);
     struct Moved { double base, wrote; };
     static std::unordered_map<uint8_t*, Moved> moved;
@@ -1592,8 +1600,9 @@ static void OnDraw(uintptr_t object, uint8_t* item) {
     p[1] = y + add; moved[item] = { y, p[1] };
 }
 
+static void OnDraw(uintptr_t object, uint8_t* item) { if (bendWish) BendDraw(object, item, true); OnDrawFlat(object, item); if (bendWish) BendDraw(object, item, false); }
 // ---- snapping the second support: a pier base or a cap insert in hand is drawn to 6 or 12 m along from one already placed
-static bool isSupport(const char* id) { return !strncmp(id, "stl_pbase", 9) || !strcmp(id, "stl_cap") || !strcmp(id, "stl_cap2") || !strncmp(id, "stl_embed", 9); }
+static bool isSupport(const char* id) { return !strncmp(id, "stl_pbase", 9) || !strcmp(id, "stl_cap") || !strcmp(id, "stl_cap2") || !strncmp(id, "stl_embed", 9) || !strcmp(id, "stl_asm_w") || !strcmp(id, "stl_asm_n"); }
 // ---- formwork for CZ Concrete Works, in the building view: each piece goes to its exact spot, and CZ's code joins what is set down so close. Also sound barriers, end to end
 struct Spot_ { double at[3]; double yaw; uintptr_t by; }; static volatile int wrongForm;
 static bool goesThere(const char* b) { return !strncmp(b, "stl_f2_", 7) || !strncmp(b, "stl_f3_", 7) || !strncmp(b, "stl_fe_", 7) || !strncmp(b, "stl_fw_", 7) || !strcmp(b, "stl_snd"); }
@@ -1650,7 +1659,9 @@ static int FormMagnet(const SBPlaced* a, int n, uintptr_t machine, const char* b
         if (e >= best) continue; bool full = false; for (int i = 0; i < n && !full; i++) full = !a[i].moving && a[i].machine != machine && !strcmp(a[i].id, building) && dist(a[i].at, s.at) < 0.2; if (!full) best = e, to = &s; }
     if (!to) return 0; memcpy(at, to->at, sizeof to->at); *yaw = (float)remainder(to->yaw, 2 * PI_); if (with) *with = to->by; return 2;
 }
+static int QuickMagnet(uintptr_t site, uintptr_t machine, const char* id, double at[3], float* yaw, uintptr_t* with);
 static int Magnet(uintptr_t site, uintptr_t machine, const char* building, double at[3], float* yaw, uintptr_t* with) {
+    if (building && !goesThere(building)) if (const int q = QuickMagnet(site, machine, building, at, yaw, with)) return q;
     if (building && goesThere(building)) { static SBPlaced a[2048]; int n = SB_AllPlaced(site, a, 2048); return FormMagnet(a, std::min(2048, std::max(0, n)), machine, building, at, yaw, with); }
     const bool bay = building && frameSlab(building);
     const bool plate = building && !strcmp(building, "stl_m_plate");
@@ -1687,7 +1698,7 @@ static int Magnet(uintptr_t site, uintptr_t machine, const char* building, doubl
     for (int i = 0; i < n; i++) {
         const SBPlaced& q = a[i];
         if (q.moving || q.machine == machine || !isSupport(q.id) || (!strncmp(q.id, "stl_pbase", 9)) != base) continue;
-        if (base && (strstr(q.id, "_s") != 0) != mineShort) continue;
+        if (base && (strstr(q.id, "_s") != 0) != mineShort) continue; if ((stand_(q.id) || stand_(building)) && strcmp(q.id, building)) continue;
         for (int span = 6; span <= (base ? 12 : 24); span *= 2) for (int way = -1; way <= 1; way += 2) {
             if (base && span != (mineShort ? 6 : 12)) continue;
             const double pt[3] = { 0, 0, double(way * span) }; double t[3]; SB_World(q.at, q.yaw, pt, t);
@@ -1783,8 +1794,9 @@ static void Haul(uintptr_t site, SBPlaced* all, int n, const double me[3], bool 
 
 // ---- mats, ramps, cribbing and scaffold: loose for the crane until pinned; pinned ones CZ holds still
 static bool isAccess(const char* id) { return !strncmp(id, "stl_mat", 7) || !strncmp(id, "stl_ramp", 8) || !strncmp(id, "stl_crib", 8) || !strncmp(id, "stl_scaf", 8); }
+static DWORD pinPress_;      // the same key, for a section on the ground, when no mat is meant
 static void Access(uintptr_t site, SBPlaced* all, int n, const double me[3], bool guest, bool hidden) {
-    const bool press = Pressed_("pin_key") != 0;
+    const bool press = Pressed_("pin_key") != 0; if (press) pinPress_ = GetTickCount();
     const std::string list = LongGet(ml, MOD, "pinned");
     std::string pins = std::string(",") + list + ",";
     int at = -1; double near_ = 5.0, bestT = 1e9; int bestL = 9; Look L; L.ok = STL_LookV1(L.eye, L.dir) != 0;
@@ -1805,7 +1817,7 @@ static void Access(uintptr_t site, SBPlaced* all, int n, const double me[3], boo
     c.keys = 1; c.key[0] = k; c.what[0] = on ? "Release to lift" : "Pin it here";
     ml->Card(&c);
     if (!Glow(all[at], on ? 0x4CA3FFFFu : 0x46DC64FFu, NULL)) { hiMachine = all[at].machine; memcpy(hiAt, all[at].at, sizeof hiAt); hiLift = on ? 0.0 : 0.05; hiSeen = GetTickCount(); }
-    if (!press) return;
+    if (!press) return; pinPress_ = 0;
     // a lift or top rail pinned on a lift below squares up to it
     if (!on && (!strcmp(all[at].id, "stl_scaf") || !strcmp(all[at].id, "stl_scaf_rail")))
         for (int i = 0; i < n; i++) {
@@ -1894,8 +1906,8 @@ static void WrenchBolt(uintptr_t site, int n, const double w0[3], DWORD now) {
             if (strcmp(all[i].id, SLOTS[s].panel)) continue;
             for (int h = 0; h < n; h++) {
                 double t[3];
-                if (strcmp(all[h].id, SLOTS[s].host) || all[h].moving || h == i || taken(all[h].name, s) || !mySide(all[h], SLOTS[s], w0)) continue;
-                aim(n, all[i], all[h], SLOTS[s], t, true);
+                if (strcmp(all[h].id, SLOTS[s].host) || all[h].moving || h == i || sameLift(i, h) || taken(all[h].name, s) || !mySide(all[h], SLOTS[s], w0)) continue;
+                aim(n, all[i], all[h], SLOTS[s], t, true); if (liftFar(i, t)) continue;
                 const double e = off(all[i].id, all[i].at, t) + offTurn(all[i].id, all[i].yaw, all[h].yaw + SLOTS[s].dyaw);
                 if (e < fd && allowed(n, all[h], SLOTS[s], t)) { fd = e; fs = s; fh = h; memcpy(ft, t, sizeof ft); }
             }
@@ -1953,11 +1965,14 @@ static bool Crew(bool next, bool change) {
     if (all_) snprintf(hint, sizeof hint, P.empty() ? "Nobody else is here" : "For players you have not set yet"); else snprintf(hint, sizeof hint, "%d of %d%s", crewPage + 1, (int)P.size(), g == link_.guests.end() || !g->second.on ? ". Not linked yet: needs the same version of the mod" : "");
     c.title = title; c.state = state; c.hint = hint; c.keys = 2; c.key[0] = k1; c.what[0] = "Next"; c.key[1] = k2; c.what[1] = "Change"; ml->Card(&c); return true;
 }
-static bool HoistTo(uintptr_t site, const std::string& name, const double* at, float yaw, DWORD now);
+static bool HoistTo(uintptr_t site, const std::string& name, const double* at, float yaw, DWORD now); static bool standsUp(const SBPlaced& p); static std::string BraceIt(uintptr_t site, int n, int i, DWORD now);
 static bool carries(int n, const std::string& name) { for (auto& k : nails) if (k.second.host == name && k.second.mask && byName(n, k.first) >= 0) return true; return false; }      // something is bolted to it
 // a guest asks: bolt or unbolt this end of this piece. at: where they stand. Returns what to tell them
+static const char* onLooseFloor(int n, const SBPlaced& P);
+static bool isScrap(const char* name);
 static std::string Act(uintptr_t site, int n, const std::string& name, int end, bool bolt, const double at[3]) {
     const DWORD now = GetTickCount(); const int i = byName(n, name); if (i < 0 || all[i].moving || !isPanel(all[i].id)) return "It is being moved";
+    if (bolt && isScrap(name.c_str())) return "It is cut through: scrap";
     const SBPlaced P = all[i]; const int full = fullOf(P.id); int corner = end >> 4; end &= 15; if (full == 1) end = 0; if (end < 0 || (full > 1 && !(full >> end & 1))) return "";
     int near_; if (endFrom(P, 1 << end, at, &near_) > 7) return "Too far away";
     auto it = nails.find(name);
@@ -1966,17 +1981,19 @@ static std::string Act(uintptr_t site, int n, const std::string& name, int end, 
         if (bolt) { const bool d_ = turnBolts(k, P.id, end, corner); keepBolts(P, k); return boltsSay(k, P.id, end, d_); }
         if (k.mask & ~(1 << end)) { k.mask &= ~(1 << end); k.corners &= ~(255u << (8 * end)); remember(P, k.mask); return "End unbolted"; }
         const Nail was = k; const int h = byName(n, was.host); nails.erase(name); remember(P, 0);
-        if (h >= 0) { const Slot& s = SLOTS[was.slot]; double t[3], q[3] = { s.p[0] + s.pry[0], s.p[1] + s.pry[1], s.p[2] + s.pry[2] }; SB_World(all[h].at, all[h].yaw, q, t); if (!carries(n, P.name)) SB_Put(site, P.machine, t, yawOf(all[h], s)); }
+        if (h >= 0 && was.slot != KEEP) { const Slot& s = SLOTS[was.slot]; double t[3], q[3] = { s.p[0] + s.pry[0], s.p[1] + s.pry[1], s.p[2] + s.pry[2] }; SB_World(all[h].at, all[h].yaw, q, t); if (!carries(n, P.name)) SB_Put(site, P.machine, t, yawOf(all[h], s)); }
         return "Unbolted";
     }
     if (!bolt) return "Not bolted";
     int fs = -1, fh = -1; double fd = snapWithin(P.id), ft[3] = { 0, 0, 0 };
     for (int s = 0; s < NSLOTS; s++) if (!strcmp(P.id, SLOTS[s].panel)) for (int h = 0; h < n; h++) {
-        double t[3]; if (strcmp(all[h].id, SLOTS[s].host) || all[h].moving || h == i || taken(all[h].name, s) || !mySide(all[h], SLOTS[s], at)) continue;
-        aim(n, all[i], all[h], SLOTS[s], t, true); const double e = off(P.id, P.at, t) + offTurn(P.id, P.yaw, all[h].yaw + SLOTS[s].dyaw); if (e < fd && allowed(n, all[h], SLOTS[s], t)) { fd = e; fs = s; fh = h; memcpy(ft, t, sizeof ft); }
+        double t[3]; if (strcmp(all[h].id, SLOTS[s].host) || all[h].moving || h == i || sameLift(i, h) || taken(all[h].name, s) || !mySide(all[h], SLOTS[s], at)) continue;
+        aim(n, all[i], all[h], SLOTS[s], t, true); if (liftFar(i, t)) continue; const double e = off(P.id, P.at, t) + offTurn(P.id, P.yaw, all[h].yaw + SLOTS[s].dyaw); if (e < fd && allowed(n, all[h], SLOTS[s], t)) { fd = e; fs = s; fh = h; memcpy(ft, t, sizeof ft); }
     }
-    if (fs < 0) return "No place for it here: set it down closer";
+    if (fs < 0 && standsUp(P)) return BraceIt(site, n, i, now);
+    if (fs < 0) { const char* l_ = onLooseFloor(n, P); return l_ ? l_ : "No place for it here: set it down closer"; }
     if (level_ == HARD && steel(P.id) && !fitsHard(P, ft, yawOf(all[fh], SLOTS[fs]))) return "It does not fit yet. " + fitSay(P, ft, yawOf(all[fh], SLOTS[fs]), 0);
+    { std::string say_; if (HoistDock(site, n, i, fh, fs, end, corner, now, &say_)) return say_; }
     if (!HoistTo(site, P.name, ft, yawOf(all[fh], SLOTS[fs]), now) && !SB_Put(site, P.machine, ft, yawOf(all[fh], SLOTS[fs]))) return "It could not be moved into place";
     settled(P, ft, yawOf(all[fh], SLOTS[fs]), end, corner); nails[name] = { all[fh].name, fs, 0, now, now, false, 0, full }; Nail& k = nails[name]; const bool d_ = turnBolts(k, P.id, end, corner); SBPlaced to = P; memcpy(to.at, ft, sizeof ft); keepBolts(to, k);
     return boltsSay(k, P.id, end, d_);
@@ -2000,27 +2017,53 @@ static void RailDecks(int n, bool known) {      // twice a second
     std::vector<RailDeck> v; for (int i = 0; i < n; i++) if ((!strcmp(all[i].id, "stl_slab_r") || !strcmp(all[i].id, "stl_slab2_r")) && !all[i].moving && done(all[i].name)) v.push_back({ all[i].at[0], all[i].at[1], all[i].at[2], sin(all[i].yaw), cos(all[i].yaw) });
     AcquireSRWLockExclusive(&railLock); railDecks.swap(v); railKnown = known; ReleaseSRWLockExclusive(&railLock);
 }
-static void Snd(const char* what, const double* at, double gain, int delay); static void SndOn(const char* key, const char* what, const double* at, double gain); static void BoltSounds(int n, DWORD now); static void AddonsSay(DWORD now);
+static void Snd(const char* what, const double* at, double gain, int delay); static void SndAll(const char* what, const double* at, double gain); static void SndOn(const char* key, const char* what, const double* at, double gain); static void BoltSounds(int n, DWORD now); static void AddonsSay(DWORD now);
 #include "tagline.h"
 // a bolted piece with nothing under it. Lifting it back each time it has sunk is a jitter you can see, and it never lies still long enough for CZ Site Build to fix it.
 // So its body is given just the speed that gravity takes away in a tick, and a little toward its place: it stays put. After a while it is let go: when CZ has it
 // by then, that was all; when it sinks, it is held again, longer each time and in the end for good
 static double leans(const BodyRef& r, double* up) {      // how far it leans, and which way its upright points. Its place is measured at its foot, so one that topples seems to be where it belongs
     up[0] = 2.0 * (r.q[0] * r.q[1] - r.q[3] * r.q[2]); up[1] = 1 - 2.0 * (r.q[0] * r.q[0] + r.q[2] * r.q[2]); up[2] = 2.0 * (r.q[1] * r.q[2] + r.q[3] * r.q[0]); return atan2(hypot(up[0], up[2]), up[1]); }
+#include "rouse.h"
 static bool NailHold(uintptr_t site, SBPlaced& p, Nail& k, const double* t, float want, bool turns, DWORD now) {
-    if (dist(p.at, t) > 0.35) return false; BodyRef r; if (!bodyOf(p, &r) || r.m.active == 0xFFFFFFFFu) return false; double up[3]; const double lean = leans(r, up), gap = std::max(dist(p.at, t), 1.5 * lean); if (lean > 0.35) return false;
+    if (dist(p.at, t) > 0.35) return false; BodyRef r; if (!bodyOf(p, &r) || !awake_(r)) return false; double up[3]; const double lean = leans(r, up), gap = std::max(dist(p.at, t), 1.5 * lean); if (lean > 0.35) return false;
     if (!k.hold && k.falls && gap < 0.012) return true; if (!k.hold) k.hold = now ? now : 1; else if (k.falls < 4 && now - k.hold > (4000u << k.falls) && gap < 0.012) { k.hold = 0; k.falls++; return true; }
     float V[3], W[3] = { 0, turns ? (float)std::max(-0.3, std::min(0.3, 5.0 * remainder((double)want - p.yaw, 6.283185307179586))) : 0, 0 }; if (lean > 1e-4) W[0] = (float)std::max(-0.5, std::min(0.5, -5.0 * up[2])), W[2] = (float)std::max(-0.5, std::min(0.5, 5.0 * up[0])); for (int c = 0; c < 3; c++) V[c] = (float)((c == 1 ? 9.81 / 60 : 0) + std::max(-0.4, std::min(0.4, 5.0 * (t[c] - p.at[c]))));
     return wr(r.motion, V, 12) && wr(r.motion + 16, W, 12);
 }
 #include "eyes.h"
 #include "hoist.h"
+#include "quick.h"
+#include "shear.h"
+#include "bend.h"
+#include "lifteye.h"
+#include "section.h"
+#include "magnet.h"
+#include "hush.h"
+// a piece that has no place, standing on a loose floor piece: people take that for a foundation. What to do instead, or null
+static const char* onLooseFloor(int n, const SBPlaced& P) {
+    if (!strstr(P.id, "_col")) return 0;
+    for (int h = 0; h < n; h++) { const SBPlaced& f = all[h]; if (!strstr(f.id, "_deck") || f.moving || nails.count(f.name) || !strcmp(f.name, P.name)) continue;
+        const Shape* S = shapeOf(f.id); if (!S || !S->n) continue; double r = 0, top = 0; for (int k = 0; k < S->n; k++) for (int c = 0; c < 3; c += 2) r = std::max(r, std::max(fabs((double)HUGS[S->first + k].lo[c]), fabs((double)HUGS[S->first + k].hi[c]))), top = std::max(top, (double)HUGS[S->first + k].hi[1]);
+        const double dx = P.at[0] - f.at[0], dz = P.at[2] - f.at[2], C = cos(f.yaw), Z = sin(f.yaw), u = fabs(dx * C - dz * Z), v = fabs(dx * Z + dz * C); if (std::max(u, v) < r + 0.35 && P.at[1] > f.at[1] - 0.2 && P.at[1] < f.at[1] + top + 0.4) return "This floor piece lies loose: it goes on beams, nothing stands on it. A column starts on a ready-made bay or on anchor plates"; }
+    return 0;
+}
+static void KeptRead() {      // name>host>x>y>z>yaw, a comma between them
+    kept_.clear(); keptNew = false; const std::string l = LongGet(ml, MOD, "kept"); for (size_t a = 0; a < l.size();) { size_t e = l.find(',', a); if (e == std::string::npos) e = l.size(); char nm[96], h[96]; Kept k; if (sscanf(l.substr(a, e - a).c_str(), "%95[^>]>%95[^>]>%lf>%lf>%lf>%f", nm, h, k.at, k.at + 1, k.at + 2, &k.yaw) == 6) k.host = h, kept_[nm] = k; a = e + 1; }
+}
+static void KeptTick(int n, DWORD now) {
+    // the main menu has a site of its own, with none of our pieces on it: what is kept for the saved game stays as it is there (31 Dec: a section of 16 t lost all its bolts that way)
+    { bool any = false; for (auto& k : kept_) if (byName(n, k.first) >= 0) { any = true; break; } if (!any && !kept_.empty()) return; }
+    static DWORD at; static size_t had; for (auto k = kept_.begin(); k != kept_.end();) { auto q = nails.find(k->first); if ((q == nails.end() || q->second.slot != KEEP) && now - siteAt > 6000) k = kept_.erase(k); else ++k; }
+    if (!(keptNew || had != kept_.size()) || now - at < 1000 || now - siteAt < 6000) return; at = now; keptNew = false; had = kept_.size(); std::string l; for (auto& k : kept_) { char b[300]; snprintf(b, sizeof b, "%s%s>%s>%.3f>%.3f>%.3f>%.4f", l.empty() ? "" : ",", k.first.c_str(), k.second.host.c_str(), k.second.at[0], k.second.at[1], k.second.at[2], k.second.yaw); l += b; } LongSet(ml, MOD, "kept", l);
+}
 static void OnTick(uintptr_t site) {
     int n = SB_AllPlaced(site, all, 2048); meterPieces = n;
     if (n < 0) return;
     if (n > 2048) n = 2048;
-    if (site != lastSite) { nails.clear(); seen.clear(); held.clear(); wrenches.clear(); link_.Reset(); lastSite = site; siteAt = GetTickCount(); }
-    const DWORD now = GetTickCount(); { static bool on_; static DWORD read_; if (!read_ || now - read_ > 1000) { read_ = now ? now : 1; char v[16] = ""; ml->Setting(MOD, "eyes", v, sizeof v); on_ = !strcmp(v, "loose"); v[0] = 0; ml->Setting(MOD, "hoist", v, sizeof v); hoistOn = !strcmp(v, "yes"); } double at_[3]; if (ml->PlayerPos(site, at_)) eyeHide.Tick(site, all, n, at_, on_, now); }
+    siteN_ = sectionN = n;
+    if (site != lastSite) { KeptRead(); nails.clear(); seen.clear(); held.clear(); wrenches.clear(); link_.Reset(); lastSite = site; siteAt = GetTickCount(); }
+    const DWORD now = GetTickCount(); { static bool on_; static DWORD read_; if (!read_ || now - read_ > 1000) { read_ = now ? now : 1; char v[16] = ""; ml->Setting(MOD, "eyes", v, sizeof v); on_ = !strcmp(v, "loose"); v[0] = 0; ml->Setting(MOD, "hoist", v, sizeof v); hoistOn = !strcmp(v, "yes"); v[0] = 0; ml->Setting(MOD, "bolts", v, sizeof v); boltKg = !strcmp(v, "weak") ? 1000 : !strcmp(v, "strong") ? 4000 : 2000; v[0] = 0; ml->Setting(MOD, "placing", v, sizeof v); quickHow = !strcmp(v, "hang") ? Q_HANG : !strcmp(v, "bolted") ? Q_BOLTED : Q_CRANE; v[0] = 0; ml->Setting(MOD, "sound_step", v, sizeof v); Hush::it().on = strcmp(v, "game") != 0; } Hush::it().Tell(ml, MOD, now); double at_[3]; if (ml->PlayerPos(site, at_)) eyeHide.Tick(site, all, n, at_, on_, now); }
     // on again each time the game starts: hidden for good, nobody finds them back
     if (Pressed_("cards")) {
         hidden = !hidden; CardsSaid();
@@ -2032,18 +2075,20 @@ static void OnTick(uintptr_t site) {
     if (linked_) {                                             // the bolts are the host's: the same pieces, the same ends
         std::map<std::string, Nail> v; for (auto& e : link_.view) { if (e.first[0] == '#') continue; char h[96]; int s, m, f; unsigned cr = 0; if (sscanf(e.second.c_str(), "%95s %d %d %d %u", h, &s, &m, &f, &cr) >= 4 && s >= 0 && s < NSLOTS && (s < OWNSLOTS || ofSlot(e.first, s))) { v[e.first] = { h, s, 0, now, now, true, m, f }; v[e.first].corners = cr; } } nails.swap(v);
     }
+    if (!guest_) QuickTick(site, n, now);
     if (!linked_)
     // panels found already sitting in their place (a loaded save) are nailed
     for (int i = 0; i < n; i++) {
         if (all[i].moving || seen[all[i].name]) continue;
         seen[all[i].name] = true;
+        if (!kept_.empty()) { auto k = kept_.find(all[i].name); if (k != kept_.end() && dist(all[i].at, k->second.at) < 0.6 && byName(n, k->second.host) >= 0) { const int f = fullOf(all[i].id); Nail& q = nails[all[i].name]; q = { k->second.host, KEEP, 0, now, 0, true, f, f }; q.old_ = q.pinned = true; continue; } }
         for (int s : slotsOf(all[i].id)) {
             if (strcmp(all[i].id, SLOTS[s].panel) || nails.count(all[i].name)) continue;
             for (int h = 0; h < n; h++) {
                 double t[3];
-                if (strcmp(all[h].id, SLOTS[s].host) || all[h].moving || h == i || !(fabs(all[h].at[0] - all[i].at[0]) < 60 && fabs(all[h].at[2] - all[i].at[2]) < 60)) continue;
+                if (strcmp(all[h].id, SLOTS[s].host) || all[h].moving || h == i || sameLift(i, h) || !(fabs(all[h].at[0] - all[i].at[0]) < 60 && fabs(all[h].at[2] - all[i].at[2]) < 60)) continue;
                 aim(n, all[i], all[h], SLOTS[s], t, false);              // whether the place is taken is asked last: it goes through every bolted piece
-                if (dist(all[i].at, t) < (steel(all[i].id) ? 0.4 : 0.05) && (SLOTS[s].face == 7 || turn(all[i].yaw, yawOf(all[h], SLOTS[s])) < 0.15) && !taken(all[h].name, s)) { nails[all[i].name] = { all[h].name, s, 0, now, 0, true, recalled(all[i]), fullOf(all[i].id) }; nails[all[i].name].old_ = !setDown.count(all[i].name); break; }
+                if (dist(all[i].at, t) < (steel(all[i].id) ? 0.4 : 0.05) && (SLOTS[s].face == 7 || turn(all[i].yaw, yawOf(all[h], SLOTS[s])) < 0.15) && !taken(all[h].name, s)) { nails[all[i].name] = { all[h].name, s, 0, now, 0, true, recalled(all[i]), fullOf(all[i].id) }; { Nail& k = nails[all[i].name]; k.old_ = !setDown.count(all[i].name); k.pinned = !k.mask; } break; }      // held without a bolt in it: it was put there from the building view
             }
         }
     }
@@ -2069,13 +2114,14 @@ static void OnTick(uintptr_t site) {
         // At most two more tries just after bolting, and only if it is well off; then CZ fixes it where it has settled.
         const double gap = dist(all[p].at, t);
         // CZ lets a piece settle for a second or two before it fixes it, and one that hangs by its bolts alone would fall in that time
-        const float want = yawOf(all[h], SLOTS[k.slot]); const bool turns = SLOTS[k.slot].face != 7;
-        if (gap > 0.04 && gap < 1.5 && k.mask) { auto a = rest_.find(all[p].name), b = rest_.find(all[h].name); const double da = a != rest_.end() && a->second.known ? dist(a->second.at, all[p].at) : 0, db = b != rest_.end() && b->second.known ? dist(b->second.at, all[h].at) : 0; const bool known = a != rest_.end() && a->second.known && b != rest_.end() && b->second.known; if ((!known || std::max(da, db) > 0.03) && HoistBegin(site, n, db > da ? h : p, now)) { ++it; continue; } }      // one that only creeps, a neighbour pushing at it, was not lifted and did not fall
+        const auto kp = k.slot == KEEP ? kept_.find(it->first) : kept_.end(); const float want = kp != kept_.end() ? kp->second.yaw : yawOf(all[h], SLOTS[k.slot]); const bool turns = SLOTS[k.slot].face != 7 || kp != kept_.end();
+        if (gap > 0.04 && gap < 1.5 && k.mask && k.slot != KEEP) { auto a = rest_.find(all[p].name), b = rest_.find(all[h].name); const double da = a != rest_.end() && a->second.known ? dist(a->second.at, all[p].at) : 0, db = b != rest_.end() && b->second.known ? dist(b->second.at, all[h].at) : 0; const bool known = a != rest_.end() && a->second.known && b != rest_.end() && b->second.known; if ((!known || std::max(da, db) > 0.03) && HoistBegin(site, n, db > da ? h : p, now)) { ++it; continue; } }      // one that only creeps, a neighbour pushing at it, was not lifted and did not fall
         if (gap > 0.3 && gap <= 1.5 && now - k.since > 300 && now >= k.pinTill && !k.pinned) { if (k.pinTill) k.pinned = true; else { k.pinTill = now + 3000; ml->Log(MOD, "%s dropped %.2f m: held in its place", it->first.c_str(), gap); } }
+        if (!k.old_ && !k.puts && k.mask && (gap > 0.012 || (turns && turn(all[p].yaw, want) > 0.004)) && gap < 3 && now - k.since > 80 && now - k.since < 1000) { SB_Put(site, all[p].machine, t, turns ? want : all[p].yaw); k.puts = 1; k.last = now; }      // the put that came with the key: CZ throws one away for a piece that was ours up to then
         // just bolted: held still until CZ Site Build has it. A wall with a doorway toppled out of a new building, twice (30 Dec)
         if (!k.old_ && done(it->first) && now - k.since < 60000 && gap < 0.1) {
             if (now - k.since < 5000 && !k.falls && NailHold(site, all[p], k, t, want, turns, now)) { ++it; continue; }
-            BodyRef r; double up[3]; if (!k.pinned && now >= k.pinTill && (now / 16 + p) % 6 == 0 && bodyOf(all[p], &r) && r.m.active != 0xFFFFFFFFu) { const double l = leans(r, up); if (l > 0.02) { if (k.pinTill) k.pinned = true; k.pinTill = now + 5000; k.hold = 0; ml->Log(MOD, "%s leaned over by %.0f degrees: held in its place", it->first.c_str(), l * 57.3); if (l > 0.3) SB_Put(site, all[p].machine, t, turns ? want : all[p].yaw); } } }
+            BodyRef r; double up[3]; if (!k.pinned && now >= k.pinTill && (now / 16 + p) % 6 == 0 && bodyOf(all[p], &r) && awake_(r)) { const double l = leans(r, up); if (l > 0.02) { if (k.pinTill) k.pinned = true; k.pinTill = now + 5000; k.hold = 0; ml->Log(MOD, "%s leaned over by %.0f degrees: held in its place", it->first.c_str(), l * 57.3); if (l > 0.3) SB_Put(site, all[p].machine, t, turns ? want : all[p].yaw); } } }
         if ((k.pinned || now < k.pinTill) && NailHold(site, all[p], k, t, want, turns, now)) { ++it; continue; }
         if (gap <= 1.5 && (k.pinned || now < k.pinTill || hangs(all[p].id)) && (gap > 0.012 || (turns && turn(all[p].yaw, want) > 0.01))) {
             SB_Put(site, all[p].machine, t, turns ? want : all[p].yaw); memcpy(all[p].at, t, sizeof t); if (turns) all[p].yaw = want; ++it; continue;
@@ -2095,22 +2141,25 @@ static void OnTick(uintptr_t site) {
         }
         ++it;
     }
-    if (!guest_) HoistTick(site, n, now);
+    quiet_.clear(); if (!guest_) { HoistTick(site, n, now); double w_[3]; if (!hoists.empty() && ml->PlayerPos(site, w_)) LiftMarks(n, w_, !sits_, now); }
+    ShearTick(site, n, now); MagnetTick(site, n, now); if (!guest_) FallTick(site, n, now), KeptTick(n, now); else if (linked_) BendView(link_.view, now); BendTick(site, n, now, guest_);
     if (!guest_) {
         for (auto& a : link_.asks) {
             if (TagAsk(a.first, a.second, mayOf(a.first.id) > 0)) continue;
+            if (SectionAsk(site, n, a.first, a.second, mayOf(a.first.id) > 1, now)) continue;
+            if (CutAsk(site, n, a.first, a.second, mayOf(a.first.id) > 1, now)) continue;
             char name[96]; int end, bolt; double at[3]; if (sscanf(a.second.c_str(), "%95s %d %d %lf %lf %lf", name, &end, &bolt, at, at + 1, at + 2) != 6) continue;
             const int may = mayOf(a.first.id); const std::string told = may < (bolt ? 1 : 2) ? may ? "The host lets you bolt, not unbolt" : "The host has not given you a wrench yet" : Act(site, n, name, end, bolt != 0, at);
             if (!told.empty()) link_.Tell(a.first.id, told); ml->Log(MOD, "player %d: %s %s, end %d: %s", a.first.no, bolt ? "bolt" : "unbolt", name, end, told.c_str());
         }
         link_.asks.clear(); static DWORD made; static Table T; const bool some = !link_.guests.empty();
-        if (some && now - made >= 100) { made = now; T.clear(); for (auto& k : nails) { char b[160]; snprintf(b, sizeof b, "%s %d %d %d %u", k.second.host.c_str(), k.second.slot, k.second.mask, k.second.full, k.second.corners); T[k.first] = b; } T["#level"] = std::to_string(level_); } if (some) { for (auto it = T.begin(); it != T.end();) if (!it->first.compare(0, 4, "#tag")) it = T.erase(it); else ++it; TagTable(T); }
+        if (some && now - made >= 100) { made = now; T.clear(); for (auto& k : nails) { char b[160]; snprintf(b, sizeof b, "%s %d %d %d %u", k.second.host.c_str(), k.second.slot, k.second.mask, k.second.full, k.second.corners); T[k.first] = b; } T["#level"] = std::to_string(level_); } if (some) { for (auto it = T.begin(); it != T.end();) if (!it->first.compare(0, 4, "#tag")) it = T.erase(it); else ++it; TagTable(T); BendTable(T); }
         link_.Host(T, &mayOf, 100);
         static std::map<Id, bool> greeted; for (auto& p : link_.net.Players()) { auto g = link_.guests.find(p.id); const bool on = g != link_.guests.end() && g->second.on; if (on && !greeted[p.id]) { char b[96], key[24] = ""; ml->KeyName(MOD, "crew_key", key, sizeof key); snprintf(b, sizeof b, "%s: %s. %s to change", link_.net.NameOf(p).c_str(), mayOf(p.id) == 2 ? "may bolt and unbolt" : mayOf(p.id) ? "may bolt" : "may not bolt", key); ml->Toast(b); greeted[p.id] = true; } }
     }
     // CZ holds these objects still; say each tick that the loose ones are ours, so they can be carried and lifted
     for (int i = 0; i < n; i++)
-        if (!all[i].moving && isPanel(all[i].id) && !nails.count(all[i].name) && held != all[i].name && !leftAlone(all[i].name)) SB_Mine(site, all[i].machine);
+        if (!all[i].moving && (isPanel(all[i].id) ? !nails.count(all[i].name) && !leftAlone(all[i].name) : cutOf(all[i].id) != NULL && !nails.count(all[i].name)) && held != all[i].name && !quiet_.count(all[i].name)) SB_Mine(site, all[i].machine);
     {
         int who = 0;
         if (!(ml->version >= 5 && ml->Session && ml->Session(&who) && who != 0)) { bool any = false; for (auto& g : link_.guests) any |= g.second.on; if (!any) Wrenches(site, n, hidden, now); }      // linked guests have keys of their own
@@ -2130,12 +2179,13 @@ static void OnTick(uintptr_t site) {
     const bool here = !SB_Building() && ml->PlayerPos(site, me);
     int player = 0;
     const bool guest = ml->version >= 5 && ml->Session && ml->Session(&player) && player != 0;
-    Haul(site, all, n, me, guest, hidden || !here);
-    Access(site, all, n, me, guest, hidden || !here);
+    onFoot(site); const bool cab = sits_ && held.empty();      // nobody bolts from a seat: no card and no light round a piece, they are in the way of the work (31 Dec)
+    Haul(site, all, n, me, guest, hidden || !here || cab);
+    Access(site, all, n, me, guest, hidden || !here || cab);
     TagTick(site, n, me, here, now);
     int m2 = 0; for (int i = 0; i < n; i++) if (!packed(all[i])) all[m2++] = all[i];   // packed parts are out of everything else
     n = m2;
-    if (!here) return;
+    if (!here) return; if (cab) { Pressed_("nail"); Pressed_("carry"); Pressed_("kind"); pinPress_ = 0; return; }
     const bool carry = Pressed_("carry") != 0;
     if (!held.empty()) {
         const int p = byName(n, held);
@@ -2242,8 +2292,8 @@ static void OnTick(uintptr_t site) {
             if (strcmp(all[i].id, SLOTS[s].panel)) continue;
             for (int h = 0; h < n; h++) {
                 double t[3];
-                if (strcmp(all[h].id, SLOTS[s].host) || all[h].moving || h == i || !mySide(all[h], SLOTS[s], me)) continue;
-                aim(n, all[i], all[h], SLOTS[s], t, true);
+                if (strcmp(all[h].id, SLOTS[s].host) || all[h].moving || h == i || sameLift(i, h) || !mySide(all[h], SLOTS[s], me)) continue;
+                aim(n, all[i], all[h], SLOTS[s], t, true); if (liftFar(i, t)) continue;
                 const double e = off(all[i].id, all[i].at, t) + offTurn(all[i].id, all[i].yaw, all[h].yaw + SLOTS[s].dyaw);
                 if (e < fd && !taken(all[h].name, s) && allowed(n, all[h], SLOTS[s], t)) { fd = e; fs = s; fh = h; memcpy(ft, t, sizeof ft); }
             }
@@ -2258,7 +2308,7 @@ static void OnTick(uintptr_t site) {
     const bool press = Pressed_("nail") != 0;
     if (L.ok ? pipeSeen(me) : pipeJoint(me, 2.2, 0)) return;                      // the add-on's pipe joint has its own card and the same key
     if (!L.ok && part >= 0 && (best < 0 || rp <= reach)) best = part, bs = -1;
-    if (best < 0) best = nailed >= 0 ? nailed : loose;
+    if (best < 0) best = nailed >= 0 && !(loose >= 0 && rl < rn && standsUp(all[loose])) ? nailed : loose;
     if (best < 0) {
         if (kind && near_any) {                              // say why nothing answers
             MLCard none; memset(&none, 0, sizeof none);
@@ -2269,19 +2319,23 @@ static void OnTick(uintptr_t site) {
     }
     const SBPlaced& P = all[best];
     const bool on = nails.count(P.name) != 0;
+    if (!on && (isScrap(P.name) || cutOf(P.id))) { MLCard c; memset(&c, 0, sizeof c); c.title = titleOf_(P); c.state = "Cut steel"; c.hint = "Haul it to a scrap bay (Site gear), or cut it smaller"; ml->Card(&c); return; }
     char key[24] = ""; ml->KeyName(MOD, "nail", key, sizeof key);
     MLCard c; memset(&c, 0, sizeof c);
     const bool st = steel(P.id);
-    if (st && !on && bs < 0 && press) {
+    const bool stands_ = st && !on && bs < 0 && standsUp(P); const int sec_ = st ? sectionOf(n, best, now) : 0; const bool lifted_ = inHoist.count(P.name) != 0; char pk_[24] = ""; ml->KeyName(MOD, "pin_key", pk_, sizeof pk_); double by_[3]; float byY_; const bool line_ = stands_ && besideOf(n, best, by_, &byY_) >= 0;      // a section on the ground (section.h)
+    if (sec_ && pinPress_ && now - pinPress_ < 200) { pinPress_ = 0; if (!guest) ml->Toast(SectionKey(site, n, best, now).c_str()); else if (!linked_ || !link_.Ask((std::string("#join ") + P.name).c_str())) ml->Toast("The host's game does not answer"); return; }
+    if (stands_ && press && !guest) { ml->Toast(BraceIt(site, n, best, now).c_str()); return; }
+    if (st && !on && bs < 0 && press && !stands_) {
         double near_ = 1e9, t0[3] = { 0, 0, 0 }; const SBPlaced* host = 0; const Slot* slot = 0;
-        for (int s = 0; s < NSLOTS; s++) if (!strcmp(P.id, SLOTS[s].panel)) for (int h = 0; h < n; h++) if (!strcmp(all[h].id, SLOTS[s].host)) {
+        for (int s = 0; s < NSLOTS; s++) if (!strcmp(P.id, SLOTS[s].panel)) for (int h = 0; h < n; h++) if (h != best && !strcmp(all[h].id, SLOTS[s].host)) {
             double t[3]; aim(n, all[best], all[h], SLOTS[s], t, true); const double e = hypot(P.at[0] - t[0], P.at[2] - t[2]);
             if (e < near_) { near_ = e; host = &all[h]; slot = &SLOTS[s]; memcpy(t0, t, sizeof t0); }
         }
         if (!host) ml->Log(MOD, "%s: nothing on the site that it goes on", P.name);
         else ml->Log(MOD, "%s: nearest place is on %s, %.1f m off sideways, %.1f m in height; %s", P.name, host->name, near_, P.at[1] - t0[1],
                      allowed(n, *host, *slot, t0) ? "nothing else stops it" : "what carries it is not all bolted, or the place is taken");
-        ml->Toast("No place for it here: see modloader.log");
+        const char* loose_ = onLooseFloor(n, P); if (!host) ml->Toast("Nothing on the site carries this piece yet"); else ml->Toast(loose_ ? loose_ : near_ > 3 ? "No place for it here: set it down closer to where it goes" : allowed(n, *host, *slot, t0) ? "No place for it here: set it down closer" : "What carries it is not all bolted yet, or the place is taken");
     }
     const Joint* J = jointsOf(P.id);
     const bool two = J && J->n > 1;
@@ -2304,16 +2358,20 @@ static void OnTick(uintptr_t site) {
     else if (on) { c.state = st ? "Bolted" : "Nailed on"; c.keys = 1; c.key[0] = key; c.what[0] = st ? "Unbolt it" : "Pry it off"; }
     else if (bs >= 0) { c.state = "Lined up"; c.keys = 1; c.key[0] = key; c.what[0] = st ? "Bolt it" : "Nail it on"; }
     else c.state = st ? "Loose: set it down closer to its place" : "Loose panel: set it closer to a free frame";
+    if (stands_) { c.state = line_ ? "Stands one bay beside the other" : "Stands on the ground"; c.keys = 1; c.key[0] = key; c.what[0] = line_ ? "Brace it, in line" : "Brace it here, to build on it"; }
+    static char sh_[96]; if (lifted_) { snprintf(sh_, sizeof sh_, "Free for the crane: %d parts as one", sec_); if (bs < 0) { c.state = sh_; if (liftChains) c.hint = liftChains == 1 ? "Hook the eye with the green light: it hangs level" : liftChains == 2 ? "Chains to both green lights: it hangs level" : "Chains to all the green lights: it hangs level"; } else c.hint = sh_; } else if (sec_) { snprintf(sh_, sizeof sh_, "A section of %d parts, on no foundation", sec_); c.hint = sh_; }
+    if (!on && bs < 0 && st && !kind && !stands_ && !lifted_) if (onLooseFloor(n, P)) { c.state = "It stands on a loose floor piece"; c.hint = "Columns start on a ready-made bay or on anchor plates"; }
     char ck[24] = ""; ml->KeyName(MOD, "carry", ck, sizeof ck);
     if (hard && !far_ && (on || bs >= 0) && !have) {           // which of its corners, and what does not fit
         const int of = cornersOf(P.id, end); if (!fits) { snprintf(state, sizeof state, "%s", wrong.c_str()); c.state = state; c.hint = "It does not fit yet. The nearer, the shorter this list"; c.keys = 0; }
         else if (of > 1) { snprintf(state, sizeof state, "%d of %d %s bolted, %d of %d corners here", count_(mask), count_(full), full > 3 ? "edges" : full > 1 ? "ends" : "places", count_((int)cornersAt(on ? nails[P.name].corners : 0, end)), of); c.state = state; if (c.keys) c.what[0] = "Bolt this corner"; } }
     else if (level_ == EASY && st && c.keys && !have && c.key[0] == key) c.what[0] = "Bolt all of it";
     if (board >= 0) { c.key[c.keys] = ck; c.what[c.keys] = "Pick it up"; c.keys++; }
+    if (sec_ && c.keys < 3) { c.key[c.keys] = pk_; c.what[c.keys] = lifted_ ? "Set it down here" : "Free it for the crane"; c.keys++; }
     if (c.keys < 3) { c.key[c.keys] = kk; c.what[c.keys] = kind ? KINDS[kind] : "Choose a kind"; c.keys++; }
     const int may = !guest_ ? 2 : linked_ ? link_.may : 0; static char gh[64];
     if (guest_ && c.keys && c.key[0] == key && (on && have ? may < 2 : may < 1)) { for (int j = 1; j < c.keys; j++) c.key[j - 1] = c.key[j], c.what[j - 1] = c.what[j]; c.keys--; snprintf(gh, sizeof gh, "%s", !linked_ ? "No link to the host's game" : may ? "The host lets you bolt, not unbolt" : "The host has not given you a wrench yet"); c.hint = gh; }
-    if (on && mask == full && (far_ || to > 3)) return;     // finished, and you are not at its bolts: no card in the way
+    if (on && mask == full && (far_ || to > 3) && !(sec_ && to < 8)) return;     // finished, and you are not at its bolts: no card in the way
     ml->Card(&c);
     // green: press the key and it is bolted. Amber: no place for it here yet. Blue: that end is bolted, the key takes the bolts out. White: which end
     { const double* joint = two && !far_ && (on || bs >= 0) ? J->p[end] : NULL;
@@ -2322,7 +2380,7 @@ static void OnTick(uintptr_t site) {
     if (!fits) { ml->Toast(("Does not fit yet. " + wrong).c_str()); return; }
     if (guest) {
         if (!linked_) { ml->Toast("No link to the host's game: use the Bolting wrench"); return; }
-        if (!on && bs < 0) return; if (may < (on && have ? 2 : 1)) { ml->Toast(gh); return; }
+        if (!on && bs < 0 && !stands_) return; if (may < (on && have ? 2 : 1)) { ml->Toast(gh); return; }
         static DWORD asked; if (now - asked < 300) return; asked = now; char b[200]; snprintf(b, sizeof b, "%s %d %d %.2f %.2f %.2f", P.name, end | corner << 4, on && have ? 0 : 1, me[0], me[1], me[2]); if (!link_.Ask(b)) ml->Toast("The host's game does not answer"); return;
     }
     if (on && !have) {                                      // the second end
@@ -2335,13 +2393,14 @@ static void OnTick(uintptr_t site) {
     } else if (on) {
         const Nail k = nails[P.name]; const int h = byName(n, k.host);
         nails.erase(P.name); remember(P, 0);
-        if (h >= 0) {
+        if (h >= 0 && k.slot != KEEP) {
             double t[3], q[3] = { SLOTS[k.slot].p[0] + SLOTS[k.slot].pry[0], SLOTS[k.slot].p[1] + SLOTS[k.slot].pry[1], SLOTS[k.slot].p[2] + SLOTS[k.slot].pry[2] };
             SB_World(all[h].at, all[h].yaw, q, t);
             if (!carries(n, P.name)) SB_Put(site, P.machine, t, yawOf(all[h], SLOTS[k.slot]));
         }
         ml->Toast(st ? "Unbolted" : "Pried off");
     } else if (bs >= 0) {
+        std::string say_; if (const int d_ = HoistDock(site, n, best, bh, bs, end, corner, now, &say_)) { (void)d_; ml->Toast(say_.c_str()); return; }      // a section on the hook: bolted at once, or as soon as the crane has lowered it
         const int ok = HoistTo(site, P.name, bt, yawOf(all[bh], SLOTS[bs]), now) || SB_Put(site, P.machine, bt, yawOf(all[bh], SLOTS[bs]));
         ml->Log(MOD, "nail %s to %s from %.2f m: SB_Put %d", P.name, all[bh].name, bd, ok);
         if (ok) {
@@ -2353,7 +2412,14 @@ static void OnTick(uintptr_t site) {
     }
 }
 // the rows of the add-ons, after our own. Before the first tick, so nothing has looked anything up yet
+// what goes on a pier or a hall base goes on the assembly stands too, at the same places
+static void StandRows() {
+    const size_t N = SLOTS.size(); for (size_t s = 0; s < N; s++) { Slot q = SLOTS[s]; if (!strncmp(q.panel, "stl_pan", 7) || !strncmp(q.panel, "stl_edge", 8)) continue; const char* to = 0; const bool wide = !strcmp(q.host, "stl_embed"), slim_ = !strcmp(q.host, "stl_embed2");
+        if (!strcmp(q.host, "stl_cap")) to = "stl_asm_w"; else if (!strcmp(q.host, "stl_cap2")) to = "stl_asm_n"; else if (!strcmp(q.host, "stl_base")) to = "stl_asm_h"; else if ((wide || slim_) && q.need > 40 && q.need < 50) to = wide ? "stl_asm_w" : "stl_asm_n", q.p[1] += .47; if (!to) continue; q.host = to; SLOTS.push_back(q); }
+    TITLES.push_back({ "stl_asm_w", "Assembly stand" }); TITLES.push_back({ "stl_asm_n", "Assembly stand" }); TITLES.push_back({ "stl_asm_h", "Assembly stand" });
+}
 static void AddRows() {
+    StandRows();
     AddonsLoad(); addNeeds.clear(); int np = 0, nq = 0;
     for (auto& a : addons) {
         for (auto& p : a.pieces) {
@@ -2375,6 +2441,8 @@ static void AddonsSay(DWORD now) {                             // once, some sec
 extern "C" __declspec(dllexport) int STL_AddonV1(int k, char* pack, int n) { if (k < 0 || k >= (int)addons.size()) return 0; if (pack && n > 0) snprintf(pack, n, "%s", addons[k].pack.c_str()); return 1; }      // for other mods: modders/steel_kit_api.h
 // ---- the sounds of bolting, from what changed: so a guest hears the host's bolts too. The grid's code plays them
 static void Snd(const char* what, const double* at, double gain, int delay) { static int (*f)(const char*, const double*, double, int) = NULL; static int tries = 0; if (!f && tries < 400) { tries++; HMODULE m = GetModuleHandleW(L"stl_grid_code.dll"); if (!m) m = GetModuleHandleW(L"stl_grid_code.1.dll"); if (m) f = (int (*)(const char*, const double*, double, int))(void*)GetProcAddress(m, "STLG_SoundV1"); } if (f) f(what, at, gain, delay); }
+// what everybody on the site is to hear: the host's game tells the others
+static void SndAll(const char* what, const double* at, double gain) { static int (*f)(const char*, const double*, double) = NULL; static int tries = 0; if (!f && tries < 400) { tries++; HMODULE m = GetModuleHandleW(L"stl_grid_code.dll"); if (!m) m = GetModuleHandleW(L"stl_grid_code.1.dll"); if (m) f = (int (*)(const char*, const double*, double))(void*)GetProcAddress(m, "STLG_CueV1"); } if (f && !guest_) f(what, at, gain); else Snd(what, at, gain, 0); }
 static void SndOn(const char* key, const char* what, const double* at, double gain) { static int (*f)(const char*, const char*, const double*, double) = NULL; static int tries = 0; if (!f && tries < 400) { tries++; HMODULE m = GetModuleHandleW(L"stl_grid_code.dll"); if (!m) m = GetModuleHandleW(L"stl_grid_code.1.dll"); if (m) f = (int (*)(const char*, const char*, const double*, double))(void*)GetProcAddress(m, "STLG_LoopV1"); } if (f) f(key, what, at, gain); }
 static void BoltSounds(int n, DWORD now) {
     static std::map<std::string, std::pair<int, unsigned>> was; static uintptr_t of; static DWORD at_; if (of == lastSite && now - at_ < 60) return; at_ = now; const bool fresh = of != lastSite || now - siteAt < 8000; of = lastSite;
@@ -2390,8 +2458,9 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     if (why != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(h);
     if (!(ml = MLBind())) return TRUE;
-    AddRows();
-    link_.Start(ml, MOD, 5394001);
+    AddRows(); for (auto& c : CUTS) TITLES.push_back({ c.id, c.name });
+    link_.Start(ml, MOD, 5394001); Hush::it().Start(ml, MOD);
+    if (!ml->Subscribe(MOD, ML_FRAME, (void*)&CutFrame)) cutHere = 0, ml->Log(MOD, "shear: no frame event, cut pieces are taken away at once");
     ml->Log(MOD, ml->Subscribe(MOD, ML_TICK, (void*)&OnTickTimed) ? "ready" : "the tick event is not available");
     if (!ml->Subscribe(MOD, ML_CAMERA, (void*)&OnCamera)) ml->Log(MOD, "no camera event");
     if (!ml->Subscribe(MOD, ML_DRAW_ITEM, (void*)&OnDrawTimed)) ml->Log(MOD, "no draw_item event: pieces are not highlighted");

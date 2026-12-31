@@ -8,8 +8,9 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "plan_plants.h"                                       // PLANTPIECES, PLANTKINDS: whole plants. Written by map/plants.py
 #include "plan_parts.h"                                        // PLANPARTS: name, price, mass and size of each piece. Written by steel.py
-struct PlanSet { int type, a, b, c, base, walls, ghost, paint, cut, small; };      // type 0 frame building: a x b bays, c floors, cut 1: its corners at 45 degrees, small 1: bays of 4 m; 1 hall: a bays, c machine (0, 1 steelworks, 2 workshop, 3 coal press); 2 bridge: a spans of b (0: 6, 1: 12, 2: 24 m), c 0 wide, 1 narrow, base 1: rail decks
+struct PlanSet { int type, a, b, c, base, walls, ghost, paint, cut, small; };      // type 0 frame building: a x b bays, c floors, cut 1: its corners at 45 degrees, small 1: bays of 4 m; 1 hall: a bays, c machine (0, 1 steelworks, 2 workshop, 3 coal press); 2 bridge: a spans of b (0: 6, 1: 12, 2: 24 m), c 0 wide, 1 narrow, base 1: rail decks; 3 plant: which one of PLANTKINDS, from 1; b 1: with its office, and generators
 struct PlanPiece { const PlanPart* part; double p[3]; float yaw; int step; };
 struct PlanLine { double a[2], b[2]; };                        // painted on the ground: x, z
 struct Plan { std::vector<PlanPiece> pieces; std::vector<std::string> steps; std::vector<PlanLine> lines; std::vector<std::array<double, 2>> cones; double concrete, usd, heavy, x0, x1, z0, z1; const PlanPart* heaviest; std::string title, pour, forms; };
@@ -22,7 +23,8 @@ static std::string planForms(int a, int b) {
 }
 static PlanSet PlanOf(const std::vector<std::string>& f) {
     auto n = [&](size_t k, int lo, int hi) { return std::min(hi, std::max(lo, k < f.size() ? atoi(f[k].c_str()) : lo)); };
-    PlanSet s; s.type = n(0, 0, 2); s.a = n(1, 1, s.type == 1 ? 8 : 4); s.b = n(2, s.type == 2 ? 0 : 1, s.type == 2 ? 2 : 4); s.c = n(3, s.type == 0 ? 1 : 0, s.type == 2 ? 1 : 3); s.base = n(4, 0, 1); s.walls = n(5, 0, 1); s.ghost = n(6, 0, 2); s.paint = n(7, 0, 1); s.cut = s.type ? 0 : n(8, 0, 1); s.small = s.type ? 0 : n(9, 0, 1); return s;
+    PlanSet s; s.type = n(0, 0, 3); if (s.type == 3) return PlanSet{ 3, n(1, 1, PLANTS_), n(2, 0, *PLANTKINDS[n(1, 1, PLANTS_) - 1].choice ? 1 : 0), 0, 1, 0, n(6, 0, 2), n(7, 0, 1), 0, 0 };
+    s.a = n(1, 1, s.type == 1 ? 8 : 4); s.b = n(2, s.type == 2 ? 0 : 1, s.type == 2 ? 2 : 4); s.c = n(3, s.type == 0 ? 1 : 0, s.type == 2 ? 1 : 3); s.base = n(4, 0, 1); s.walls = n(5, 0, 1); s.ghost = n(6, 0, 2); s.paint = n(7, 0, 1); s.cut = s.type ? 0 : n(8, 0, 1); s.small = s.type ? 0 : n(9, 0, 1); return s;
 }
 static std::string PlanText(const PlanSet& s) { char b[64]; const int n = snprintf(b, sizeof b, "%d~%d~%d~%d~%d~%d~%d~%d", s.type, s.a, s.b, s.c, s.base, s.walls, s.ghost, s.paint); if (s.cut || s.small) snprintf(b + n, sizeof b - n, "~%d~%d", s.cut, s.small); return b; }
 static bool planSame(const char* built, const char* planned) {      // what may stand there instead
@@ -82,6 +84,11 @@ static Plan Layout(const PlanSet& s) {
         P.x0 = -7.5; P.x1 = 7.5; P.z0 = z0; P.z1 = z0 + 6 * n; const double l = 6 * n + 2; if (!s.base) { P.concrete = 16 * l * 0.2; snprintf(b, sizeof b, "Level floor 16 x %.0f m, 20 cm", l); P.pour = b; P.forms = planForms(16, (int)l); }
         box(-8, 8, P.z0 - 1, P.z1 + 1); for (int j = 0; j <= n; j++) for (int g = -1; g < 2; g += 2) P.cones.push_back({ 9.2 * g, z0 + 6 * j });
         static const char* const WITH[4] = { "", " for a steelworks", " for a workshop", " for a coal press" }; snprintf(b, sizeof b, "Hall 14 x %d m%s", 6 * n, WITH[s.c]); P.title = b;
+    } else if (s.type == 3) {                                  // a plant: everything lies written down
+        const PlantKind& k = PLANTKINDS[s.a - 1]; for (int j = 0; j < 9 && k.steps[j]; j++) step(k.steps[j]); double lo[2] = { 1e9, 1e9 }, hi[2] = { -1e9, -1e9 };
+        for (int j = k.first; j < k.first + k.n; j++) { const PlantPiece& q = PLANTPIECES[j]; if (q.extra && !s.b) continue; const PlanPart* pp = planPart(q.id); if (!pp) continue; put(q.id, q.p[0], q.p[1], q.p[2], q.yaw, q.step);
+            for (int c = 0; c < 4; c++) { const double x = c & 1 ? pp->hi[0] : pp->lo[0], z = c & 2 ? pp->hi[2] : pp->lo[2], C = cos(q.yaw), S = sin(q.yaw), w[2] = { q.p[0] + x * C + z * S, q.p[2] - x * S + z * C }; for (int a = 0; a < 2; a++) lo[a] = std::min(lo[a], w[a]), hi[a] = std::max(hi[a], w[a]); } }
+        P.x0 = lo[0]; P.x1 = hi[0]; P.z0 = lo[1]; P.z1 = hi[1]; box(P.x0, P.x1, P.z0, P.z1); for (double x : { P.x0, P.x1 }) for (double z : { P.z0, P.z1 }) P.cones.push_back({ x, z }); P.title = k.name; if (s.b) P.title += std::string(", ") + (*k.choice == 'G' ? "with an office" : "runs by itself");
     } else {
         static const int LEN[3] = { 6, 12, 24 }; const int L = LEN[s.b], n = s.a; const bool wide = s.c == 0, rail = s.base && planPart("stl_slab_r"); const double total = L * n;
         int st = step("Bearing plates on your piers"); for (int k = 0; k <= n; k++) put(wide ? "stl_embed" : "stl_embed2", 0, 0, z0 + L * k, 0, st);

@@ -1323,6 +1323,16 @@ static void AddRows() {                                        // the rows of th
 }
 #include "hear.h"
 #include "api.h"
+// the beam shear's script says where its jaws close; the kit's code answers what is in them
+static int LuaShear(void* L) {
+    const MLLuau* l = ml->luau; double at[3], a[3]; for (int k = 0; k < 3; k++) at[k] = l->checknumber(L, 1 + k), a[k] = l->checknumber(L, 4 + k); static int (*f)(const double*, const double*, char*, int, char*, int, double*); if (!f) f = (int (*)(const double*, const double*, char*, int, char*, int, double*))kit_("STL_ShearV1");
+    char text[128] = "", name[96] = ""; double pay = 0; int r = 0; if (f && std::isfinite(at[0] + at[1] + at[2] + a[0] + a[1] + a[2])) r = f(at, a, text, sizeof text, name, sizeof name, &pay); l->pushnumber(L, r); l->pushstring(L, text); l->pushstring(L, name); l->pushnumber(L, pay); return 4;
+}
+// and the scrap magnet's where its face is, and whether it is live. What it holds comes back as words
+static int LuaMagnet(void* L) {
+    const MLLuau* l = ml->luau; double at[3], d[3]; for (int k = 0; k < 3; k++) at[k] = l->checknumber(L, 1 + k), d[k] = l->checknumber(L, 4 + k); const double live = l->checknumber(L, 7); static int (*f)(const double*, const double*, int, char*, int); if (!f) f = (int (*)(const double*, const double*, int, char*, int))kit_("STL_MagnetV1");
+    char text[128] = ""; if (f && std::isfinite(at[0] + at[1] + at[2] + d[0] + d[1] + d[2])) f(at, d, live > .5, text, sizeof text); l->pushstring(L, text); return 1;
+}
 static void OnTick(uintptr_t site) {
     static uintptr_t lastSite; static DWORD began, last, surveyed, banked, kept; static double earned, since;
     const DWORD now = GetTickCount();
@@ -1348,7 +1358,7 @@ static void OnTick(uintptr_t site) {
     if (!surveyed || now - surveyed >= 1000) {
         meterDoing = "(survey)";
         surveyed = now ? now : 1;
-        int n = SB_AllPlaced(site, all, 2048); if (n < 0) return; if (n > 2048) n = 2048; meterPieces = n;
+        int n = SB_AllPlaced(site, all, 2048); if (n < 0) return; if (n > 2048) n = 2048; meterPieces = n; OptiTell(n, "site");
         std::vector<std::vector<double>> pumps; for (auto& q : nodes) if (q.user && q.on && !strcmp(q.user->id, "stl_pump")) pumps.push_back({ q.at[0], q.at[2] });
         for (auto& c : carrying) c.second.second -= since; ran.clear();
         for (auto& q : nodes) if (q.user && q.on) { const char* u = q.user->id; const int k = !strcmp(u, "stl_winder") ? 7 : !strcmp(u, "stl_sort") ? 5 : !strcmp(u, "stl_sell") ? 6 : !strcmp(u, "stl_mill") ? 8 : !strcmp(u, "stl_cast") ? 9 : !strcmp(u, "stl_fab") ? 10 : loLegs(u) ? binHost(q.name) ? 11 : -1 : conveyor(q) ? 0 : stacks(q.user) ? !strcmp(u, "stl_stkb") && fillsTrucks(q.name) ? 11 : 1 : !strcmp(u, "stl_crusher") ? 2 : !strcmp(u, "stl_screen") ? 3 : !strcmp(u, "stl_press") ? 4 : -1; if (k >= 0) ran.push_back(Ran{ q.name, { q.at[0], q.at[1], q.at[2] }, q.yaw, k, !strcmp(u, "stl_stkb") }); }
@@ -1428,7 +1438,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     if (why != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(h);
     if (!(ml = MLBind())) return TRUE;
-    if (ml->version >= 4 && ml->luau) { ml->LuauFunction(MOD, "stl_grid", "ask", &LuaAsk); ml->LuauFunction(MOD, "stl_grid", "note", &LuaNote); ml->LuauFunction(MOD, "stl_grid", "tell", &LuaTell); ml->LuauFunction(MOD, "stl_grid", "weigh", &LuaWeigh); ml->LuauFunction(MOD, "stl_grid", "pour", &LuaPour); ml->LuauFunction(MOD, "stl_grid", "plan", &LuaPlan); ml->LuauFunction(MOD, "stl_grid", "ground", &LuaGround); ml->LuauFunction(MOD, "stl_grid", "survey", &LuaSurvey); ml->LuauFunction(MOD, "stl_grid", "known", &LuaKnown); ml->LuauFunction(MOD, "stl_grid", "flag", &LuaFlag); ml->LuauFunction(MOD, "stl_grid", "order", &LuaOrder); ml->LuauFunction(MOD, "stl_grid", "place", &LuaPlace); ml->LuauFunction(MOD, "stl_grid", "sent", &LuaSent); ml->LuauFunction(MOD, "stl_grid", "sound", &LuaSound); ml->LuauFunction(MOD, "stl_grid", "loop", &LuaLoop); ml->LuauFunction(MOD, "stl_grid", "run", &LuaRun); ml->LuauFunction(MOD, "stl_grid", "running", &LuaRunning); ml->LuauFunction(MOD, "stl_grid", "bolted", &LuaBolted); ml->LuauFunction(MOD, "stl_grid", "count", &LuaCount); ml->LuauFunction(MOD, "stl_grid", "find", &LuaFind); ml->LuauFunction(MOD, "stl_grid", "store", &LuaStore); }
+    if (ml->version >= 4 && ml->luau) { ml->LuauFunction(MOD, "stl_grid", "ask", &LuaAsk); ml->LuauFunction(MOD, "stl_grid", "note", &LuaNote); ml->LuauFunction(MOD, "stl_grid", "tell", &LuaTell); ml->LuauFunction(MOD, "stl_grid", "weigh", &LuaWeigh); ml->LuauFunction(MOD, "stl_grid", "pour", &LuaPour); ml->LuauFunction(MOD, "stl_grid", "plan", &LuaPlan); ml->LuauFunction(MOD, "stl_grid", "shear", &LuaShear); ml->LuauFunction(MOD, "stl_grid", "magnet", &LuaMagnet); ml->LuauFunction(MOD, "stl_grid", "ground", &LuaGround); ml->LuauFunction(MOD, "stl_grid", "survey", &LuaSurvey); ml->LuauFunction(MOD, "stl_grid", "known", &LuaKnown); ml->LuauFunction(MOD, "stl_grid", "flag", &LuaFlag); ml->LuauFunction(MOD, "stl_grid", "order", &LuaOrder); ml->LuauFunction(MOD, "stl_grid", "place", &LuaPlace); ml->LuauFunction(MOD, "stl_grid", "sent", &LuaSent); ml->LuauFunction(MOD, "stl_grid", "sound", &LuaSound); ml->LuauFunction(MOD, "stl_grid", "loop", &LuaLoop); ml->LuauFunction(MOD, "stl_grid", "run", &LuaRun); ml->LuauFunction(MOD, "stl_grid", "running", &LuaRunning); ml->LuauFunction(MOD, "stl_grid", "bolted", &LuaBolted); ml->LuauFunction(MOD, "stl_grid", "count", &LuaCount); ml->LuauFunction(MOD, "stl_grid", "find", &LuaFind); ml->LuauFunction(MOD, "stl_grid", "store", &LuaStore); }
     else ml->Log(MOD, "no extended Luau: fuel bunkers are off, coal boxes work");
     AddRows();
     link_.Start(ml, MOD, 5394002);

@@ -64,7 +64,7 @@ API(int) STLG_EventV1(unsigned after, STLEventV1* o) {
     if (!o) return 0; memset(o, 0, sizeof *o); AcquireSRWLockShared(&apiLock); int is = 0; if (after == ~0u) o->number = apiNumber; else for (auto& e : apiEvents) if (e.number > after) { *o = e; is = 1; break; } ReleaseSRWLockShared(&apiLock); return is;
 }
 API(void) STLG_HoldContractsV1(int ms) { const DWORD t = GetTickCount() + (DWORD)std::max(0, std::min(60000, ms)); apiHold = t ? t : 1; }
-API(int) STLG_VersionV1(void) { return 10226; }               // 1.2.26
+API(int) STLG_VersionV1(void) { return 10237; }               // 1.2.37
 static int LuaRunning(void* L) { int r = -1; { const std::string n = luaText(L, 1); AcquireSRWLockShared(&apiLock); for (auto& m : apiMachines) if (n == m.name) { r = m.running; break; } ReleaseSRWLockShared(&apiLock); } if (r < 0) ml->luau->pushnil(L); else ml->luau->pushinteger(L, r); return 1; }
 static int LuaBolted(void* L) { int r = 0; { const std::string n = luaText(L, 1); AcquireSRWLockShared(&apiLock); for (auto& p : apiPieces) if (p.name == n) { r = p.bolted; break; } ReleaseSRWLockShared(&apiLock); } ml->luau->pushinteger(L, r); return 1; }
 static int LuaFind(void* L) {                                 // stl_grid.find(id, x, z, within) -> name, metres. A script may do only so much in a tick (10000 steps), and going through every machine of a large site is more than that

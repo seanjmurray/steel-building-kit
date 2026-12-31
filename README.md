@@ -12,6 +12,7 @@
 |---|---|
 | ![A crane sets the roof truss of a steel hall](images/steel_frame_and_crane.jpg)<br>**Steel buildings.** Columns, beams, floors, walls and roofs, up to any size. Each piece is craned in and bolted | ![A red steel frame with a roof and blue walls](images/steel_hall.jpg)<br>**Your own shape.** 8 m and 4 m bays, 45 degree corners, stairs, ramps to drive up, pitched roofs |
 | ![Bolting a girder under a cable bridge](images/cable_bridge.jpg)<br>**Bridges.** Spans of 6, 12 and 24 m on piers you pour. Look at a piece, press N, and it is bolted | ![The outline of a planned building over white paint on the ground](images/site_plan.jpg)<br>**Site plans.** Pick a building, see every part it takes, have it marked on the ground, or have it built for you |
+| ![A crane carries a bolted steel frame](images/section_lift.jpg)<br>**Lift it in one piece.** Bolt a frame, a tower or a bridge span together on the ground, hook the crane to the green lights, set it down. It bolts itself on | ![The beam shear in front of a half demolished building](images/demolition.jpg)<br>**Take it down again.** Cut posts and beams with the beam shear. The bolts groan, hold or let go. Collect the scrap with the magnet and sell it |
 
 ## What you can run
 

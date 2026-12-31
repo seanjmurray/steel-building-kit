@@ -17,7 +17,7 @@ static void tagPull(const SBPlaced& p, const TagDef* t, const BodyRef& r, const 
 }
 static void TagHold(uintptr_t site, int n) {                  // on every game, for the pieces it moves itself
     std::map<std::string, std::vector<const TagLine*>> by; for (auto& l : tagLines) by[l.second.piece].push_back(&l.second);
-    for (auto& b : by) { int i = 0; while (i < n && b.first != all[i].name) i++; if (i >= n || all[i].moving || nails.count(all[i].name) || inHoist.count(all[i].name)) continue; const TagDef* t = tagOf(all[i].id); if (!t) continue;
+    for (auto& b : by) { int i = 0; while (i < n && b.first != all[i].name) i++; if (i >= n || all[i].moving || nails.count(all[i].name) || inHoist.count(all[i].name)) continue; const TagDef* t = tagOf(all[i].id); if (!t || t->kg < 250) continue;
         int me_ = 0; if (ml->version >= 5 && ml->Session && ml->Session(&me_) && ml->Simulator && ml->Simulator(site, all[i].machine) != me_) continue;
         BodyRef r; if (!bodyOf(all[i], &r) || r.m.active == 0xFFFFFFFFu) continue; double v[3], w[3]; tagPull(all[i], t, r, b.second, 1 / 60.0, v, w); bool fine = true; for (int k = 0; k < 3; k++) fine &= fabs(v[k]) < 20 && fabs(w[k]) < 10; if (!fine) continue;
         const float V[3] = { (float)v[0], (float)v[1], (float)v[2] }, W = (float)w[1]; wr(r.motion, V, 12); wr(r.motion + 20, &W, 4); }
@@ -48,7 +48,7 @@ static void TagTick(uintptr_t site, int n, const double* me, bool here, DWORD no
     int at = -1, eye = 0; double best = TAG_REACH;
     if (tagHeld) { for (int i = 0; i < n; i++) if (myTag.piece == all[i].name) at = i; eye = myTag.eye;
         if (at < 0 || all[at].moving) { drop(NULL); at = -1; } else if (nails.count(all[at].name) && !inHoist.count(all[at].name)) { drop("Bolted: the tag line comes off"); at = -1; } else if (!foot) { drop("Tag line let go"); at = -1; } }
-    else if (foot) for (int i = 0; i < n; i++) { if (all[i].moving || hypot(all[i].at[0] - me[0], all[i].at[2] - me[2]) > 25 || (nails.count(all[i].name) && !inHoist.count(all[i].name))) continue; const TagDef* t = tagOf(all[i].id); if (!t) continue;
+    else if (foot) for (int i = 0; i < n; i++) { if (all[i].moving || hypot(all[i].at[0] - me[0], all[i].at[2] - me[2]) > 25 || (nails.count(all[i].name) && !inHoist.count(all[i].name))) continue; const TagDef* t = tagOf(all[i].id); if (!t || t->kg < 250) continue;
         for (int e = 0; e < 2; e++) { double w[3]; eyeAt(all[i], t, e, w); const double d = hypot(w[0] - me[0], w[2] - me[2]); if (d < best && w[1] < me[1] + 25 && aloft(all[i], t, me)) best = d, at = i, eye = e; } }
     if (at >= 0) {
         const SBPlaced& P = all[at]; const TagDef* t = tagOf(P.id); double e[3]; eyeAt(P, t, eye, e); const double d = hypot(e[0] - me[0], e[2] - me[2]); static char key[24]; key[0] = 0; ml->KeyName(MOD, "tag", key, sizeof key); static char state[96]; MLCard c; memset(&c, 0, sizeof c); c.title = "Tag line"; c.state = state;
