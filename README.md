@@ -1,8 +1,29 @@
 # Steel Building Kit ADDON for CZ Site
 
-A mod for **Dirt Town** by **Taco's Mods**. Set the footings, crane every piece into place, bolt it on. Then run the site: quarries, belts that load your trucks, a steelworks, oil, coal, and a power grid. Works in multiplayer. Grid and Contracts, the part with the power and the machines, is included.
+**Build it piece by piece in Dirt Town, then put it to work.** Set the footings, crane in every beam, bolt it down with your own wrench. Then run what you built: quarries, belts that load your trucks, a steelworks, oil, coal and a power grid. By **Taco's Mods**. Works in multiplayer.
 
-![A haul truck on the large scale](images/haul_truck_on_the_scale.jpg)
+[**Download on Nexus**](https://www.nexusmods.com/dirttown/mods/766) · [Releases](https://github.com/seanjmurray/steel-building-kit/releases) · [**Wiki: how to build**](https://github.com/seanjmurray/steel-building-kit/wiki) · [Discord](https://discord.gg/mrkXR2KN9g)
+
+![A truck crosses a 24 m truss bridge built from the kit](images/truss_bridge.jpg)
+
+## What you can build
+
+| | |
+|---|---|
+| ![A crane sets the roof truss of a steel hall](images/steel_frame_and_crane.jpg)<br>**Steel buildings.** Columns, beams, floors, walls and roofs, up to any size. Each piece is craned in and bolted | ![A red steel frame with a roof and blue walls](images/steel_hall.jpg)<br>**Your own shape.** 8 m and 4 m bays, 45 degree corners, stairs, ramps to drive up, pitched roofs |
+| ![Bolting a girder under a cable bridge](images/cable_bridge.jpg)<br>**Bridges.** Spans of 6, 12 and 24 m on piers you pour. Look at a piece, press N, and it is bolted | ![The outline of a planned building over white paint on the ground](images/site_plan.jpg)<br>**Site plans.** Pick a building, see every part it takes, have it marked on the ground, or have it built for you |
+
+## What you can run
+
+| | |
+|---|---|
+| ![A haul truck on the truck scale, its load on a digital board](images/haul_truck_on_the_scale.jpg)<br>**Loadout and scales.** Set the tonnes, stop under the bin, weigh out. For trucks up to 400 t | ![A conveyor bends away from the feed](images/conveyors.jpg)<br>**Quarry and belts.** Tips, conveyors, crushers, sorting, stackers and a sales silo |
+| ![Boiler, stack and turbine of the coal station](images/coal_power_station.jpg)<br>**Power stations.** Coal, wind, sun and water. Sell what you do not use | ![A high voltage tower with its lines](images/high_voltage_line.jpg)<br>**A real grid.** Three classes of line, transformers and a grid office that pays you |
+| ![A pipeline and an oil tank](images/oil_tank.jpg)<br>**Oil.** Survey the ground, drill, bolt the pipeline, refine, sell | ![A beam on the workshop's roller table](images/workshop.jpg)<br>**Make your own parts.** Your ore becomes steel, your steel becomes beams for the next building |
+
+New here? Start a game on the map **Taco Valley 2**, press F6, page Site, and have the showcase built: 18 places with everything set up and running. Then follow [your first building](https://github.com/seanjmurray/steel-building-kit/wiki/Your-first-building).
+
+Vehicles in the pictures are from the game or from other mods and are not included.
 
 ## Get it
 
@@ -20,18 +41,9 @@ That is all. Start the game, press **P** on foot for the pieces and **F6** for t
 
 ### Manuals
 
-[The kit](docs/README_STEEL_KIT.txt), [the grid and machines](docs/README_GRID.txt), [the showcase map](docs/README_TACO_VALLEY.txt). What changed: [CHANGELOG](CHANGELOG.md).
+The [wiki](https://github.com/seanjmurray/steel-building-kit/wiki) explains it step by step, with pictures. The full manuals: [the kit](docs/README_STEEL_KIT.txt), [the grid and machines](docs/README_GRID.txt), [the showcase map](docs/README_TACO_VALLEY.txt). What changed: [CHANGELOG](CHANGELOG.md).
 
 Questions, bugs, ideas or pictures of your site: join the [Discord](https://discord.gg/mrkXR2KN9g).
-
-## Pictures
-
-| | |
-|---|---|
-| ![Cable bridge](images/cable_bridge.jpg) Look at a piece and bolt it | ![Floor form](images/poured_floor.jpg) Pour your own floors |
-| ![Showcase map](images/showcase_from_above.jpg) An earlier showcase site | ![Ramps and roofs](images/ramps_and_roofs_preview.png) Ramps and sloped roofs |
-
-Vehicles in the pictures are from the game or from other mods and are not included.
 
 ## Is my copy the real one?
 
