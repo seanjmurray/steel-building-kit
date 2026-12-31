@@ -17,17 +17,24 @@ static void ApiEvent(const char* kind, const std::string& who, const std::string
 static bool under(const std::string& n); static const double ROOF_FAST = 1.25, ROOF_STEEL = 1.15;
 static void GivePlant(int kind, const std::string& n, double m3) { Works(n); if (kind == 8) { const double t = m3 * ORE_STEEL * (under(n) ? ROOF_STEEL : 1); plants[n].stock += t; steelMade += t; } else plants[n].stock += m3 * CONC_T; }
 // a bolted roof over a machine: floors above it count as well
-static std::map<std::string, bool> roofed_;
+static std::map<std::string, bool> roofed_; static std::map<std::string, double> roofTop_;      // and where a chimney comes out of it, in the world
+// machines with a chimney: where it stands, how high it is, how wide
+struct Flue { const char* id; double x, z, top, r; }; static const Flue FLUES[] = { { "stl_mill", -2.5, 2.95, 9.2, 0.42 }, { "stl_press", -0.9, 0.3, 6.5, 0.2 } };
+static const Flue* flueOf(const char* id) { for (auto& f : FLUES) if (!strcmp(f.id, id)) return &f; return NULL; }
+static double flueEnd(const char* id, const std::string& n, const double* at) { const Flue* f = flueOf(id); auto t = roofTop_.find(n); return !f || t == roofTop_.end() ? 0 : std::max(f->top, t->second + 1.5 - at[1]); }      // in the piece; 0: no roof over it
 static bool under(const std::string& n) { auto r = roofed_.find(n); return r != roofed_.end() && r->second; }
 static bool pressRoof(const std::string& n) { return under(n); }
 static bool wantsRoof(const char* id, double* x, double* z) { if (!strcmp(id, "stl_mill")) *x = 3.2, *z = 3.4; else if (!strcmp(id, "stl_winder")) *x = 1.7, *z = 2.3; else if (!strcmp(id, "stl_press")) *x = 2, *z = 3; else return false; return true; }
 static void Roofs(int n) {                                      // once a second, on every player's game: from the pieces alone
     std::vector<int> R; for (int i = 0; i < n; i++) if (!all[i].moving && (!strcmp(all[i].id, "stl_roof") || !strcmp(all[i].id, "stl_m_roof_s") || (frameTop(all[i].id) && !frameSlab(all[i].id) && !frameForm(all[i].id) && strncmp(all[i].id, "stl_m_open", 10))) && bolted(all[i].name) != 0) R.push_back(i);
-    std::map<std::string, bool> v; for (int m = 0; m < n; m++) { const SBPlaced& s = all[m]; double hx, hz; if (s.moving || !wantsRoof(s.id, &hx, &hz)) continue; int dry = 0;
+    std::map<std::string, bool> v; std::map<std::string, double> tops; for (int m = 0; m < n; m++) { const SBPlaced& s = all[m]; double hx, hz; if (s.moving || !wantsRoof(s.id, &hx, &hz)) continue; int dry = 0;
+        if (const Flue* f = flueOf(s.id)) { const double p[3] = { f->x, 0, f->z }; double w[3], l[3], top = -1e9; SB_World(s.at, s.yaw, p, w);
+            for (int i : R) { Local(all[i].at, all[i].yaw, w, l); const bool gable = !strcmp(all[i].id, "stl_roof"), slope_ = !strcmp(all[i].id, "stl_m_roof_s"); if (l[1] < -2 && (gable ? fabs(l[0]) < 3.8 && fabs(l[2]) < 3.05 : frameIn(*frameTop(slope_ ? "stl_m_roof" : all[i].id), l[0], l[2], 0.05))) top = std::max(top, all[i].at[1] + (gable ? 0.62 - 0.163 * l[0] : slope_ ? 1.3 : 0.2)); }
+            if (top > s.at[1] + f->top - 6 && top < s.at[1] + f->top + 12) tops[s.name] = top; }
         for (int k = 0; k < 5; k++) { const double p[3] = { k ? (k & 1 ? hx : -hx) : 0, 0, k ? (k > 2 ? hz : -hz) : 0 }; double w[3], l[3]; SB_World(s.at, s.yaw, p, w);
             for (int i : R) { Local(all[i].at, all[i].yaw, w, l); const bool gable = !strcmp(all[i].id, "stl_roof"); if (l[1] < -2 && (gable ? fabs(l[0]) < 3.8 && fabs(l[2]) < 3.05 : frameIn(*frameTop(!strcmp(all[i].id, "stl_m_roof_s") ? "stl_m_roof" : all[i].id), l[0], l[2], 0.05))) { dry++; break; } } }
         v[s.name] = dry == 5; auto o = roofed_.find(s.name); if (o != roofed_.end() && !o->second && dry == 5) { const char* t = !strcmp(s.id, "stl_mill") ? "Steelworks under a roof: 15% more steel" : !strcmp(s.id, "stl_winder") ? "Winder under a roof: hoists 25% faster" : "Coal press under a roof: 25% faster"; ml->Toast(t); ml->Log(MOD, "%s: %s", s.name, t); } }
-    roofed_.swap(v);
+    roofed_.swap(v); roofTop_.swap(tops);
 }
 static void ChangePlant(const std::string& n) { for (auto& s : stand) if (s.name == n && recipes(s.id)) { Plant& p = plants[n]; p.what = (p.what + 1) % recipes(s.id); p.prog = 0; } }
 static const Recipe* partOf(const char* id) { for (int k = 0; k < NSTEEL; k++) if (!strcmp(RSTEEL[k].id, id)) return &RSTEEL[k]; for (int k = 0; k < NCONC; k++) if (!strcmp(RCONC[k].id, id)) return &RCONC[k]; return 0; }

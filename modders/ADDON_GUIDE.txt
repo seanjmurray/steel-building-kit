@@ -90,6 +90,9 @@ SCRIPTS (Luau, in the [scripts] of your piece's .toml)
   stl_grid.running(name)                   1 it has power and runs, 0 it does not, nil no such machine
   stl_grid.bolted(name)                    1 when every bolt is in
   stl_grid.count("tonnes")                 a total of the site; the words are in steel_kit_api.h
+  stl_grid.store(name)                     from 1.2.25: what, amount, most, unit of a tank, box or bin. "fuel", 62.5,
+                                           100, "m3". store(name, 2) for the second material in it, nil when there is none
+  stl_grid.find(id, x, z, within)          from 1.2.25: name and distance of the nearest piece of that id
   stl_grid.sound(sound, x, y, z, gain)     once
   stl_grid.loop(key, sound, x, y, z, gain) for as long as you keep calling it
 name is the name of the placed piece, as CZ gives it: delivered_exa_comp, delivered_exa_comp_2 and so on.

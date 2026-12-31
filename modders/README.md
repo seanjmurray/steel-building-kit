@@ -8,7 +8,7 @@ Add your own bolted pieces, machines and power stations, or let your mod read an
 | Control your machine from a script | Luau | [Scripts](#scripts), below |
 | Pay for finished buildings, react to loaded trucks, read the grid | A mod with a DLL | [README_FOR_MODDERS.txt](README_FOR_MODDERS.txt) and [steel_kit_api.h](steel_kit_api.h) |
 
-Get the folder as one zip, `Steel_Kit_for_modders.zip`, from the [1.2.21 release](https://github.com/seanjmurray/steel-building-kit/releases/tag/v1.2.21). To test, you need the [kit itself](https://www.nexusmods.com/dirttown/mods/766) 1.2.21 or newer, the [Mod Loader](https://www.nexusmods.com/dirttown/mods/87) and [CZ Site Build](https://www.nexusmods.com/dirttown/mods/550).
+Get the folder as one zip, `Steel_Kit_for_modders.zip`, from the [latest release](https://github.com/seanjmurray/steel-building-kit/releases/latest). To test, you need the [kit itself](https://www.nexusmods.com/dirttown/mods/766) 1.2.21 or newer, the [Mod Loader](https://www.nexusmods.com/dirttown/mods/87) and [CZ Site Build](https://www.nexusmods.com/dirttown/mods/550).
 
 ## Your first add-on
 

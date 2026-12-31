@@ -48,7 +48,7 @@ static const PlanPart PLANPARTS[] = {
     { "stl_mill", "Steelworks, 30 t", 18000, 30000, { -3.840, 0.000, -4.120 }, { 3.840, 9.200, 3.950 }, true },
     { "stl_fab", "Workshop, 14 t", 12000, 14000, { -3.200, 0.000, -5.200 }, { 3.200, 5.920, 5.200 }, true },
     { "stl_press_f", "Coal press foundation", 1500, 30000, { -2.900, -0.050, -4.300 }, { 2.900, 0.308, 4.300 }, false },
-    { "stl_press", "Coal press, 22 t", 16000, 22000, { -2.870, 0.000, -3.750 }, { 2.375, 6.500, 3.600 }, true },
+    { "stl_press", "Coal press, 22 t", 16000, 22000, { -2.870, 0.000, -3.720 }, { 2.375, 6.500, 3.600 }, true },
     { "stl_embed", "Cast-in bearing plates, 4 girders", 300, 600, { -4.850, -0.050, -0.450 }, { 4.850, 0.030, 0.450 }, false },
     { "stl_embed2", "Cast-in bearing plates, 2 girders", 200, 300, { -2.150, -0.050, -0.450 }, { 2.150, 0.030, 0.450 }, false },
     { "stl_girder_s", "Bridge girder 6 m", 500, 1300, { -0.250, 0.000, -2.980 }, { 0.250, 0.800, 2.980 }, true },

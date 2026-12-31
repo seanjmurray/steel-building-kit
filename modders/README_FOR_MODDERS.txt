@@ -24,6 +24,8 @@ WHAT YOU CAN ASK
   Place                       every way our pieces go together (piece, host, place, turn), more than 1,000:
                               towers, turbines, power stations, loadouts, the mine shaft
   Machine                     all machines on power, which run, and what the others lack
+  Store                       from 1.2.25: what every tank, container, coal box, bin and hopper holds, how much, and
+                              how much fits: crude oil, fuel, coal, gravel ...
   Count                       totals and rates: tonnes loaded and weighed, steel, parts, oil, fuel, MW, income,
                               bolted pieces of any kind
   Event                       what just happened: a truck was loaded, a scale read a load, a part was made, a
@@ -79,6 +81,14 @@ EXAMPLES
     if (kit.Sound) kit.Sound("chime", at, 1.0, 0);                              // one of ours
     if (kit.Loop && running) kit.Loop("my_pump_1", "my_mod/pump", at, 1.0);     // every tick; mods\my_mod\sounds\pump.wav
    Each player's own game plays it, so call it in every game where it should be heard.
+
+7. Fuel on the site: which tanks hold it, and how much. From 1.2.25, so check the pointer.
+
+    STLStoreV1 t; double fuel = 0;
+    if (kit.grid() && kit.Store) for (int k = 0; kit.Store(k, &t); k++)
+        if (!strcmp(t.what, "fuel")) fuel += t.amount;                          // m3, 1000 l each. t.most: how much fits, t.at: where
+   Tanks (stl_otank, 100 m3) and tank containers (stl_ocan, 20 m3) hold "crude_oil" or "fuel", never both. An empty
+   one is listed with what = "". It tells you what is there; it takes nothing out.
 
 IDS THAT CARRY A CONTRACT WELL
   Loading     stl_lo_l, stl_lo2_l (loadouts), stl_stkb (stacker), stl_scale, stl_scale2

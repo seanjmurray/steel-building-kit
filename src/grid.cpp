@@ -538,7 +538,7 @@ static void Share() {
     auto fromPole = [&](const Node& p, const double* to, double o[3][3]) {
         if (p.volt != 2) { Ends(p, o); return; }
         double l[3], q[3]; place(p, -5, 0, 0, l); place(p, 5, 0, 0, q); const double g = flat(l, to) < flat(q, to) ? -1 : 1;     // the end of the arm nearer to it
-        place(p, g * 3.5, 0.35, 0, o[0]); place(p, g * 5.1, 0.98, 0, o[1]); place(p, g * 6.7, 0.35, 0, o[2]);
+        place(p, g * 3.5, 0.35, 0, o[0]); place(p, g * 5.1, 0.35, 0, o[1]); place(p, g * 6.7, 0.35, 0, o[2]);
     };
     auto fromDev = [&](const Node& d, const double* to, double o[3][3]) {      // the terminals on the side that looks at it
         for (auto& v : DEVS) if (v.k == d.kind) { double l[3], q[3]; place(d, 0, 0, -v.z, l); place(d, 0, 0, v.z, q); const double g = flat(l, to) < flat(q, to) ? -1 : 1; for (int k = 0; k < 3; k++) place(d, v.x * (k - 1), v.y, g * v.z, o[k]); }
@@ -1016,7 +1016,7 @@ static void DrawMap() {                                        // under the lock
 }
 static void BoxMap() { unsigned char* m = boxMap[!boxSide]; memset(m, 0, sizeof boxMap[0]); for (const Box& b : boxes_) for (int u = -2; u <= 2; u++) for (int v = -2; v <= 2; v++) { const unsigned k = cellBit(cell(b.at[0] + u, b.at[2] + v)) & 8191; m[k >> 3] |= 1 << (k & 7); } boxSide = !boxSide; }
 static void OnDraw(uintptr_t, uint8_t* item) {
-    struct Was { float ax[12]; double p[3], wrote[3]; };
+    struct Was { float ax[12]; double p[3], wrote[3]; float wax[12]; };
     static std::unordered_map<uint8_t*, Was> was;
     if (draws.empty() && was.empty() && boxes_.empty() && movers.empty() && frames.empty()) return;
     float* A = (float*)item; double* p = (double*)(item + 0x40);
@@ -1026,7 +1026,8 @@ static void OnDraw(uintptr_t, uint8_t* item) {
     auto it = was.find(item);
     if (it != was.end()) {                                     // an item kept from the frame before: start from what it was
         Was& w = it->second;
-        if (p[0] == w.wrote[0] && p[2] == w.wrote[2] && fabs(p[1] - w.wrote[1]) < 0.2) { memcpy(A, w.ax, sizeof w.ax); memcpy(p, w.p, sizeof w.p); }
+        // its axes too: the next thing in this slot can stand right where we put the last one. A bin on its legs was drawn as their spout, many times its size
+        if (p[0] == w.wrote[0] && p[2] == w.wrote[2] && fabs(p[1] - w.wrote[1]) < 0.2 && !memcmp(A, w.wax, sizeof w.wax)) { memcpy(A, w.ax, sizeof w.ax); memcpy(p, w.p, sizeof w.p); }
         was.erase(it);
     }
     if (GetTickCount() - drawSeen > 3000) return;
@@ -1043,13 +1044,13 @@ static void OnDraw(uintptr_t, uint8_t* item) {
         Was w; memcpy(w.ax, A, sizeof w.ax); memcpy(w.p, p, sizeof w.p); const bool gone_ = b.wood || (b.heap >= 0 && (layer != b.heap || b.level < 0.004)); const double L = gone_ ? 0.002 : std::max(0.01, b.level);
         for (int j = 0; j < 3; j++) { A[o + j * s] = (float)(up[j] * L); p[j] -= up[j] * (gone_ ? h - 0.14 : 0.68 * (1 - L) + 0.07 * layer); }
         if (gone_) for (int q = 0; q < 12; q++) if (q % 4 != 3) A[q] *= 0.002f;
-        memcpy(w.wrote, p, sizeof w.wrote); was[item] = w; wasMap[ib >> 3] |= 1 << (ib & 7); return;
+        memcpy(w.wrote, p, sizeof w.wrote); memcpy(w.wax, A, sizeof w.wax); was[item] = w; wasMap[ib >> 3] |= 1 << (ib & 7); return;
     }
     {   double X[3], Y[3], Z[3], to[3];
         if (Moved(A, p, X, Y, Z, to)) {
             Was w; memcpy(w.ax, A, sizeof w.ax); memcpy(w.p, p, sizeof w.p);
             for (int j = 0; j < 3; j++) { if (rowsOrColumns == 2) { A[j * 4] = (float)X[j]; A[j * 4 + 1] = (float)Y[j]; A[j * 4 + 2] = (float)Z[j]; } else { A[j] = (float)X[j]; A[4 + j] = (float)Y[j]; A[8 + j] = (float)Z[j]; } p[j] = to[j]; }
-            memcpy(w.wrote, p, sizeof w.wrote); if (was.size() > 8192) was.clear(); was[item] = w; wasMap[ib >> 3] |= 1 << (ib & 7); return;
+            memcpy(w.wrote, p, sizeof w.wrote); memcpy(w.wax, A, sizeof w.wax); if (was.size() > 8192) was.clear(); was[item] = w; wasMap[ib >> 3] |= 1 << (ib & 7); return;
         } }
     auto c = cells.find(cell(p[0], p[2])); if (c == cells.end()) return;
     for (int i : c->second) {
@@ -1061,14 +1062,14 @@ static void OnDraw(uintptr_t, uint8_t* item) {
         const double ex[3] = { C, 0, -S };                     // the piece's x axis in the world
         if (!rowsOrColumns && fabs(S) > 0.1 && fabs(A[0] - ex[0]) < 0.02) { if (fabs(A[2] - ex[2]) < 0.02) rowsOrColumns = 1; else if (fabs(A[8] - ex[2]) < 0.02) rowsOrColumns = 2; if (rowsOrColumns) ml->Log(MOD, "draw axes: %s", rowsOrColumns == 1 ? "rows" : "columns"); }
         if (d.kind == 1) {
-            if (fabs(lx) > 0.03 || fabs(lz) > 0.03 || !(fabs(y) < 0.06 || fabs(y - 0.4371) < 0.045 || fabs(y - 0.5371) < 0.045)) continue;
+            if (fabs(lx) > 0.14 || fabs(lz) > 0.14 || !(fabs(y) < 0.2 || (y > 0.33 && y < 0.65))) continue;      // wide: a head that sways a little between two looks at the site turned back to how it was built, and again (30 Dec)
             const double a = angle(), ca = cos(a), sa = sin(a), turn_ = Upwind(), C0 = C, S0 = S;
             const double C = cos(turn_), S = sin(turn_), ax_[3] = { d.at[0] - NOSE * S0, 0, d.at[2] - NOSE * C0 }; (void)C0;      // the whole head turns on its tower, the blades with it
             // turned about the hub, along the piece's z
             X[0] = C * ca; X[1] = sa; X[2] = -S * ca; Y[0] = -C * sa; Y[1] = ca; Y[2] = S * sa; Z[0] = S; Z[1] = 0; Z[2] = C;
             const double r = y - HUB; to[0] = ax_[0] + NOSE * S + Y[0] * r; to[1] = d.at[1] + HUB + Y[1] * r; to[2] = ax_[2] + NOSE * C + Y[2] * r;
         } else if (d.kind == 8) {                              // the nacelle under them, with its bolts
-            if (fabs(lx) > 0.03 || fabs(lz) > 0.03 || !(fabs(y) < 0.06 || fabs(y - 0.4371) < 0.045 || fabs(y - 0.5371) < 0.045)) continue;
+            if (fabs(lx) > 0.14 || fabs(lz) > 0.14 || !(fabs(y) < 0.2 || (y > 0.33 && y < 0.65))) continue;      // wide: a head that sways a little between two looks at the site turned back to how it was built, and again (30 Dec)
             const double t_ = Upwind(); X[0] = cos(t_); X[1] = 0; X[2] = -sin(t_); Y[0] = Y[2] = 0; Y[1] = 1; Z[0] = sin(t_); Z[1] = 0; Z[2] = cos(t_); to[0] = p[0]; to[1] = p[1]; to[2] = p[2];
         } else if (d.kind == 6) {
             const double* a = d.seg[0].a; const double* b = d.seg[0].b; const double u[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] }, L2 = u[0] * u[0] + u[1] * u[1] + u[2] * u[2];
@@ -1123,7 +1124,7 @@ static void OnDraw(uintptr_t, uint8_t* item) {
             else { A[j] = (float)X[j]; A[4 + j] = (float)Y[j]; A[8 + j] = (float)Z[j]; }
             p[j] = to[j];
         }
-        memcpy(w.wrote, p, sizeof w.wrote); if (was.size() > 8192) was.clear();
+        memcpy(w.wrote, p, sizeof w.wrote); memcpy(w.wax, A, sizeof w.wax); if (was.size() > 8192) was.clear();
         was[item] = w; wasMap[ib >> 3] |= 1 << (ib & 7); return;
     }
 }
@@ -1132,6 +1133,8 @@ static void OnDraw(uintptr_t, uint8_t* item) {
 static int page; static DWORD cardUntil;
 static void clock_(double s, char* o, size_t n) { const int v = (int)ceil(std::max(0.0, s)); snprintf(o, n, "%d:%02d", v / 60, v % 60); }
 // returns the order this page offers, or -1
+#include "place.h"
+#include "layout.h"
 #include "menu.h"
 static int Card(bool host) {
     static char title[48], state[112], hint[96]; char back[24] = "", next[24] = "", take[24] = "";
@@ -1320,7 +1323,6 @@ static void AddRows() {                                        // the rows of th
 }
 #include "hear.h"
 #include "api.h"
-#include "place.h"
 static void OnTick(uintptr_t site) {
     static uintptr_t lastSite; static DWORD began, last, surveyed, banked, kept; static double earned, since;
     const DWORD now = GetTickCount();
@@ -1342,7 +1344,7 @@ static void OnTick(uintptr_t site) {
         AcquireSRWLockExclusive(&drawLock); boxes_.swap(b); BoxMap(); ReleaseSRWLockExclusive(&drawLock);
     } else if (!boxes_.empty()) { AcquireSRWLockExclusive(&drawLock); boxes_.clear(); BoxMap(); ReleaseSRWLockExclusive(&drawLock); }
     PlanLight();
-    if (host) ShutInTime(site), PlaceTick(site);
+    laySite = site; if (host) ShutInTime(site), LayoutTick(site, now), PlaceTick(site);
     if (!surveyed || now - surveyed >= 1000) {
         meterDoing = "(survey)";
         surveyed = now ? now : 1;
@@ -1426,7 +1428,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     if (why != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(h);
     if (!(ml = MLBind())) return TRUE;
-    if (ml->version >= 4 && ml->luau) { ml->LuauFunction(MOD, "stl_grid", "ask", &LuaAsk); ml->LuauFunction(MOD, "stl_grid", "note", &LuaNote); ml->LuauFunction(MOD, "stl_grid", "tell", &LuaTell); ml->LuauFunction(MOD, "stl_grid", "weigh", &LuaWeigh); ml->LuauFunction(MOD, "stl_grid", "pour", &LuaPour); ml->LuauFunction(MOD, "stl_grid", "plan", &LuaPlan); ml->LuauFunction(MOD, "stl_grid", "ground", &LuaGround); ml->LuauFunction(MOD, "stl_grid", "survey", &LuaSurvey); ml->LuauFunction(MOD, "stl_grid", "known", &LuaKnown); ml->LuauFunction(MOD, "stl_grid", "flag", &LuaFlag); ml->LuauFunction(MOD, "stl_grid", "order", &LuaOrder); ml->LuauFunction(MOD, "stl_grid", "place", &LuaPlace); ml->LuauFunction(MOD, "stl_grid", "sound", &LuaSound); ml->LuauFunction(MOD, "stl_grid", "loop", &LuaLoop); ml->LuauFunction(MOD, "stl_grid", "run", &LuaRun); ml->LuauFunction(MOD, "stl_grid", "running", &LuaRunning); ml->LuauFunction(MOD, "stl_grid", "bolted", &LuaBolted); ml->LuauFunction(MOD, "stl_grid", "count", &LuaCount); }
+    if (ml->version >= 4 && ml->luau) { ml->LuauFunction(MOD, "stl_grid", "ask", &LuaAsk); ml->LuauFunction(MOD, "stl_grid", "note", &LuaNote); ml->LuauFunction(MOD, "stl_grid", "tell", &LuaTell); ml->LuauFunction(MOD, "stl_grid", "weigh", &LuaWeigh); ml->LuauFunction(MOD, "stl_grid", "pour", &LuaPour); ml->LuauFunction(MOD, "stl_grid", "plan", &LuaPlan); ml->LuauFunction(MOD, "stl_grid", "ground", &LuaGround); ml->LuauFunction(MOD, "stl_grid", "survey", &LuaSurvey); ml->LuauFunction(MOD, "stl_grid", "known", &LuaKnown); ml->LuauFunction(MOD, "stl_grid", "flag", &LuaFlag); ml->LuauFunction(MOD, "stl_grid", "order", &LuaOrder); ml->LuauFunction(MOD, "stl_grid", "place", &LuaPlace); ml->LuauFunction(MOD, "stl_grid", "sent", &LuaSent); ml->LuauFunction(MOD, "stl_grid", "sound", &LuaSound); ml->LuauFunction(MOD, "stl_grid", "loop", &LuaLoop); ml->LuauFunction(MOD, "stl_grid", "run", &LuaRun); ml->LuauFunction(MOD, "stl_grid", "running", &LuaRunning); ml->LuauFunction(MOD, "stl_grid", "bolted", &LuaBolted); ml->LuauFunction(MOD, "stl_grid", "count", &LuaCount); ml->LuauFunction(MOD, "stl_grid", "find", &LuaFind); ml->LuauFunction(MOD, "stl_grid", "store", &LuaStore); }
     else ml->Log(MOD, "no extended Luau: fuel bunkers are off, coal boxes work");
     AddRows();
     link_.Start(ml, MOD, 5394002);

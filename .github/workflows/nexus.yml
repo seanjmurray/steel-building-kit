@@ -44,7 +44,7 @@ jobs:
         run: |
           version="${TAG#v}"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::The tag must look like v1.2.21"; exit 1; }
-          zip="Steel_Building_Kit_and_Grid_$version.zip"
+          zip="Steel_Building_Kit_ADDON_for_CZ_Site_$version.zip"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$zip"
           python3 tools/check_release.py "$version" "$zip"
           {
@@ -79,8 +79,8 @@ jobs:
           mod_id: ${{ vars.NEXUS_MOD_ID }}
           filename: ${{ needs.check.outputs.zip }}
           version: ${{ needs.check.outputs.version }}
-          display_name: Steel Building Kit and Grid
-          description: Needs Dirt Town Mod Loader and CZ Site Build. Read README_STEEL_KIT.txt first. Help and feedback on Discord - https://discord.gg/mrkXR2KN9g
+          display_name: Steel Building Kit ADDON for CZ Site
+          description: Needs Dirt Town Mod Loader and CZ Site Build. Install - drag the folder "mods" onto your Dirt Town folder. The installer in the zip is optional. Discord - https://discord.gg/mrkXR2KN9g
           changelog: ${{ needs.check.outputs.changelog }}
           update_mod_version: true
           archive_existing_version: true

@@ -58,6 +58,20 @@ Keys         Click a key and press the new one, with Ctrl, Alt or Shift if you l
              A red line warns when one of your keys, or another mod's, is the same.
 Keys you had chosen for F6, Shift+F7 or F9 start afresh; the others stay as you set them.
 
+LAYOUTS (F6, page Site; host only)
+Save a site as a text file and set it up again, on the same map or somewhere else. For map makers, for testing,
+and for sharing a build.
+1. Save this site: everything that stands is written to mods\stl_layouts\site_MMDD_HHMM.txt
+2. Send the file, or put it in your map's download. It goes into mods\stl_layouts, or as steel_layout.txt into the
+   folder of any mod
+3. Open the menu again. Each layout has two buttons:
+   Build in its place      where it was saved. For the same map
+   Build in front of me    on flat ground, ahead of where you look
+It is free of charge, and pieces that stand there already are left alone. Stay on foot while it works: some hundred
+pieces a minute. Stop keeps what came. Everybody needs the mods whose pieces are in it. Bolted pipe joints are
+saved too; piles of soil, vehicles and the settings of boards are not. You may write or change the file by hand:
+piece, x, height, z, turned in degrees.
+
 LARGE TRUCKS
 Build it like the small loadout: footings, legs with a crane, the bin on top. Lead conveyors to the
 yellow mouth; the bucket lift needs a wooden line pole and 0.6 MW. Then set a LARGE truck gate for
@@ -181,6 +195,11 @@ a site. A wall may be a window wall, a glass wall or a door: it counts all the s
 The paint follows the ground with "extended luau" on
 in the Mod Loader's settings, as for CZ's trucks. Without it the paint lies level with the board.
 
+BUILD IT FOR ME
+The host can have a plan built: F6, page Site, beside the plan. Each piece costs what it costs in the menu, and they come
+bolted. A building or a hall needs ready-made foundations in the plan, or your own concrete with its first anchor plate
+set. For a bridge, pour the piers first.
+
 POURED FOUNDATIONS (Planning and foundations tab)
 Instead of a ready-made base you pour a floor, lay an anchor set on it and crane the machine on.
 1. Make a level form, 20 or 30 cm high. The foundation boards of this kit are 5, 8, 9 and 13 m long
@@ -282,13 +301,11 @@ Everything you built stays where it is. Coal boxes keep what is in them; new one
 
 NEEDS
 - Dirt Town game build 8bc760ee0dcf, Dirt Town Mod Loader, CZ Site Build
-- Steel Building Kit 1.2.21 (in this zip)
+- Steel Building Kit 1.2.25 (in this zip)
 
 INSTALL
-1. Close the game. Delete the old stl_steel, stl_steel_code, stl_grid and stl_grid_code folders
-   from "mods".
-2. Copy all five folders from this zip into "mods".
-3. Everyone in a multiplayer game needs the same five folders.
+1. Close the game. Drag the folder "mods" from the zip onto your Dirt Town folder.
+2. Everyone in a multiplayer game needs the same version.
 
 START SMALL
 1. Place a Grid office (Power lines tab).
@@ -653,3 +670,6 @@ orders, light or stop a power station, switch the lights and start the log proce
 
 REPORTING A PROBLEM
 Send mods\modloader.log and say what you built. Lines from this mod start with stl_grid_code.
+
+QUESTIONS, BUGS, IDEAS
+Discord: https://discord.gg/mrkXR2KN9g

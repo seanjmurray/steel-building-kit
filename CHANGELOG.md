@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.2.25, with Grid and Contracts 1.2.25
+
+**New**
+
+- "Build it for me": a site plan can be built for you, bolted and all. F6, page Site, beside the plan. The host pays each piece at its price. A building or hall needs ready-made foundations, or your own concrete under its first anchor plate; a bridge needs its piers
+- Layouts: save a site as a text file and set it up again, on the same map or another one (F6, page Site)
+- Taco Valley 2, a new showcase map: 18 places where every part of the kit is set up and running. In the same zip
+- Heavy machines, high voltage towers and wind tower sections have four lifting eyes beside the one in the middle
+
+**Fixed**
+
+- Windows Defender flagged stl_steel_code.dll of 1.2.21 as Trojan:Win32/Wacatac.C!ml. The one Windows call that was new in 1.2 is gone, and both DLLs say in their properties who made them and where the source is
+- Lifting eyes sit on their part. Some hung in the air, on the hall roof and the high voltage tower most of all
+- A bin standing on its legs was at times drawn many times its size, somewhere on the site
+- Wind turbines: the head no longer flicks between two directions
+- A bolted piece with nothing under it, such as a pipe on a bridge rail, hangs still. It used to jitter
+- A part that was just set down in its place is held still until CZ Site Build has it. A wall with a doorway fell over
+- High voltage cross-arm: an insulator for each of the three wires on both sides
+- Foundations go 1 m into the ground, so no edge hangs over a slope. Fittings that floated beside the turbine footing are back on it, and so are ladder cages, lamps, plates and other small parts that touched nothing
+- Steelworks and coal press: under a roof the chimney goes out through it, and the smoke starts there
+- Hall: the slot between the wall and the eave beam is closed once the beam is bolted
+- Conveyors climb evenly to a machine. The coal press takes its gravel lower down
+- Large sites: the truck scale and the log processor no longer stop working for good
+
+**On trial, off until you switch it on (F6, page Options). Save first, and tell us how it goes**
+
+- Bolted parts move as one: lift a bolted bay with a crane, carry it and bolt it down somewhere else. What nothing holds any more falls, and no longer stays in the air
+- Chain points only on loose parts: for big sites, which lose frames while somebody holds chains
+
+**For modders and map makers**
+
+- STLG_StoreV1 and stl_grid.store() list every tank, container and stockpile with what is in it and how much
+- stl_grid.find() finds the nearest piece of a kind. stl_grid.sent() lets a script go on while a piece settles. Pieces a map sets down are pinned by themselves
+- While a layout is being set up, no script can order pieces in between
+
+**Good to know**
+
+- The versions between 1.2.21 and 1.2.25 were test builds. Saves and settings carry over. No piece was removed or renamed
+
 ## 1.2.21, with Grid and Contracts 1.2.21
 
 **Building**

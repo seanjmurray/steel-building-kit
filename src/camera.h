@@ -1,12 +1,17 @@
 // The game's camera, found by how it behaves. The loader's camera event says where the game keeps it; round there (and round the site, where older
 // builds have it) every place that could be an eye is tried with every number beside it that could be the way it looks: a vector, a column of a
 // matrix, or two angles. Over the shoulder the right pair gives itself away: when you stand still and turn, the eye goes round you and the look
-// stays on you and turns by just as much. Only read, never written.
+// stays on you and turns by just as much. The camera is only read, never written.
 #pragma once
 struct CamSrc { uintptr_t eye, dir, fov; int kind, conv; double turned, err, walk, pe[3], pd[3], pl[3]; bool has, strict; };      // kind: 0 three floats, 1 a matrix column, 2 three doubles, 3 yaw then pitch, 4 pitch then yaw, 5 only the eye: it looks at you
 static volatile uintptr_t camHint;
 static void OnCamera(uintptr_t c) { camHint = c; }
 static bool rd(uintptr_t at, void* o, size_t n) { SIZE_T g = 0; return at > 0x10000 && ReadProcessMemory(GetCurrentProcess(), (const void*)at, o, n, &g) && g == n; }
+// writes into the game we run in: only where memory is there and may be written
+static bool putHere(uintptr_t at, const void* v, size_t n) {
+    MEMORY_BASIC_INFORMATION mb; if (at <= 0x10000 || !VirtualQuery((void*)at, &mb, sizeof mb) || mb.State != MEM_COMMIT || (mb.Protect & PAGE_GUARD) || !(mb.Protect & (PAGE_READWRITE | PAGE_EXECUTE_READWRITE)) || at + n > (uintptr_t)mb.BaseAddress + mb.RegionSize) return false;
+    memcpy((void*)at, v, n); return true;
+}
 static bool unit3(double* d) { const double l = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]; if (!(l > 0.985 && l < 1.015)) return false; const double k = 1 / sqrt(l); for (int i = 0; i < 3; i++) d[i] *= k; return true; }
 static double dot3(const double* a, const double* b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 static double gap3(const double* a, const double* b) { return sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2])); }

@@ -74,4 +74,4 @@ static double perTwist(const BodyRef& r) {
     const float *a = r.q, *b = r.m.frame; const double x = (double)a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], y = (double)a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], z = (double)a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], w = (double)a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2];
     const double u[3] = { 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x) }; return r.m.inv[0] * u[0] * u[0] + r.m.inv[1] * u[1] * u[1] + r.m.inv[2] * u[2] * u[2];      // the upright, as the inertia's own frame sees it
 }
-static bool wr(uintptr_t at, const void* v, size_t n) { SIZE_T g = 0; return WriteProcessMemory(GetCurrentProcess(), (void*)at, v, n, &g) && g == n; }
+static bool wr(uintptr_t at, const void* v, size_t n) { return putHere(at, v, n); }

@@ -22,6 +22,8 @@ struct STLBoardV1 { char name[96], set[64], title[64], next[96]; double at[3], y
 // ---- what runs
 struct STLMachineV1 { char name[96], id[32], what[48], why[96]; double at[3], yaw; int running; };      // why: what it lacks, "" when it runs
 struct STLEventV1 { unsigned number; char kind[24], who[96], what[48]; double amount; };
+// ---- what is kept where: oil, fuel, coal and loose material. Since 1.2.25
+struct STLStoreV1 { char name[96], id[32], what[32], unit[8]; double at[3], yaw, amount, most; };      // name, id: the piece. what: see STORES, "" when it is empty. unit: "m3", or "box" for coal. most: how much fits, 0 when there is no fixed limit
 // ---- where a piece goes on another
 struct STLPlaceV1 { char piece[32], host[32]; double at[3], yaw; int ends; };      // from the host. ends: how many ends (of a floor: edges) are bolted one by one
 }
@@ -39,11 +41,17 @@ struct SteelKit {
     double (*Count)(const char* what) = 0;                     // STLG_CountV1: a total or a rate, see COUNTS below; -1 for a word it does not know
     int (*Machine)(int k, STLMachineV1* out) = 0;              // STLG_MachineV1: everything that needs power, and what add-ons make it with
     int (*Event)(unsigned after, STLEventV1* out) = 0;         // STLG_EventV1: the oldest event with a higher number than `after`; 0: none yet. The last 200 are kept. Begin with the number STLG_EventV1(~0u, &e) gives
+    int (*Store)(int k, STLStoreV1* out) = 0;                  // STLG_StoreV1: k = 0, 1, 2 ... until it gives 0. Every tank, box, bin and hopper of the kit and what is in it. Check the pointer first: releases before 1.2.25 have none
     void (*HoldContracts)(int ms) = 0;                         // STLG_HoldContractsV1: our own contracts stay hidden that long. Call it once a second with 5000 while you offer yours
     // COUNTS. Totals of this site, they only grow: "loads" trucks weighed on a scale, "tonnes" their weight, "truck_tonnes" filled at loadouts and stackers since the
     // game started, "steel" t made, "parts" made in workshop and precast plant, "gravel" m3 laid by stackers, "mined" m3 out of shafts, "logs" chipped, "oil" m3 sold, "oil_trucked" m3
     // to a depot, "fuel" m3 refined, "coal" full boxes set on fuel bays. Now: "mw_making", "mw_using", "mw_selling", "income" $ a minute.
     // Pieces that stand bolted: "piece:stl_m_col" and so on, those of add-ons too
+    // STORES. what: "crude_oil", "fuel" (out of the refinery), "coal", or the material as the game calls it: "gravel", "sand", "rock", "dirt", "topsoil", "ironstone", "duff" ...
+    //   stl_otank oil tank 100 m3, stl_ocan tank container 20 m3: crude oil or fuel, never both. A refinery and a depot keep nothing, they pass it on
+    //   stl_fuel coal box: 1 box when full. stl_press coal press: its coal (3 boxes), gravel and crude_oil, three entries with the same name
+    //   stl_bunker fuel bunker of a power station: "solid_fuel", what burns of the heap in it. stl_lo_l, stl_lo2_l, stl_bin, stl_stkb, stl_sell_f and stl_bbox: one entry for each material in it
+    //   an empty tank, container or bin is listed too, with what = "" and amount 0
     // EVENTS. kind, amount, what: "truck_loaded" t, material; "scale_load" t, material; "box_loaded" t, material; "part_made" 1, piece id; "plan_finished" pieces, title.  who: the piece it happened at
     // for add-ons and other code: what a machine does, and sound. Check the pointer first, early 1.2 test builds have none: if (kit.Run) ...
     int (*Run)(const char* name, double share, int ms) = 0;    // STLG_RunV1: a [[machine]] of your steel_addon.toml works at 0 to 1 of its MW for the next ms. Say it again before they are over; after that it is 1 again, or 0 with waits = true. On the host
@@ -69,6 +77,6 @@ private:
         const DWORD now = GetTickCount(); if ((Bolted && Plan) || (tried && now - tried < 2000)) return; tried = now ? now : 1;
         HMODULE k = dll(L"stl_steel_code.dll", L"stl_steel_code.1.dll"), g = dll(L"stl_grid_code.dll", L"stl_grid_code.1.dll");
         get(k, "STL_BoltedV1", Bolted); get(k, "STL_EndsV1", Ends); get(k, "STL_PlaceV1", Place); get(k, "STL_AddonV1", Addon); get(g, "STLG_RunV1", Run); get(g, "STLG_SoundV1", Sound); get(g, "STLG_LoopV1", Loop); get(g, "STLG_VersionV1", Version);
-        get(g, "STLG_PlanV1", Plan); get(g, "STLG_PlanPieceV1", PlanPiece); get(g, "STLG_PlanStepV1", PlanStep); get(g, "STLG_PlanCheckV1", PlanCheck); get(g, "STLG_BoardV1", Board); get(g, "STLG_CountV1", Count); get(g, "STLG_MachineV1", Machine); get(g, "STLG_EventV1", Event); get(g, "STLG_HoldContractsV1", HoldContracts);
+        get(g, "STLG_PlanV1", Plan); get(g, "STLG_PlanPieceV1", PlanPiece); get(g, "STLG_PlanStepV1", PlanStep); get(g, "STLG_PlanCheckV1", PlanCheck); get(g, "STLG_BoardV1", Board); get(g, "STLG_CountV1", Count); get(g, "STLG_MachineV1", Machine); get(g, "STLG_EventV1", Event); get(g, "STLG_StoreV1", Store); get(g, "STLG_HoldContractsV1", HoldContracts);
     }
 };

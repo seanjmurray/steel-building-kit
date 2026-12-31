@@ -1,0 +1,66 @@
+// Layouts: what stands on a site, as a text file, and the other way round. For people who make maps, and to hand somebody a whole test site.
+// One line for each piece: id, x, height, z, turned in degrees. "joint x height z" is a bolted pipe joint, "name = ..." what it is called, # a remark.
+// They are read from mods\stl_layouts\*.txt and from steel_layout.txt in any mod's folder. Made by the host; free of charge; what stands already is left.
+struct LayPiece { std::string id; double at[3]; float yaw; };
+struct SiteLay { std::string name, from; std::vector<LayPiece> p; std::vector<std::array<double, 3>> joints; int bad = 0; };
+static SiteLay LayoutRead(const std::string& text, const std::string& usual) {
+    SiteLay L; L.name = usual; size_t a = 0;
+    while (a < text.size()) {
+        size_t e = text.find('\n', a); if (e == std::string::npos) e = text.size(); std::string s = text.substr(a, e - a); a = e + 1; while (!s.empty() && (unsigned char)s.back() <= ' ') s.pop_back(); size_t b = 0; while (b < s.size() && (unsigned char)s[b] <= ' ') b++; s = s.substr(b); if (!s.compare(0, 3, "\xEF\xBB\xBF")) s = s.substr(3); if (s.empty() || s[0] == '#') continue;
+        if (!s.compare(0, 4, "name") && s.find('=') != std::string::npos) { std::string v = s.substr(s.find('=') + 1); while (!v.empty() && (v[0] == ' ' || v[0] == '"')) v.erase(0, 1); while (!v.empty() && (v.back() == ' ' || v.back() == '"')) v.pop_back(); if (!v.empty()) L.name = v.substr(0, 40); continue; }
+        char id[64]; double x, y, z, w = 0; const int k = sscanf(s.c_str(), "%63s %lf %lf %lf %lf", id, &x, &y, &z, &w); bool ok = k >= 4 && std::isfinite(x + y + z + w) && fabs(x) < 1e4 && fabs(y) < 1e4 && fabs(z) < 1e4 && fabs(w) <= 720; for (const char* c = id; ok && *c; c++) ok = isalnum((unsigned char)*c) || *c == '_' || *c == '-';
+        if (!ok || L.p.size() >= 2000 || L.joints.size() >= 2000) { L.bad++; continue; }
+        if (!strcmp(id, "joint")) L.joints.push_back({ x, y, z }); else L.p.push_back({ id, { x, y, z }, (float)(w * PI / 180) });
+    }
+    std::stable_sort(L.p.begin(), L.p.end(), [](const LayPiece& a, const LayPiece& b) { auto rank = [](const LayPiece& q) { return q.id == "stl_office" ? 0 : 1; }; return rank(a) < rank(b); }); return L;
+}
+static std::string LayoutText(const char* name, int n) {       // what stands now: the lower first, so that everything finds what it stands on
+    std::vector<int> v; for (int i = 0; i < n; i++) if (!all[i].moving && strncmp(all[i].id, "stl_demo", 8)) v.push_back(i); std::vector<bool> lone; std::stable_sort(v.begin(), v.end(), [](int a, int b) { return all[a].at[1] < all[b].at[1] - 0.05; });
+    std::string o = std::string("# Steel Building Kit layout: piece, x, height, z, turned in degrees\nname = ") + name + "\n"; char b[200];
+    for (int i : v) { snprintf(b, sizeof b, "%s %.3f %.3f %.3f %.2f\n", all[i].id, all[i].at[0], all[i].at[1], all[i].at[2], remainder(all[i].yaw, 2 * PI) * 180 / PI); o += b; }
+    for (auto& j : jointPts) if (j.on) { snprintf(b, sizeof b, "joint %.3f %.3f %.3f\n", j.at[0], j.at[1], j.at[2]); o += b; } return o;
+}
+static std::vector<SiteLay> layouts_;
+#ifndef STL_NO_FILES
+static void LayoutsFind() {
+    layouts_.clear(); for (auto& p : PacksNow()) { auto take = [&](const std::wstring& f, const std::string& usual) { const std::string t = fileText(f, 1 << 20); if (t.empty()) return; SiteLay L = LayoutRead(t, usual); L.from = p.name; if (!L.p.empty()) layouts_.push_back(L); };
+        take(p.dir + L"\\steel_layout.txt", p.name); if (_stricmp(p.name.c_str(), "stl_layouts")) continue; WIN32_FIND_DATAW f; HANDLE h = FindFirstFileW((p.dir + L"\\*.txt").c_str(), &f); if (h == INVALID_HANDLE_VALUE) continue; do { const std::string n = plain_(f.cFileName); take(p.dir + L"\\" + f.cFileName, n.substr(0, n.size() - 4)); } while (layouts_.size() < 40 && FindNextFileW(h, &f)); FindClose(h); }
+}
+static std::string LayoutWrite(const std::string& name, const std::string& text) {      // "" when it could not
+    wchar_t b[MAX_PATH]; const DWORD n = GetModuleFileNameW(NULL, b, MAX_PATH); if (!n || n >= MAX_PATH) return ""; std::wstring g = b; g = g.substr(0, g.find_last_of(L"\\/")) + L"\\mods\\stl_layouts"; CreateDirectoryW(g.c_str(), NULL);
+    std::wstring w(name.begin(), name.end()); FILE* f = _wfopen((g + L"\\" + w + L".txt").c_str(), L"wb"); if (!f) return ""; const bool ok = fwrite(text.data(), 1, text.size(), f) == text.size(); fclose(f); return ok ? "mods\\stl_layouts\\" + name + ".txt" : "";
+}
+#else
+static std::string written_; static void LayoutsFind() {} static std::string LayoutWrite(const std::string& name, const std::string& text) { written_ = text; return "mods\\stl_layouts\\" + name + ".txt"; }
+#endif
+// ---- setting one up: one piece ordered, set down, and on to the next while it settles; then once more over all of them
+static struct Laying { bool on; SiteLay L; size_t k; int round, stage, tries, missed, came; DWORD at, began, seen; double off[3]; uintptr_t site; std::string why; double bank; bool paid; double due, spent; } lay_;      // paid: a site plan. Each piece that comes costs what it costs in the build menu; a layout is free
+static void LayoutStart(const SiteLay& L, const double* here, uintptr_t site, DWORD now) {      // here: where its middle goes, on the ground; NULL: where it was made
+    lay_ = Laying(); lay_.L = L; lay_.on = laying_ = true; lay_.round = 1; lay_.at = lay_.began = lay_.seen = now; lay_.site = site;
+    if (here) { double lo = 1e9, m[2] = { 0, 0 }; for (auto& q : L.p) lo = std::min(lo, q.at[1]), m[0] += q.at[0] / L.p.size(), m[1] += q.at[2] / L.p.size(); lay_.off[0] = here[0] - m[0]; lay_.off[1] = here[1] - lo; lay_.off[2] = here[2] - m[1]; }
+    ml->Log(MOD, "layout %s: %zu pieces, %zu pipe joints, moved by %.1f %.1f %.1f", L.name.c_str(), L.p.size(), L.joints.size(), lay_.off[0], lay_.off[1], lay_.off[2]);
+}
+static void LayoutStop(const char* t) { if (!lay_.on) return; lay_.on = laying_ = false; ml->Log(MOD, "layout %s: %s. %d came, %d did not, %.0f s, paid $%.0f", lay_.L.name.c_str(), t, lay_.came, lay_.missed, (GetTickCount() - lay_.began) / 1000.0, lay_.spent); AcquireSRWLockExclusive(&placeLock); placeAsk = PlaceAsk(); placeOrder.state = 0; ReleaseSRWLockExclusive(&placeLock); }
+static void LayoutTick(uintptr_t site, DWORD now) {      // every tick on the host, before PlaceTick
+    if (!lay_.on) return; if (site != lay_.site) { LayoutStop("another site"); return; }
+    auto ask = [&](const LayPiece& q, const double* w) { AcquireSRWLockExclusive(&placeLock); placeAsk = PlaceAsk(); placeOrder.state = 0; placeAsk.id = q.id; memcpy(placeAsk.at, w, sizeof placeAsk.at); placeAsk.yaw = q.yaw; placeAsk.state = 1; placeAsk.asked = now; ReleaseSRWLockExclusive(&placeLock); };
+    auto next = [&](bool ok) { if (!ok) { lay_.missed++; ml->Log(MOD, "layout: %s at %.1f %.1f did not come%s%s", lay_.L.p[lay_.k].id.c_str(), lay_.L.p[lay_.k].at[0], lay_.L.p[lay_.k].at[2], lay_.why.empty() ? "" : ": ", lay_.why.c_str()); } else lay_.why.clear(); if (double* b = Account(site)) { if (*b < lay_.bank) *b = lay_.bank; if (lay_.paid && ok && lay_.due > 0) *b -= lay_.due, lay_.spent += lay_.due; } lay_.due = 0; lay_.k++; lay_.stage = 0; lay_.tries = 0; lay_.at = now; };
+    if (lay_.k >= lay_.L.p.size()) {
+        if (lay_.stage == 0) { lay_.stage = 9; lay_.at = now; AcquireSRWLockExclusive(&placeLock); placeAsk = PlaceAsk(); ReleaseSRWLockExclusive(&placeLock); return; }
+        if (now - lay_.at < 5000) return; if (lay_.round == 1) { lay_.round = 2; lay_.k = 0; lay_.stage = 0; lay_.missed = 0; return; }
+        int j = 0; quiet = true; for (auto& q : lay_.L.joints) { const double at[3] = { q[0] + lay_.off[0], q[1] + lay_.off[1], q[2] + lay_.off[2] }; const int k = nearJoint(at, 1.0, true); if (k >= 0) Toggle(k), j++; } quiet = false; if (!lay_.L.joints.empty()) ml->Log(MOD, "layout: %d of %zu pipe joints bolted", j, lay_.L.joints.size());
+        char b[160]; snprintf(b, sizeof b, lay_.missed ? "%.40s stands, but for %d pieces: see modloader.log" : "%.40s stands: %d pieces. Save your game", lay_.L.name.c_str(), lay_.missed ? lay_.missed : (int)lay_.L.p.size()); ml->Toast(b); LayoutStop("done"); return;
+    }
+    const LayPiece& q = lay_.L.p[lay_.k]; const double w[3] = { q.at[0] + lay_.off[0], q.at[1] + lay_.off[1], q.at[2] + lay_.off[2] };
+    AcquireSRWLockShared(&placeLock); const int st = placeAsk.state, puts = placeAsk.puts, ord = placeOrder.state; const DWORD put = placeAsk.put; const std::string why = placeOrder.why; ReleaseSRWLockShared(&placeLock);
+    AcquireSRWLockExclusive(&placeLock); placeAsk.asked = now; ReleaseSRWLockExclusive(&placeLock); if (now < lay_.at) return;
+    if (lay_.stage == 0) { ask(q, w); lay_.stage = 1; lay_.at = now; if (double* b = Account(site)) lay_.bank = *b; return; }      // PlaceTick looks first which of them are there already
+    if (st == 2) { next(true); return; }
+    if (lay_.stage == 1) { if (st == 0) { AcquireSRWLockExclusive(&placeLock); placeOrder.id = q.id; placeOrder.why = ""; placeOrder.state = 1; placeOrder.at = now; ReleaseSRWLockExclusive(&placeLock); lay_.stage = 2; lay_.at = now; } else if (now - lay_.at > 9000) next(false); return; }
+    if (lay_.stage == 2) {
+        if (ord == 2) { if (const PlanPart* pp = planPart(q.id.c_str())) lay_.due = pp->usd; lay_.stage = 3; lay_.came++; lay_.at = now; return; } if (ord == 4) { ml->Toast("This game build cannot be asked for pieces"); LayoutStop("this game build cannot be asked"); return; }
+        if (ord == 3 || now - lay_.at > 4000) { lay_.why = why; const bool seat = why.find("seat") != std::string::npos; if (!seat && ++lay_.tries >= 3) { next(false); return; } lay_.stage = 1; lay_.at = now + 1500; } return; }
+    if (puts > 0 && now - put > 250 && lay_.round == 1) { next(true); return; }      // it is there: it may settle while the next one comes
+    if (now - lay_.at > 9000) next(false);
+}
+static std::string LayoutState() { if (!lay_.on) return ""; char b[200]; const size_t n = lay_.L.p.size(); if (lay_.why.find("seat") != std::string::npos) return "Get out of the machine, then it goes on"; snprintf(b, sizeof b, lay_.round == 1 ? "%.40s: %zu of %zu pieces" : "%.40s: looking it over, %zu of %zu", lay_.L.name.c_str(), std::min(n, lay_.k), n); return b; }

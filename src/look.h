@@ -27,7 +27,7 @@ static void StepOut(uintptr_t site, int n, const double me[3], bool foot, bool h
     // where the game put you, or the nearest place toward the machine that has deck under it
     double to[3] = { me[0], 0, me[2] }, y = -1e9; for (int k = 0; k <= 40 && y < -1e8; k++) { const double t = k / 40.0; to[0] = me[0] + (seat[0] - me[0]) * t; to[2] = me[2] + (seat[2] - me[2]) * t; y = deckUnder(n, to[0], to[2], deck - 1, deck + 1, 0.4); }
     if (y < -1e8) return; to[1] = y + 1.05; const uintptr_t f = ml->Controlled(site); double was[3]; if (!f || !rd(f + 0x1140, was, sizeof was) || gap3(was, me) > 0.05) { static bool said; if (!said) { said = true; ml->Log(MOD, "stepped out on a bridge, but your place in the game was not found"); } return; }
-    SIZE_T g = 0; if (WriteProcessMemory(GetCurrentProcess(), (void*)(f + 0x1140), to, sizeof to, &g) && g == sizeof to) want = to[1];
+    if (putHere(f + 0x1140, to, sizeof to)) want = to[1];
 }
 static CamFinder finder_("camera, tick"), frame_("camera, picture"); static double tickEye[3], tickDir[3]; static float tickFov = 55; static bool camOwn, camFoot;
 // on foot what you control is your own figure; the name says so. In doubt: not on foot, and the camera is not questioned
@@ -85,7 +85,8 @@ extern "C" __declspec(dllexport) int STL_GlowV1(double* out, int most) {
 // how the game draws that piece: it may lie on a slope, and what CZ Site Build knows of it is its heading alone
 static double drawAt[3], drawnPos[3], drawnAx[9]; static volatile DWORD drawnWhen, drawWant; static float drawYaw;
 static void DrawnAs(const uint8_t* item) {                    // from draw_item, for every item: out again at once
-    if (GetTickCount() - drawWant > 200) return; const double* p = (const double*)(item + 0x40); if (fabs(p[0] - drawAt[0]) > 0.15 || fabs(p[2] - drawAt[2]) > 0.15 || fabs(p[1] - drawAt[1]) > 0.5) return;
+    if (GetTickCount() - drawWant > 200) return; const double* p = (const double*)(item + 0x40); if (fabs(p[0] - drawAt[0]) > 0.15 || fabs(p[2] - drawAt[2]) > 0.15 || fabs(p[1] - drawAt[1]) > 0.35) return;      // its bolts are drawn from 0.44 m up: not those
+   
     const float* A = (const float*)item; const double c = cos(drawYaw), s = sin(drawYaw), want[9] = { c, 0, -s, 0, 1, 0, s, 0, c }; double best = 2.9, ax[9];      // within some 15 degrees of upright
     for (int way = 0; way < 2; way++) {                        // the three axes stand in rows or in columns
         double m[9], fit = 0; bool ok = true; for (int i = 0; i < 3; i++) { double l = 0; for (int j = 0; j < 3; j++) { m[3 * i + j] = way ? A[4 * j + i] : A[4 * i + j]; l += m[3 * i + j] * m[3 * i + j]; fit += m[3 * i + j] * want[3 * i + j]; } ok &= l > 0.99 && l < 1.01; }

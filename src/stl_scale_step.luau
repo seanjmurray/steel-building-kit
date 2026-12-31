@@ -10,17 +10,24 @@ local function placed(n: string): boolean -- one of the building pieces, or some
 	return string.sub(n, 1, 14) == "delivered_stl_" or (string.sub(n, 1, 13) == "delivered_cz_" and not string.find(n, "truck", 1, true)) or string.sub(n, 1, 6) == "walker"
 end
 local onIt, seen, trucks = "", 0, 0
-local function occupied()
+-- the game stops a script for good that does too much in one tick, and a site can have two thousand pieces: some hundred of them a tick
+local list, at, n = nil, 1, 0
+local function occupied() -- nil: not through yet
 	if not world or not world.machines then trucks = 2 return true end
-	trucks = 0
+	if not list then list, at, n = world.machines(), 1, 0 return nil end
 	local p, f = body:position(), body:forward()
-	for _, m in world.machines() do
-		if not placed(m.name) then
+	local last = math.min(#list, at + 399)
+	for k = at, last do
+		local m = list[k]
+		if m.position and not placed(m.name) then
 			local dx, dz = m.position.x - p.x, m.position.z - p.z
 			local z, x = dx * f.x + dz * f.z, dx * f.z - dz * f.x
-			if math.abs(x) < WIDE and math.abs(z) < LONG + 3 and math.abs(m.position.y - p.y) < 8 then onIt = m.name trucks += 1 end
+			if math.abs(x) < WIDE and math.abs(z) < LONG + 3 and math.abs(m.position.y - p.y) < 8 then onIt = m.name n += 1 end
 		end
 	end
+	at = last + 1
+	if at <= #list then return nil end
+	list, trucks = nil, n
 	return trucks > 0
 end
 
@@ -60,7 +67,9 @@ function step(dt)
 	if wait > 0 then return end
 	if column == 0 and spot == 0 and try == 0 then
 		if not plant or not plant.load then grid.weigh(p.x, p.z, 3, 0, "") wait = 2 return end
-		if not occupied() then grid.weigh(p.x, p.z, 0, 0, "") wait = 0.5 return end
+		local is = occupied()
+		if is == nil then return end
+		if not is then grid.weigh(p.x, p.z, 0, 0, "") wait = 0.5 return end
 		values = {}
 	end
 	-- CZ answers at its next tick: a batch is asked, and asked again to hear the answers

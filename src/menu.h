@@ -11,6 +11,8 @@ struct OptRow { const char *mod, *name, *what, *help; bool host; const char* pic
 static const OptRow OPTROWS[] = {
     { KIT, "aim", "The bolt key works on", "What you look at is best in crowded buildings.", false, { "look", "What I look at", "near", "The nearest piece" } },
     { KIT, "difficulty", "Bolting", "Hard: it must hang where it belongs, and each corner is bolted by itself.", true, { "easy", "Easy", "normal", "Normal", "hard", "Hard" } },
+    { KIT, "eyes", "Chain points (on trial)", "Only on loose parts: big sites run faster while you hold chains. Save first.", false, { "all", "On every part", "loose", "On loose parts" } },
+    { KIT, "hoist", "Bolted parts move as one (on trial)", "Lift a bolted bay with a crane. What nothing holds falls. Save first.", true, { "no", "Off", "yes", "On" } },
     { MOD, "cables", "Cables between poles", "Power flows either way. Off can help a slow computer.", false, { "yes", "Drawn", "no", "Not drawn" } },
     { MOD, "lights", "Site lights", "The same switch as beside every light.", true, { "on", "On", "off", "Off" } },
     { MOD, "pay", "Income from the grid", "Contracts and orders always pay in full.", true, { "0", "None", "50", "Half", "100", "Normal", "200", "Double" } },
@@ -76,6 +78,23 @@ static void MenuFill(Menu& m) {                                // under panelLoc
     snprintf(q, sizeof q, "Wind %.1f, sun %.1f, water %.1f, steam %.1f, generators %.1f MW", t.wind, t.solar, t.hydro, t.steam, t.genset); if (t.other > 0) snprintf(q + strlen(q), sizeof q - strlen(q), ", more %.1f", t.other); line("Made by", q);
     m.wrong.clear(); for (size_t k = 0; k < problems.size() && k < 6; k++) m.wrong.push_back(problems[k]);
     std::vector<std::string> P; for (auto& d : devKind) if (d.second == 'N') P.push_back(d.first); for (auto& n : P) { auto d = dev.find(n); char ti[64] = "", st[112] = "", hi[96] = ""; PlanCard(n, d == dev.end() ? usualOf('N') : d->second, ti, sizeof ti, st, sizeof st, hi, sizeof hi); m.plans.push_back({ n, ti, st }); }
+    m.lays.clear(); m.laying = LayoutState(); if (isHost) for (auto& l : layouts_) { snprintf(q, sizeof q, "%zu pieces, from %.40s", l.p.size(), l.from.c_str()); m.lays.push_back({ l.name, q }); }
+}
+static uintptr_t laySite;                                      // the site of this tick
+static void LayoutDo(const std::string& ask, const double* me, DWORD now) {
+    int i = -1; if (ask == "l x") { LayoutStop("stopped"); ml->Toast("Stopped. What came stays"); return; }
+    if (ask == "l s") { int n = SB_AllPlaced(laySite, all, 2048); n = std::min(2048, std::max(0, n)); placedN = n; int c = 0; for (int k = 0; k < n; k++) c += !all[k].moving; if (!c) { ml->Toast("Nothing stands here yet"); return; } SYSTEMTIME t; GetLocalTime(&t); char b[64]; snprintf(b, sizeof b, "site_%02d%02d_%02d%02d", t.wMonth, t.wDay, t.wHour, t.wMinute); const std::string f = LayoutWrite(b, LayoutText(b, n)); ml->Toast(f.empty() ? "It could not be written: is the game's folder write protected?" : ("Saved: " + f).c_str()); ml->Log(MOD, "layout saved: %d pieces, %s", c, f.c_str()); LayoutsFind(); return; }
+    if (ask.size() > 4 && ask[2] == 'b') {                      // a site plan, built for you: what still lacks, step by step, at its price
+        if (lay_.on) return; AcquireSRWLockShared(&planLock); auto o = sitePlans.find(ask.substr(4)); const bool there = o != sitePlans.end(); SitePlan q; if (there) q = o->second; ReleaseSRWLockShared(&planLock);
+        if (!there || q.plan.pieces.empty() || q.done.size() != q.plan.pieces.size()) { ml->Toast("The plan is still being drawn up: once more in a moment"); return; } if (!q.left) { ml->Toast("All of it stands already"); return; }
+        const PlanSet s = PlanOf(Fields(q.set, 10)); if (s.type != 2 && !s.base && !q.anchored) { ml->Toast("Choose ready-made bays in the plan: anchor plates need your own concrete first"); return; }
+        SiteLay L; L.name = q.plan.title; double usd = 0; for (size_t k = 0; k < q.plan.pieces.size(); k++) { if (q.done[k]) continue; const PlanPiece& p = q.plan.pieces[k]; LayPiece y; y.id = p.part->id; planWorld(q, p.p, y.at); y.yaw = q.yaw + p.yaw; L.p.push_back(y); usd += p.part->usd; }
+        char b[120]; double* bank_ = Account(laySite); if (bank_ && *bank_ < usd) { snprintf(b, sizeof b, "It costs $%.0f and you have $%.0f", usd, std::max(0.0, *bank_)); ml->Toast(b); return; }
+        LayoutStart(L, NULL, laySite, now); lay_.paid = true; snprintf(b, sizeof b, "%zu pieces for $%.0f. Stay on foot and stand clear", L.p.size(), usd); ml->Toast(b); return; }
+    if (sscanf(ask.c_str() + 2, "%*c %d", &i) != 1 || i < 0 || i >= (int)layouts_.size() || lay_.on) return;
+    if (ask[2] == 'h') { static int (*look)(double*, double*); if (!look) look = (int (*)(double*, double*))kit_("STL_LookV1"); double e[3], d[3] = { 0, 0, 1 }; if (!look || !look(e, d) || hypot(d[0], d[2]) < 0.1) d[0] = 0, d[2] = 1; const double h = hypot(d[0], d[2]); double r = 0, m[2] = { 0, 0 }; const SiteLay& L = layouts_[i]; for (auto& q : L.p) m[0] += q.at[0] / L.p.size(), m[1] += q.at[2] / L.p.size(); for (auto& q : L.p) r = std::max(r, hypot(q.at[0] - m[0], q.at[2] - m[1])); r = std::min(r, 90.0) + 8; const double to[3] = { me[0] + d[0] / h * r, me[1] - 1.05, me[2] + d[2] / h * r }; LayoutStart(L, to, laySite, now); }
+    else LayoutStart(layouts_[i], NULL, laySite, now);
+    ml->Toast("It begins. Stay on foot and stand clear");
 }
 static void MenuDo(const std::string& ask, const double* me, DWORD now) {      // a wish: a letter and numbers
     int a = 0, b = 0; unsigned long long id = 0;
@@ -86,6 +105,7 @@ static void MenuDo(const std::string& ask, const double* me, DWORD now) {      /
     else if (sscanf(ask.c_str(), "v %d", &a) == 1) KitCards(a);
     else if (sscanf(ask.c_str(), "c %llu %d", &id, &a) == 2 && isHost) { static void (*f)(unsigned long long, int); if (!f) f = (void (*)(unsigned long long, int))kit_("STL_CrewSetV1"); if (f) f(id, a); }
     else if (ask.size() > 2 && ask[0] == 'p') { const std::string n = ask.substr(2); auto k = devKind.find(n); if (k == devKind.end() || k->second != 'N' || !(isHost || shared) || mine() < 1) return; auto d = dev.find(n); AcquireSRWLockExclusive(&panelLock); panel = PanelView(); panel.open = true; panel.kind = 'N'; panel.name = n; panel.payload = d == dev.end() ? usualOf('N') : d->second; memcpy(panelAt, me, sizeof panelAt); ReleaseSRWLockExclusive(&panelLock); }
+    else if (ask.size() > 2 && ask[0] == 'l' && isHost) LayoutDo(ask, me, now);
     (void)now;
 }
 static bool MenuTick(bool key, const double* me, DWORD now) {
@@ -105,7 +125,7 @@ static bool MenuTick(bool key, const double* me, DWORD now) {
     if (now - last > 1000 || key || fresh) { last = now; size_t n = 0; for (auto& c : Guide()) for (auto& s : c.steps) { if (guideMarks[n] == '0' && *s.count && have(s.count) + 0.001 >= s.need) guideMarks[n] = '1', fresh = true; n++; } if (fresh) LongSet(ml, MOD, "guide_done", guideMarks); }
     if (key) {
         if (!panelSeen || now - panelSeen > 1500) { ml->Toast("The menu needs the Mod Loader's windows"); return false; }
-        OthersKeys(); AcquireSRWLockExclusive(&panelLock); panel = PanelView(); panel.open = true; panel.kind = 'T'; panel.name = "menu"; panel.hit = -1; panel.payload = std::to_string(guideAt); panel.menu.tab = menuTab; ReleaseSRWLockExclusive(&panelLock); ml->FreeMouse(MOD, 1); open = fill = true;
+        OthersKeys(); LayoutsFind(); AcquireSRWLockExclusive(&panelLock); panel = PanelView(); panel.open = true; panel.kind = 'T'; panel.name = "menu"; panel.hit = -1; panel.payload = std::to_string(guideAt); panel.menu.tab = menuTab; ReleaseSRWLockExclusive(&panelLock); ml->FreeMouse(MOD, 1); open = fill = true;
     }
     if (open) { AcquireSRWLockExclusive(&panelLock); panel.marks = guideMarks; if (fill || now - menuFilled > 500) { menuFilled = now; static const char* const K[5] = { "bolt", "take", "next", "back", "menu" }; for (int j = 0; j < 5; j++) { ml->KeyName(MOD, K[j], kn, sizeof kn); panel.keys[j] = kn; } MenuFill(panel.menu); } ReleaseSRWLockExclusive(&panelLock); }
     return open;

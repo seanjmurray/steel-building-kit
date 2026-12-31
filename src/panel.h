@@ -6,7 +6,7 @@
 #include "modloader.h"
 // the menu: what its pages show, and what was clicked
 struct MenuKey { std::string group, what, chip, clash; bool usual, must; }; struct MenuOpt { std::string what, help, odd; bool host; std::vector<std::string> pick; int now; }; struct MenuCrew { unsigned long long id; std::string name; int may; bool linked; }; struct MenuPlan { std::string name, title, state; };
-struct Menu { int tab = 0, capture = -1, cards = -1, may = 2; bool host = true, know = true; std::vector<MenuKey> keys; std::vector<MenuOpt> opts; std::vector<MenuCrew> crew; std::vector<std::pair<std::string, std::string>> site; std::vector<std::string> wrong, ask; std::vector<MenuPlan> plans; };
+struct Menu { int tab = 0, capture = -1, cards = -1, may = 2; bool host = true, know = true; std::vector<MenuKey> keys; std::vector<MenuOpt> opts; std::vector<MenuCrew> crew; std::vector<std::pair<std::string, std::string>> site; std::vector<std::string> wrong, ask; std::vector<MenuPlan> plans; std::vector<std::pair<std::string, std::string>> lays; std::string laying; };      // lays: layouts, name and what is in it
 struct PanelView {
     bool open; char kind; std::string name, payload, live;     // kind: M message board, D dispatch board, S scale, B beacon, P location, L loadout bin, H shift board, N site plan, T the menu
     std::vector<std::pair<int, std::string>> places; int line; bool changed, closed;

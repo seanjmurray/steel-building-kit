@@ -11,7 +11,7 @@ static const EndDef ENDDEF[] = {
     { "stl_pipe", { 0, 0.55, -6 }, 1, -1, true, 0 }, { "stl_pipe", { 0, 0.55, 6 }, 1, 1, true, 0 }, { "stl_pipe6", { 0, 0.55, -3 }, 1, -1, true, 0 }, { "stl_pipe6", { 0, 0.55, 3 }, 1, 1, true, 0 },
     { "stl_pipe_x", { 0, 0.55, -6 }, 1, -1, true, 0 }, { "stl_pipe_x", { 0, 0.55, 6 }, 1, 1, true, 0 },
     { "stl_pipe_b", { 0, 0.18, -6 }, 1, -1, true, 0 }, { "stl_pipe_b", { 0, 0.18, 6 }, 1, 1, true, 0 }, { "stl_pipe_b6", { 0, 0.18, -3 }, 1, -1, true, 0 }, { "stl_pipe_b6", { 0, 0.18, 3 }, 1, 1, true, 0 },
-    { "stl_press", { 0, 2.05, -3.7 }, 0, -1, false, 0 }, { "stl_press", { -2.6, 0.6, 0 }, 1, -1, false, 1 },
+    { "stl_press", { 0, 1.3, -3.7 }, 0, -1, false, 0 }, { "stl_press", { -2.6, 0.6, 0 }, 1, -1, false, 1 },
     { "stl_well_f", { -2.9, 0.55, 3.2 }, 1, -1, false, 1 }, { "stl_well_f", { 2.9, 0.55, 3.2 }, 1, 1, false, 1 },
     { "stl_otank", { 3.5, 0.25, 0 }, 1, 1, false, 1 }, { "stl_otank", { -3.5, 0.25, 0 }, 1, -1, false, 1 }, { "stl_otank", { 0, 0.25, 3.5 }, 1, 1, false, 0 }, { "stl_otank", { 0, 0.25, -3.5 }, 1, -1, false, 0 },
     { "stl_oref_f", { -5.8, 0.55, 0 }, 1, -1, false, 1 }, { "stl_oref_f", { 5.8, 0.55, 0 }, 1, 1, false, 1 }, { "stl_orack_f", { -1.35, 0.55, 0 }, 1, -1, false, 1 }, { "stl_odep_f", { -5.2, 0.55, 0 }, 1, -1, false, 1 }, { "stl_oburn_f", { -5.2, 0.55, 0 }, 1, -1, false, 1 },
@@ -96,7 +96,7 @@ static void KeepJoints() {                                     // one entry for 
     std::vector<std::string> now; for (auto& e : ends_) if (e.to >= 0 && ENDDEF[e.d].what == 1 && e.key < ends_[e.to].key) { char b[160]; snprintf(b, sizeof b, "%s@%d.%d=%d", e.key.c_str(), (int)lround(e.w[0]), (int)lround(e.w[2]), hash_(ends_[e.to].key)); now.push_back(b); }
     size_t len = 0; for (auto& t : now) len += t.size() + 1; size_t old = 0; for (auto& t : keep) old += t.size() + 1; size_t skip = 0; while (skip < keep.size() && len + old > 22000) old -= keep[skip++].size() + 1;
     for (size_t k = skip; k < keep.size(); k++) out += (out.empty() ? "" : ",") + keep[k]; for (auto& t : now) out += (out.empty() ? "" : ",") + t;
-    if (out.empty()) out = "none@0.0=0"; static std::string last; if (out != last) { last = out; LongSet(ml, MOD, "pipe_joints", out); }
+    if (out.empty()) out = "none@0.0=0"; static std::string last; if (out != last || had.empty()) { last = out; LongSet(ml, MOD, "pipe_joints", out); }
 }
 // the belts from a feed: every running stacker its line leads to, and the way there
 static int mayOf(Id id); static int mine(); static bool OnNow(const std::string& name);
@@ -128,7 +128,8 @@ static void Movers() {
         for (int j = 0; j < 3; j++) { const double over = (o.w[j] - e.w[j]) / L * (d.what ? 0.02 : 0.06); m.a[j] = e.w[j] - over; m.b[j] = o.w[j] + over; }
         if (d.what) { m.loc[0] = 0; m.loc[1] = d.p[1]; m.loc[2] = d.p[2] - d.side * 0.4; m.base = 0.1; m.hx = m.hy = 0.2; M.push_back(m); continue; }
         // two belt ends draw half of the curve each; beside a chute one draws all of it. Both work it out from the same end
-        const bool both = ENDDEF[o.d].parts, first = !both || k < e.to; const End &A = first ? e : o, &B = first ? o : e; const int N = both ? 2 * CURVE : CURVE; Mover q = m; const double pull = 1.12 * L;
+        const bool both = ENDDEF[o.d].parts, first = !both || k < e.to; const End &A = first ? e : o, &B = first ? o : e; const int N = both ? 2 * CURVE : CURVE; Mover q = m;
+        double facing = 0, ha = hypot(A.dir[0], A.dir[2]) * hypot(B.dir[0], B.dir[2]); if (ha > 0.01) facing = std::max(0.0, -(A.dir[0] * B.dir[0] + A.dir[2] * B.dir[2]) / ha); const double pull = (1.12 - 0.40 * pow(facing, 8)) * L;      // straight on: an even slope up or down, not a step
         double turned = 0; for (int j = 0; j < 3; j++) turned -= A.dir[j] * B.dir[j]; const double back = L < 0.7 && turned < 0.995 ? 0.35 : 0.03;      // ends that touch at an angle: start inside the belts, or a wedge stays open
         for (int j = 0; j < 3; j++) { q.a[j] = A.w[j] - A.dir[j] * back; q.b[j] = B.w[j] - B.dir[j] * back; q.ta[j] = A.dir[j] * (pull + 2 * back); q.tb[j] = -B.dir[j] * (pull + 2 * back); }
         if (back > 0.1) q.a[1] += 0.012, q.b[1] += 0.012;
@@ -151,8 +152,10 @@ static void Movers() {
             if (d->when == 8) { on = false; for (auto& h : hvLive) on |= hypot(h[0] - s.at[0], h[2] - s.at[2]) < 1.5; }
             if (d->when == 5) { auto w = wheelDepth.find(s.host); on = w == wheelDepth.end() ? !isHost && !shared : w->second > 0.05; }
             if (!strcmp(s.id, "stl_derrick")) on = drilling.count(s.host) && drilling[s.host];
-            if (!on) continue; Mover m; memset(&m, 0, sizeof m); m.f = k; memcpy(m.loc, d->p, sizeof m.loc); m.anim = d->kind; m.axis = d->axis; m.hx = d->speed; memcpy(m.a, d->half, sizeof m.a); memcpy(m.b, d->off, sizeof m.b); m.base = 0.03; M.push_back(m);
+            if (!on) continue; Mover m; memset(&m, 0, sizeof m); m.f = k; memcpy(m.loc, d->p, sizeof m.loc); m.anim = d->kind; m.axis = d->axis; m.hx = d->speed; memcpy(m.a, d->half, sizeof m.a); memcpy(m.b, d->off, sizeof m.b); m.base = 0.03; if (d->kind == 21 && d->p[1] + d->off[1] > 6) if (const double e = flueEnd(s.id, s.name, s.at)) m.b[1] += e - flueOf(s.id)->top; M.push_back(m);
         }
+        if (const double e = flueEnd(s.id, s.name, s.at)) {   // its chimney goes on through the roof, with a collar where it comes out
+            const Flue& f = *flueOf(s.id); const double roof = roofTop_[s.name] - s.at[1], z[2][3] = { { f.top - 0.3, e, f.r }, { roof - 0.06, roof + 0.16, f.r + 0.16 } }; for (int c = 0; c < 2; c++) { Mover m; memset(&m, 0, sizeof m); m.f = k; m.base = 0.03; m.hx = m.hy = z[c][2]; const double a_[3] = { f.x, z[c][0], f.z }, b_[3] = { f.x, z[c][1], f.z }; m.loc[0] = (f.id[4] == 'm' ? -2.5 : 0.2) + 0.12 * c; m.loc[1] = f.id[4] == 'm' ? 2.6 : 2.4; m.loc[2] = f.id[4] == 'm' ? 2.95 : -0.6; ToWorld(s, a_, m.a); ToWorld(s, b_, m.b); if (z[c][1] > z[c][0] + 0.05) M.push_back(m); } }
         if (!strcmp(s.id, "stl_sig") || !strcmp(s.id, "stl_msg") || !strcmp(s.id, "stl_dsp") || !strncmp(s.id, "stl_bcn", 7) || !strcmp(s.id, "stl_loc") || !strcmp(s.id, "stl_shf") || loLegs(s.id)) { std::vector<Lamp> L; Lamps(s, power.count(s.name) && power[s.name] & 1, L); for (auto& l : L) { Mover m; memset(&m, 0, sizeof m); m.f = k; m.anim = 19; m.base = 0.03; m.ox = l.angle; m.from = l.rate; for (int j = 0; j < 3; j++) m.loc[j] = l.loc[j], m.a[j] = l.half[j], m.b[j] = l.to[j] - l.loc[j]; M.push_back(m); } }
         if (!strcmp(s.id, "stl_plan")) PlanMovers(s, k, M);
         if (!strcmp(s.id, "stl_cmast")) for (int j = 0; j < 8; j++) {      // a cable for each piece of deck it can reach, four each way
@@ -168,7 +171,8 @@ static void Movers() {
         if (!strcmp(s.id, "stl_press")) {                      // its covered gallery, up to the nearest loader's silo
             const Stand* l = NULL; double best = PRESS_REACH; for (auto& t : stand) if (!strcmp(t.id, "stl_load") && flat(t.at, s.at) < best) best = flat(t.at, s.at), l = &t;
             if (l) { const double from[3] = { 0, 4.0, 0.3 }, into[3] = { 0, 9.0, 0 }; double a[3], b[3]; ToWorld(s, from, a); ToWorld(*l, into, b); static const double W[3][2] = { { 0.5, 0.45 }, { 0.515, 0.07 }, { 0.2, 0.47 } };
-                for (int c = 0; c < 3; c++) { Mover m; memset(&m, 0, sizeof m); m.f = k; m.loc[0] = -0.3 + 0.3 * c; m.loc[1] = 3.0; m.loc[2] = -0.6; m.base = 0.03; memcpy(m.a, a, sizeof a); memcpy(m.b, b, sizeof b); m.hx = W[c][0]; m.hy = W[c][1]; M.push_back(m); } }
+                for (int c = 0; c < 3; c++) { Mover m; memset(&m, 0, sizeof m); m.f = k; m.loc[0] = -0.3 + 0.3 * c; m.loc[1] = 3.0; m.loc[2] = -0.6; m.base = 0.03; memcpy(m.a, a, sizeof a); memcpy(m.b, b, sizeof b); m.hx = W[c][0]; m.hy = W[c][1]; M.push_back(m); }
+                for (int c = 0; c < 8; c++) { Mover m; memset(&m, 0, sizeof m); m.f = k; m.base = 0.03; m.loc[0] = -0.3 + 0.1 * (c % 7); m.loc[1] = 2.75 - 0.12 * (c / 7); m.loc[2] = -0.6; m.hx = 0.56; m.hy = 0.51; double L = 0; for (int j = 0; j < 3; j++) L += (b[j] - a[j]) * (b[j] - a[j]); L = sqrt(L); const double t = (c + 0.9) / 8.8, h = 0.05 / std::max(1.0, L); for (int j = 0; j < 3; j++) m.a[j] = a[j] + (b[j] - a[j]) * (t - h), m.b[j] = a[j] + (b[j] - a[j]) * (t + h); M.push_back(m); } }
         }
         if (!strcmp(s.id, "stl_pjack")) { bool on = false; for (auto& q : nodes) on |= q.user && q.on && q.name == s.name; auto dr = drilling.find("?" + s.host); if (dr != drilling.end()) on &= dr->second;
             if (on) { add(k, 0, 4.2, 0.2, 1, 0); add(k, 0, 1.9, -2.6, 2, 0); add(k, 0, 2.2, 3.2, 3, 0); add(k, -0.62, 3.05, -2.15, 4, 0); add(k, 0.62, 3.05, -2.15, 4, 0); } }
