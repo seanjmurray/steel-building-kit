@@ -2,7 +2,7 @@
 
 **Build it piece by piece in Dirt Town, then put it to work.** Set the footings, crane in every beam, bolt it down with your own wrench. Then run what you built: quarries, belts that load your trucks, a steelworks, oil, coal and a power grid. By **Taco's Mods**. Works in multiplayer.
 
-[**Download on Nexus**](https://www.nexusmods.com/dirttown/mods/766) · [Releases](https://github.com/seanjmurray/steel-building-kit/releases) · [**Wiki: how to build**](https://github.com/seanjmurray/steel-building-kit/wiki) · [Discord](https://discord.gg/mrkXR2KN9g)
+[**Download on Nexus**](https://www.nexusmods.com/dirttown/mods/766) · [Releases](https://github.com/seanjmurray/steel-building-kit/releases) · [**How to build**](docs/README_STEEL_KIT.txt) · [Discord](https://discord.gg/mrkXR2KN9g)
 
 ![A truck crosses a 24 m truss bridge built from the kit](images/truss_bridge.jpg)
 
@@ -21,7 +21,7 @@
 | ![Boiler, stack and turbine of the coal station](images/coal_power_station.jpg)<br>**Power stations.** Coal, wind, sun and water. Sell what you do not use | ![A high voltage tower with its lines](images/high_voltage_line.jpg)<br>**A real grid.** Three classes of line, transformers and a grid office that pays you |
 | ![A pipeline and an oil tank](images/oil_tank.jpg)<br>**Oil.** Survey the ground, drill, bolt the pipeline, refine, sell | ![A beam on the workshop's roller table](images/workshop.jpg)<br>**Make your own parts.** Your ore becomes steel, your steel becomes beams for the next building |
 
-New here? Start a game on the map **Taco Valley 2**, press F6, page Site, and have the showcase built: 18 places with everything set up and running. Then follow [your first building](https://github.com/seanjmurray/steel-building-kit/wiki/Your-first-building).
+New here? Start a game on the map **Taco Valley 2**, press F6, page Site, and have the showcase built: 18 places with everything set up and running. Then build your own: the steps are in [the kit's manual](docs/README_STEEL_KIT.txt).
 
 Vehicles in the pictures are from the game or from other mods and are not included.
 
@@ -41,7 +41,7 @@ That is all. Start the game, press **P** on foot for the pieces and **F6** for t
 
 ### Manuals
 
-The [wiki](https://github.com/seanjmurray/steel-building-kit/wiki) explains it step by step, with pictures. The full manuals: [the kit](docs/README_STEEL_KIT.txt), [the grid and machines](docs/README_GRID.txt), [the showcase map](docs/README_TACO_VALLEY.txt). What changed: [CHANGELOG](CHANGELOG.md).
+[The kit](docs/README_STEEL_KIT.txt), [the grid and machines](docs/README_GRID.txt), [the showcase map](docs/README_TACO_VALLEY.txt). What changed: [CHANGELOG](CHANGELOG.md).
 
 Questions, bugs, ideas or pictures of your site: join the [Discord](https://discord.gg/mrkXR2KN9g).
 
