@@ -18,8 +18,6 @@ You need the [Dirt Town Mod Loader](https://www.nexusmods.com/dirttown/mods/87) 
 
 That is all. Start the game, press **P** on foot for the pieces and **F6** for the menu. Saves and settings stay when you update.
 
-*Optional:* `OPTIONAL_installer.bat` in the zip does step 3 for you. You do not need it.
-
 ### Manuals
 
 [The kit](docs/README_STEEL_KIT.txt), [the grid and machines](docs/README_GRID.txt), [the showcase map](docs/README_TACO_VALLEY.txt). What changed: [CHANGELOG](CHANGELOG.md).

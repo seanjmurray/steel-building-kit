@@ -16,7 +16,7 @@ Until step 3 is done, a release is only checked.
 
 Every build that leaves the workshop has its own number, test builds too. So a release may skip numbers.
 
-1. Push the source with the new version in `src/api.h` and both `.rc` files, its section at the top of `CHANGELOG.md`, and `checksums/VERSION.sha256`
+1. The tag has dots: `v1.2.26`. Push the source with the new version in `src/api.h` and both `.rc` files, its section at the top of `CHANGELOG.md`, and `checksums/VERSION.sha256`
 2. On GitHub, make a release with the tag `vVERSION` and attach `Steel_Building_Kit_ADDON_for_CZ_Site_VERSION.zip` and `Steel_Kit_for_modders.zip` before you publish it. Only the first one goes to Nexus
 3. Approve the upload under Actions
 

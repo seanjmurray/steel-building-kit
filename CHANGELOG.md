@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.26, with Grid and Contracts 1.2.26
+
+**Fixed**
+
+- Buildings with 4 m bays and more than one floor stand straight. The small floor with the stair opening had no room for the columns in the middle of its long sides. It pushed them up to 24 cm aside, and all that stood on them, so "Build it for me" came out crooked. The other 8 x 4 m pieces have that room now too
+- Is one of yours crooked? Take down the parts from that floor up and set them again, or have the plan built anew
+
+**Changed**
+
+- The zip holds the folder "mods" and the manuals, nothing else to run. Drag "mods" onto your Dirt Town folder
+
 ## 1.2.25, with Grid and Contracts 1.2.25
 
 **New**
