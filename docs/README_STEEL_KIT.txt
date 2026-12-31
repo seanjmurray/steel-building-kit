@@ -1,4 +1,4 @@
-Steel Building Kit ADDON for CZ Site 1.2.25
+Steel Building Kit ADDON for CZ Site 1.2.26
 by Taco's Mods
 
 Crane-built steel buildings, bridges, power, wind and water towers, mine plant and site equipment
@@ -20,8 +20,6 @@ INSTALL
 3. Drag the folder "mods" from the zip onto your Dirt Town folder and let Windows merge it. That is all.
    To find the Dirt Town folder: in Steam, right-click Dirt Town > Manage > Browse local files.
 4. Start the game, press P on foot (CZ's menu key).
-OPTIONAL: OPTIONAL_installer.bat does step 3 for you. You do not need it. It is a plain text file, you can read it
-first, and it copies the same folders. Windows may ask whether you trust it, since it came from the internet.
 If the menu does not open, look in mods\modloader.log for "site_build.dll" and "FAILED to load (error
 225)". That is your antivirus blocking CZ Site Build. Without it no piece of this kit can be placed.
 See Protection history in Windows Security, and ask on CZ's page before you allow the file.

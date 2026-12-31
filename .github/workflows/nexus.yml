@@ -5,7 +5,7 @@ name: Nexus
 
 on:
   release:
-    types: [released]
+    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -28,6 +28,7 @@ env:
 
 jobs:
   check:
+    if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.get.outputs.version }}
@@ -42,7 +43,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="${TAG#v}"
+          version="${TAG#v}"; version="${version//,/.}"          # 1,2,25 is read as 1.2.25
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::The tag must look like v1.2.21"; exit 1; }
           zip="Steel_Building_Kit_ADDON_for_CZ_Site_$version.zip"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$zip"
@@ -80,7 +81,7 @@ jobs:
           filename: ${{ needs.check.outputs.zip }}
           version: ${{ needs.check.outputs.version }}
           display_name: Steel Building Kit ADDON for CZ Site
-          description: Needs Dirt Town Mod Loader and CZ Site Build. Install - drag the folder "mods" onto your Dirt Town folder. The installer in the zip is optional. Discord - https://discord.gg/mrkXR2KN9g
+          description: Needs Dirt Town Mod Loader and CZ Site Build. Install - drag the folder "mods" onto your Dirt Town folder. Discord - https://discord.gg/mrkXR2KN9g
           changelog: ${{ needs.check.outputs.changelog }}
           update_mod_version: true
           archive_existing_version: true
