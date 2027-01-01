@@ -3,7 +3,7 @@ How to add your own bolted pieces and machines. No code needed. From release 1.2
 
 WHAT YOU GET
 Put one text file, steel_addon.toml, in your mod. Then your pieces
-  - go to their place and bolt like the kit's: end by end, with the glow, the card, the wrench and the
+  - go to their place and bolt like the kit's: end by end, with the glow, the card and the
     three levels of difficulty, on your own pieces or on the kit's
   - can be steered on the crane with a tag line
   - use power from the grid, or make it, with a cable that runs by itself
@@ -93,6 +93,11 @@ SCRIPTS (Luau, in the [scripts] of your piece's .toml)
   stl_grid.store(name)                     from 1.2.25: what, amount, most, unit of a tank, box or bin. "fuel", 62.5,
                                            100, "m3". store(name, 2) for the second material in it, nil when there is none
   stl_grid.find(id, x, z, within)          from 1.2.25: name and distance of the nearest piece of that id
+  stl_grid.guard(you, name, flags, seconds)   from 1.2.46: takes a piece out of the building work. flags: 1 no outline, 2 its
+                                           bolts stay, 4 it can not be cut, 7 all of it, 0 gives it back. seconds: -1 until
+                                           you give it back. you: your mod's name. Say it in the host's game
+  stl_grid.guard_box(you, key, x, y, z, yaw, hx, hy, hz, flags, seconds)   the same for every piece in a box: its middle, the
+                                           way it is turned, half its size. key: your name for this box
   stl_grid.sound(sound, x, y, z, gain)     once
   stl_grid.loop(key, sound, x, y, z, gain) for as long as you keep calling it
 name is the name of the placed piece, as CZ gives it: delivered_exa_comp, delivered_exa_comp_2 and so on.

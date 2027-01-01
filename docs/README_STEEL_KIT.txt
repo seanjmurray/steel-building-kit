@@ -1,4 +1,4 @@
-Steel Building Kit ADDON for CZ Site 1.2.44
+Steel Building Kit ADDON for CZ Site 1.2.48
 by Taco's Mods
 
 Crane-built steel buildings, bridges, power, wind and water towers, mine plant and site equipment
@@ -155,7 +155,6 @@ MULTIPLAYER
   (nothing / bolt only / bolt, unbolt, cut). The last row is for everyone new. It is kept for each player, also for the next session.
 - A guest who opens Crew there sees what they may do.
 - "Build cards are hidden": press F6, Options.
-- No link to the host? The Bolting wrench (Site gear tab) still works then: put it down at an end.
 
 KNOWN LIMITS
 - Without Grid and Contracts, plant, power, turbine and tank pieces are structure only. With it
@@ -206,6 +205,21 @@ Hang it from a crane by the eye on top, with 8 to 12 m of chain, and start it sw
 - What hung on the part comes down by the same rules as after a cut. Dropped on a roof, it goes on into what carries the roof
 - It breaks bolted steel of this kit only, not concrete and not other mods' buildings
 
+IMPLOSION, the blasting box (tab Site gear)
+Bring a building down with charges. Save first.
+1. Set the box down, well away from the building. It can be carried: the pick-up key takes it and sets it down. Stand at it
+   and press the key you bolt with: now you carry charges
+2. Look at a bolted column or beam and press the same key: a charge sits where you look, and will cut it there. Press again for the next delay, 0 to 4
+   seconds. The key that takes things down takes a charge off. A yellow dot shows each charge and its delay
+3. Back at the box press that second key twice: a horn, five seconds, and they go off. Press it again in those five seconds
+   and nothing happens
+- Columns of the ground floor count most. One or two are not enough: the building holds, by the rules of every cut
+- The order decides where it falls. The middle first and the outside half a second later: it folds in on itself. One side
+  first: it lies over to that side. All at once: straight down, and it spreads more
+- When all lies still you get one to five stars: how much came down, and how much of it lies where the building stood
+- 80 charges at most. They are gone when you leave the game. In multiplayer it takes the same right as cutting
+- It knocks bolted steel of this kit loose. Concrete, the ground and other mods' buildings stay as they are
+
 STAGING PAD (tab Planning and foundations)
 Have the parts of a site plan brought and laid out beside the job, in the order you build them.
 1. Set a site plan board and choose what to build. Lay its foundations: those are made at their place, not on the pad
@@ -235,7 +249,7 @@ The same goes for the rest of the kit:
 - A steel hall: assembly stands for the hall (tab Steel buildings), 6 m apart. Columns, truss, eaves, roof and walls as on
   the bases. J frees all of it. Hang it over bases or anchor plates, N at a column
 
-The sounds of cutting and falling steel are made from recordings by Kenney (kenney.nl), which he gives away freely (CC0).
+The sounds of cutting, blasting and falling steel are made from recordings given away freely (CC0) by Kenney (kenney.nl) and by rubberduck, AntumDeluge, n4, EZduzziteh, Spring Spring and others on OpenGameArt.org.
 
 DOORS
 Walls with a door and the wall with the truck doorway have doors that open when somebody comes near, on foot or in a

@@ -31,6 +31,8 @@ WHAT YOU CAN ASK
   Event                       what just happened: a truck was loaded, a scale read a load, a part was made, a
                               plan was finished
   HoldContracts               hides our own contracts while yours run
+  Guard, GuardBox, Guarded    from 1.2.46: takes finished buildings out of the building work and gives them back.
+                              See example 0
 
   Run                         how hard a machine of your add-on works just now, 0 to 1 (ADDON_GUIDE.txt)
   Sound, Loop                 play one of our sounds, or a .wav of yours, at a place on the site
@@ -41,6 +43,23 @@ From the game's tick, on the host or in solo play. Guests do not have all the fi
 do now. All of it is refreshed once a second.
 
 EXAMPLES
+0. A workshop with a switch: work or build. Call it once a second from the host's tick while the switch is on "work".
+   Players who joined get it from the host's game by themselves.
+
+    SteelKit kit;
+    double at[3] = { x, y + 5, z }, half[3] = { 12, 8, 12 };                 // the middle of the building, and half its size
+    if (kit.kit() && kit.GuardBox) {
+        if (work) kit.GuardBox("my_workshop", "hall", at, yaw, half, SteelKit::FINISHED, 3000);
+        else      kit.GuardBox("my_workshop", "hall", at, yaw, half, 0, 0);      // everything lights up and unbolts again at once
+    }
+   One piece alone: kit.Guard("my_workshop", piece_name, SteelKit::KEEP_BOLTS, 3000);
+   Only the light: NO_OUTLINE. Only against slips of the finger: KEEP_BOLTS, the card then says "Part of a finished building".
+   If your mod stops calling, all is as before after the milliseconds you gave, so nothing stays locked in a save.
+   Loose pieces are not touched: what somebody is building in there can still be bolted in place.
+   From a Luau script of an item, seconds in place of milliseconds:
+    stl_grid.guard_box("my_workshop", "hall", x, y, z, yaw, 12, 8, 12, 7, 3)
+    stl_grid.guard("my_workshop", piece_name, 2, 3)
+
 1. A contract for any building, at any price. The player puts the first foundation down; the rest follows it.
 
     SteelKit kit;

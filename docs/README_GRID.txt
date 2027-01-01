@@ -316,7 +316,7 @@ Everything you built stays where it is. Coal boxes keep what is in them; new one
 
 NEEDS
 - Dirt Town game build 8bc760ee0dcf, Dirt Town Mod Loader, CZ Site Build
-- Steel Building Kit 1.2.44 (in this zip)
+- Steel Building Kit 1.2.48 (in this zip)
 
 INSTALL
 1. Close the game. Drag the folder "mods" from the zip onto your Dirt Town folder.
@@ -640,6 +640,7 @@ POWER
                    80 m, the rack in the water. Water 0.8 m deep gives full power, less gives
                    less. The drop counts from the water's own level, so a dam that raises the
                    river raises the power
+                   More than one: give an intake and its turbine the same number at their cards
   Generator        2 MW, used only when the plant needs it. Fuel $90 for 1 MW for 1 minute
 
 MONEY

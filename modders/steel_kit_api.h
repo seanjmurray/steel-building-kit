@@ -42,6 +42,11 @@ struct SteelKit {
     int (*Machine)(int k, STLMachineV1* out) = 0;              // STLG_MachineV1: everything that needs power, and what add-ons make it with
     int (*Event)(unsigned after, STLEventV1* out) = 0;         // STLG_EventV1: the oldest event with a higher number than `after`; 0: none yet. The last 200 are kept. Begin with the number STLG_EventV1(~0u, &e) gives
     int (*Store)(int k, STLStoreV1* out) = 0;                  // STLG_StoreV1: k = 0, 1, 2 ... until it gives 0. Every tank, box, bin and hopper of the kit and what is in it. Check the pointer first: releases before 1.2.25 have none
+    // ---- finished buildings. Since 1.2.46, check the pointer first. Takes pieces out of the building work, for a workshop, a shop, a house people work in
+    int (*Guard)(const char* owner, const char* piece, int flags, int ms) = 0;       // STL_GuardV1: one piece, by the name SB_PlacedV1 of CZ Site Build gives. owner: your mod's id. flags: see GUARD. Lasts ms (at most 600000): call it again before that is over. ms -1: until you release it or another site opens. flags 0: released at once. 1 when noted
+    int (*GuardBox)(const char* owner, const char* key, const double at[3], double yaw, const double half[3], int flags, int ms) = 0;      // STL_GuardBoxV1: every bolted piece whose middle is in this box. at: its middle, yaw: its turn, half: half its size in x, y, z. key: your own name for it
+    int (*Guarded)(const char* piece) = 0;                                           // STL_GuardedV1: the flags on it now, from all mods together
+    enum GUARD { NO_OUTLINE = 1, KEEP_BOLTS = 2, KEEP_STEEL = 4, FINISHED = 7 };      // 1: no light and no card, the bolt key passes it by. 2: nobody takes its bolts out, guests neither. 4: shear, charges and wrecking ball leave it alone
     void (*HoldContracts)(int ms) = 0;                         // STLG_HoldContractsV1: our own contracts stay hidden that long. Call it once a second with 5000 while you offer yours
     // COUNTS. Totals of this site, they only grow: "loads" trucks weighed on a scale, "tonnes" their weight, "truck_tonnes" filled at loadouts and stackers since the
     // game started, "steel" t made, "parts" made in workshop and precast plant, "gravel" m3 laid by stackers, "mined" m3 out of shafts, "logs" chipped, "oil" m3 sold, "oil_trucked" m3
@@ -76,7 +81,7 @@ private:
     void look() {
         const DWORD now = GetTickCount(); if ((Bolted && Plan) || (tried && now - tried < 2000)) return; tried = now ? now : 1;
         HMODULE k = dll(L"stl_steel_code.dll", L"stl_steel_code.1.dll"), g = dll(L"stl_grid_code.dll", L"stl_grid_code.1.dll");
-        get(k, "STL_BoltedV1", Bolted); get(k, "STL_EndsV1", Ends); get(k, "STL_PlaceV1", Place); get(k, "STL_AddonV1", Addon); get(g, "STLG_RunV1", Run); get(g, "STLG_SoundV1", Sound); get(g, "STLG_LoopV1", Loop); get(g, "STLG_VersionV1", Version);
+        get(k, "STL_BoltedV1", Bolted); get(k, "STL_EndsV1", Ends); get(k, "STL_PlaceV1", Place); get(k, "STL_AddonV1", Addon); get(k, "STL_GuardV1", Guard); get(k, "STL_GuardBoxV1", GuardBox); get(k, "STL_GuardedV1", Guarded); get(g, "STLG_RunV1", Run); get(g, "STLG_SoundV1", Sound); get(g, "STLG_LoopV1", Loop); get(g, "STLG_VersionV1", Version);
         get(g, "STLG_PlanV1", Plan); get(g, "STLG_PlanPieceV1", PlanPiece); get(g, "STLG_PlanStepV1", PlanStep); get(g, "STLG_PlanCheckV1", PlanCheck); get(g, "STLG_BoardV1", Board); get(g, "STLG_CountV1", Count); get(g, "STLG_MachineV1", Machine); get(g, "STLG_EventV1", Event); get(g, "STLG_StoreV1", Store); get(g, "STLG_HoldContractsV1", HoldContracts);
     }
 };

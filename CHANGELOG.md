@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.2.48, with Grid and Contracts 1.2.48
+
+**New**
+
+- Hydro: you say which river intake feeds which turbine. Stand at one, press the key on its card and give it a number, 1 to 9; give the other the same number. The card shows the number and how far off the other one is. Without numbers they find each other as before
+- Beam shear: its head leans 50 degrees forward on the coupler, so with the bucket cylinder run out the jaws reach ahead instead of hanging down
+- Mended: on a new install of 1.2.35 to 1.2.47 the truck bins, stackers and loadouts filled no truck. A file was missing
+- Mended: a big flag stood still until its pole was bolted down. It waves either way
+- Mended: the kit's tabs in the building menu stand in their order again, and the flags are in the tab Content creators
+- Implosion: the blasting box (tab Site gear). Set charges on columns and beams, each with its delay, push the plunger, and get one to five stars for how much came down and how neatly. Each charge blows the steel in two right where you put it. The box is carried by hand: the key that picks things up
+- New sounds for taking a building down, from recordings of real steel, rock and blasts: the charges, heavy parts that land, beams that bounce and ring, sheet metal, the jaws of the shear, steel under load. When a whole part of a building goes, there is one long sound under it all
+- A cut piece or a heap of scrap no longer comes with the sound of a machine being delivered
+- German and French: F6, page Options, "Language". Menu, guide, cards and messages. By itself it takes the language of Windows. Names of pieces stay as they are in the building menu. The texts are in mods\stl_grid_code\lang: corrections are welcome
+- A beam that is cut in its span: only a metre stays at each end where the bolts are, the middle comes down. Cut ends no longer hang on a floor or a wall they only touch
+- Gone: the Bolting wrench. Everybody who is let bolts with the bolt key. Wrenches in old saves stay and can be sold
+- For modders: a mod can take a finished building out of the building work and give it back, for a workshop with a switch. See Guard and GuardBox in steel_kit_api.h
+- A tab for content creators: The Wild Bys on a flagpole of 8 m, the big one of 14 m, and a logo sign 3 m wide. Taco's Mods has both flags there too, a logo sign, a feather flag, a banner of 6 m, a pop-up tent, and a giant taco for the roadside
+- Dust where parts of a building land
+- F6 says it better when a transformer is full: what to add, not only that it is full
+
+**Good to know**
+
+- Saves and settings carry over. No piece was removed or renamed
+- The versions between 1.2.44 and 1.2.48 were test builds
+- In multiplayer every player needs 1.2.48
+
 ## 1.2.44, with Grid and Contracts 1.2.44
 
 **New**

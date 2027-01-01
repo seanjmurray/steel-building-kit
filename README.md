@@ -1,20 +1,21 @@
 # Steel Building Kit ADDON for CZ Site
 
-**Build it piece by piece in Dirt Town, put it to work, and take it down again.** Set the footings, crane in every beam, bolt it down with your own wrench. Then run what you built: quarries, belts that load your trucks, a steelworks, oil, coal and a power grid. When you are done with it, cut it up and sell the steel. By **Taco's Mods**. Works in multiplayer.
+**Build it piece by piece in Dirt Town, put it to work, and take it down again.** Set the footings, crane in every beam, bolt it down. Then run what you built: quarries, belts that load your trucks, a steelworks, oil, coal and a power grid. When you are done with it, cut it up and sell the steel. By **Taco's Mods**. Works in multiplayer.
 
 [**Download on Nexus**](https://www.nexusmods.com/dirttown/mods/766) · [Releases](https://github.com/seanjmurray/steel-building-kit/releases) · [**How to build**](docs/README_STEEL_KIT.txt) · [Discord](https://discord.gg/mrkXR2KN9g)
 
 ![A truck crosses a 24 m truss bridge built from the kit](images/truss_bridge.jpg)
 
-## New in 1.2.44
+## New in 1.2.48
 
-- **Wrecking ball:** hang it from a crane and swing it into bolted steel. Blows add up until a part comes loose, and what hung on it comes down
-- **Staging pad:** the next parts of a site plan, laid out beside the job in the order you build them
-- **Hydro pipes that fit the ground:** over the bank, along on piers, down the cliff
-- **Multiplayer:** the scrap magnet works for guests, and both players read on screen when a version does not match or a mod is missing
-- **Newfoundland and Labrador flag**
+- **Implosion:** set charges on columns and beams, give each its delay, push the plunger. One to five stars for how much came down and how neatly
+- **New demolition sounds** from real recordings: blasts, falling steel, the shear's jaws, and a long rumble when a whole part of a building goes
+- **Hydro numbers:** you say which river intake feeds which turbine
+- **Beam shear leans forward** on the coupler, so the jaws reach ahead
+- **German and French**
+- **Trucks are filled again** under bins, loadouts and stackers. On new installs since 1.2.35 a file was missing
 
-Before that, in 1.2.37: demolition with beam shear and scrap magnet, sections lifted in one piece, ready-made plants, doors that open.
+Before that, in 1.2.44: wrecking ball and staging pad. In 1.2.37: beam shear and scrap magnet, sections lifted in one piece, ready-made plants, doors that open.
 
 Everything else: [CHANGELOG](CHANGELOG.md)
 
