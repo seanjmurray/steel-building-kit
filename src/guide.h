@@ -101,9 +101,9 @@ inline const std::vector<GuideChapter>& Guide() {
         { "Trucks of 100 to 400 t: the large loadout, the large truck gates and the 26 m scale work the same way.", "", 0 } },
       { { 0, "stl_lo_f", -1, 0, 0, 0, 0, 0 }, { 0, "stl_lo_l", 0, 0, 0, 0, 0, 0 }, { 0, "stl_lo", 1, 0, 0, 0, 0, 0 }, { 1, "stl_cv12", -1, 0, -13, 0, 0, Q_ }, { 2, "stl_ch_gravel", -1, 0, 5.8, 0, -1.7, 0 }, { 4, "stl_scale", -1, 0, 0, 0, 22, 0 }, { 4, "stl_scr_f", -1, 0, 7.5, 0, 22, Q_ }, { 4, "stl_scr", 6, 0, 0, 0, 0, 0 } } },
     { "With friends", "Everyone sees the same bolts, belts and levels, and may lend a hand.", {
-        { "Every player needs the same folders of this mod in the same version, and CZ's mods in the same version.", "", 0 },
+        { "Every player installs the mods: same folders, same version, CZ's too. Without them one sees the pieces, but no bolts.", "", 0 },
         { "Guests bolt with {N} like the host. Building and buying in the menu stays with the host.", "", 0 },
-        { "Host: the Crew page of this menu ({M}) lists the players. Click what each one may do.", "", 0 },
+        { "Host: the Crew page of this menu ({M}) lists the players. Cutting beams needs \"Bolt, unbolt, cut\".", "", 0 },
         { "Build cards gone, bolts locked? The Options page of this menu brings them back.", "", 0 } }, {} } };
     return G;
 }

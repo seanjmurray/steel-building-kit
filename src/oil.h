@@ -447,6 +447,7 @@ static double FromPresses(const double* at, double want) { double got = 0; for (
 #include "boards.h"
 #include "load.h"
 #include "plan.h"
+static std::string StageBring(const std::string& name, uintptr_t site, DWORD now); static uintptr_t laySite_();      // stage.h
 // ---- between players: the host's table, and what guests ask for
 static void CueTable(Table& T); static void CueTake(const Table& T); static void ShareTable(Table& T); static void ShareTake(const Table& T);      // hear.h
 static void HostTable(Table& T, Bits done) {
@@ -471,10 +472,11 @@ static void HostTable(Table& T, Bits done) {
     for (auto& c : signs) { snprintf(b, sizeof b, "%d~%s~%s~%s", c.second.arrow, c.second.line[0].c_str(), c.second.line[1].c_str(), c.second.line[2].c_str()); put_("N", c.first, b); }
     for (auto& c : busy_) put_("I", c.first, "1"); CueTable(T); ShareTable(T);
     for (auto& c : wheelDepth) { snprintf(b, sizeof b, "%.2f", c.second); put_("D", c.first, b); }
+    if (anyWater) T["M"] = "1"; for (auto& c : intakes) { const Intake& q = c.second; snprintf(b, sizeof b, "%d %.2f %.2f", q.known ? 1 : 0, q.depth, q.level); std::string v = b; if ((int)q.ground.size() == PIPE + 1) for (double g : q.ground) { snprintf(b, sizeof b, " %.1f", g < -9e5 ? -1e6 : g); v += b; } put_("Z", c.first, v.c_str()); }
     snprintf(b, sizeof b, "%llu %d %.0f %.0f %.0f %.0f", done, lightsOff, oilRate, floor(logsDone), floor(gravelDone), floor(minedDone)); T["B"] = b;
 }
 static void TakeTable(const Table& T, Bits* done) {            // a guest's: everything from the host, nothing worked out here
-    jointOf.clear(); stores.clear(); presses.clear(); oilSays.clear(); drilling.clear(); flameOn.clear(); gaugeOf.clear(); carrying.clear(); sortMode.clear(); shaftRate.clear(); silos.clear(); plants.clear(); ready.clear(); wheelDepth.clear(); dev.clear(); signs.clear(); busy_.clear(); bins.clear(); bulks.clear(); std::map<std::string, Scale> sc_; std::vector<Flag> F;
+    jointOf.clear(); stores.clear(); presses.clear(); oilSays.clear(); drilling.clear(); flameOn.clear(); gaugeOf.clear(); carrying.clear(); sortMode.clear(); shaftRate.clear(); anyWater = T.count("M") > 0; for (auto it = intakes.begin(); it != intakes.end();) if (T.count("Z" + it->first)) ++it; else it = intakes.erase(it); silos.clear(); plants.clear(); ready.clear(); wheelDepth.clear(); dev.clear(); signs.clear(); busy_.clear(); bins.clear(); bulks.clear(); std::map<std::string, Scale> sc_; std::vector<Flag> F;
     for (auto& e : T) {
         const std::string n = e.first.substr(1); const char* v = e.second.c_str(); double x, y, z; int k;
         switch (e.first[0]) {
@@ -492,6 +494,7 @@ static void TakeTable(const Table& T, Bits* done) {            // a guest's: eve
         case 'A': { int at_ = 0; Bin q; q.had = 0; if (sscanf(v, "%lf %lf %d %n", &q.m3, &q.t, &q.st, &at_) >= 3 && at_ > 0) { const auto f = Fields(v + at_, 2); q.what = f[0] == "-" ? "" : f[0]; q.say = f[1]; bins[n] = q; } } break;
         case 'K': { int at_ = 0; Bulk_ q; q.still = 0; q.under = false; q.at[0] = q.at[1] = q.at[2] = 1e9; if (sscanf(v, "%lf %n", &q.m3, &at_) >= 1 && at_ > 0) { q.what = v + at_; if (q.what == "-") q.what.clear(); bulks[n] = q; } } break;
         case 'D': wheelDepth[n] = atof(v); break;
+        case 'Z': { Intake& q = intakes[n]; char* p; q.known = strtol(v, &p, 10) != 0; q.depth = strtod(p, &p); q.level = strtod(p, &p); std::vector<double> g; for (;;) { char* e; const double d = strtod(p, &e); if (e == p || g.size() > (size_t)PIPE) break; g.push_back(d); p = e; } if (g.size() == (size_t)PIPE + 1) q.ground.swap(g); else q.ground.clear(); } break;
         case 'W': { int at_ = 0; Scale q = {}; if (sscanf(v, "%d %lf %lf %lf %lf %n", &q.state, &q.m3, &q.t, &x, &y, &at_) >= 5 && at_ > 0) { q.what = v + at_; if (q.what == "-") q.what.clear(); loadsWeighed = x; tonnesWeighed = y; sc_[n] = q; } } break;
         case 'X': { int at_ = 0; Plant p; p.prog = 0; if (sscanf(v, "%lf %d %n", &p.stock, &p.what, &at_) >= 2 && at_ > 0) { p.note = v + at_; plants[n] = p; } } break;
         case 'G': { Flag f; if (sscanf(n.c_str(), "%d %d", &f.x, &f.z) == 2) F.push_back(f); } break;
@@ -509,7 +512,7 @@ static void TakeTable(const Table& T, Bits* done) {            // a guest's: eve
 }
 static void HearGuests() {
     for (auto& a : link_.asks) {
-        char x[96], y[96]; int on; if (a.second.compare(0, 2, "K ") == 0) { const std::string n_ = a.second.substr(2); if (mayOf(a.first.id) < 1) { link_.Tell(a.first.id, "The host has not let you change that"); continue; } if (plants.count(n_)) ChangePlant(n_); else for (auto& s : stand) if (s.name == n_ && !strcmp(s.id, "stl_sort")) { sortMode[n_] = ((sortMode.count(n_) ? sortMode[n_] : 0) + 1) % 3; KeepSorters(); } continue; }
+        char x[96], y[96]; int on; if (a.second.compare(0, 2, "Y ") == 0) { if (mayOf(a.first.id) < 1) { link_.Tell(a.first.id, "The host has not let you change that"); continue; } link_.Tell(a.first.id, StageBring(a.second.substr(2), laySite_(), GetTickCount())); continue; } if (a.second.compare(0, 2, "K ") == 0) { const std::string n_ = a.second.substr(2); if (mayOf(a.first.id) < 1) { link_.Tell(a.first.id, "The host has not let you change that"); continue; } if (plants.count(n_)) ChangePlant(n_); else for (auto& s : stand) if (s.name == n_ && !strcmp(s.id, "stl_sort")) { sortMode[n_] = ((sortMode.count(n_) ? sortMode[n_] : 0) + 1) % 3; KeepSorters(); } continue; }
         if (a.second.compare(0, 2, "E ") == 0) { const size_t e = a.second.find(' ', 2); if (mayOf(a.first.id) < 1) link_.Tell(a.first.id, "The host has not let you set that"); else if (e != std::string::npos && EditDev(a.second.substr(2, e - 2), a.second.substr(e + 1))) ml->Log(MOD, "player %d: set %s", a.first.no, a.second.substr(2, 60).c_str()); continue; }
         if (HearShot(a.second)) { ml->Log(MOD, "player %d: survey", a.first.no); continue; }
         if (sscanf(a.second.c_str(), "J %95s %95s %d", x, y, &on) != 3) continue; const int may = mayOf(a.first.id); std::string told = "That joint is not lined up any more";

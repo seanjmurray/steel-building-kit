@@ -1,0 +1,35 @@
+// The wrecking ball. It hangs from any crane's chains as a loose piece; the game swings it. What is bolted does not give way to a body of the game, so the ball stops dead at it: that stop is the blow.
+// How hard it was says how much comes loose: each kind of part stands so many kilojoules before its bolts go, and blows add up. What is torn off takes the ball's push along, what hung on it is asked
+// by the same rules as after a cut (shear.h), and the ball swings on with what is left of its speed. The host's game alone does it
+struct Ball { std::string name; rg::V v{}; bool has = false; DWORD hit = 0, until = 0; rg::V on{}; std::string into; double push = 0; }; static std::vector<Ball> balls_; static std::map<std::string, double> shaken_;      // shaken_: kilojoules a part has had already
+static bool ballIs(const char* id) { return !strcmp(id, "stl_ball") || !strcmp(id, "stl_ball5"); }
+static double ballR(const char* id) { return id[8] == '5' ? .54 : .43; }
+static double stands_(const char* id) {      // kJ. 2.5 t at 2 m/s are 5, at 3 m/s 11, at 4 m/s 20
+    double k = 9; if (strstr(id, "_win") || strstr(id, "glass") || strstr(id, "_door") || strstr(id, "_sky") || strstr(id, "rail")) k = 3; else if (strstr(id, "wall") || strstr(id, "gate") || strstr(id, "gable") || strstr(id, "_tri") || strstr(id, "strip")) k = 5; else if (strstr(id, "col") || strstr(id, "_c1") || strstr(id, "_c2") || strstr(id, "_c3") || strstr(id, "girder") || strstr(id, "tside") || strstr(id, "arch")) k = 16; else if (strstr(id, "beam") || strstr(id, "truss") || strstr(id, "cut_")) k = 10;
+    return k * std::max(.4, boltKg / 1000);
+}
+static const char* ballSays(const char* id) { if (cutOf(id)) return "The cut piece"; for (auto& q : TITLES) if (!strcmp(q.id, id)) return q.name; return "The part"; }
+static void BallTick(uintptr_t site, int n, DWORD now) {
+    static uintptr_t of; if (of != site) { of = site; balls_.clear(); shaken_.clear(); } if (guest_) return; bool any = false;
+    for (int i = 0; i < n; i++) {
+        if (!ballIs(all[i].id)) continue; any = true; Ball* B = NULL; for (auto& b : balls_) if (b.name == all[i].name) B = &b; if (!B) { balls_.push_back(Ball()); B = &balls_.back(); B->name = all[i].name; }
+        BodyRef r; if (all[i].moving || !bodyAny(all[i], &r) || !readMotion(&r)) { B->has = false; continue; } const rg::V v = { r.m.v[0], r.m.v[1], r.m.v[2] }, was = B->v, C = { r.pos[0], r.pos[1], r.pos[2] }; const bool had = B->has; B->v = v; B->has = true; const TagDef* T = tagOf(all[i].id); const double R = ballR(all[i].id), M = T ? T->kg : 2500;
+        if (B->until) {      // what it tore loose wakes up: then both go on with what is left
+            const int p = byName(n, B->into); BodyRef q; const bool live = p >= 0 && bodyAny(all[p], &q) && awake_(q);
+            if (live) { const double kg = kgOf(all[p]), sp = rg::len(B->on); const rg::V d = sp > .01 ? rg::mul(B->on, 1 / sp) : rg::V{ 0, 0, 0 }, u = rg::mul(d, std::min(5.0, B->push * M * 1.15 / (M + kg) + sp * .4)); const float U[3] = { (float)u[0], (float)(u[1] + .2), (float)u[2] }; wr(q.motion, U, 12); const float V[3] = { (float)B->on[0], (float)B->on[1], (float)B->on[2] }; if (awake_(r)) wr(r.motion, V, 12); B->v = B->on; B->until = 0; continue; }
+            if ((int)(now - B->until) > 0) B->until = 0; continue; }
+        if (!had || now - B->hit < 120) continue; const double go = rg::len(was); const rg::V dv = { v[0] - was[0], v[1] - was[1] + 9.81 / 60, v[2] - was[2] }; if (go < .9 || rg::len(dv) < std::max(.5, .25 * go)) continue;      // no blow
+        int at = -1; double nearest = .30, into = 0; rg::V dir{};      // the bolted part it ran into: the nearest to its face, on the side it was going to
+        for (int p = 0; p < n; p++) { if (p == i || all[p].moving || (!isPanel(all[p].id) && !cutOf(all[p].id)) || !nails.count(all[p].name) || fabs(all[p].at[0] - C[0]) > 20 || fabs(all[p].at[2] - C[2]) > 20 || fabs(all[p].at[1] - C[1]) > 20) continue; BodyRef b; if (!bodyAny(all[p], &b)) continue; rg::V q; const double d = nearOn(all[p], b, C, &q); if (d > R + .30) continue; rg::V u = rg::add(q, C, -1); const double l = rg::len(u); u = l > .02 ? rg::mul(u, 1 / l) : rg::mul(was, 1 / go); const double a = rg::dot(u, was); if (a < .35 * go) continue; const double s = d - R - .05 * a / go; if (s < nearest) nearest = s, at = p, into = a, dir = u; }
+        if (at < 0) { if (rg::len(dv) > 2) SndAll("boom", C.data(), std::min(1.2, .2 + .1 * rg::len(dv))); B->hit = now; continue; }
+        B->hit = now ? now : 1; const double kJ = .5 * M * into * into / 1000, need = stands_(all[at].id); if (kJ < .8) continue; double& s = shaken_[all[at].name]; const double left = std::max(0.0, need - s); s += kJ; const std::string who = all[at].name, id = all[at].id; const double w[3] = { C[0] + dir[0] * R, C[1] + dir[1] * R, C[2] + dir[2] * R };
+        SndAll("boom", w, std::min(1.7, .45 + kJ * .05)); landSnd(id.c_str(), w, std::min(1.5, .4 + kJ * .05)); const char* nm = ballSays(id.c_str()); char b[160]; static DWORD told;
+        if (s < need) { SndAll("groan", w, std::min(1.2, .4 + s / need)); ml->Log(MOD, "ball: %s hit at %.1f m/s, %.1f kJ: %.0f of %.0f", who.c_str(), into, kJ, s, need); if (now - told > 900) told = now, snprintf(b, sizeof b, "%.60s: %.0f%% loose", nm, 100 * s / need), ml->Toast(b); continue; }
+        std::vector<std::string> under; if (dir[1] < -.6) for (int p = 0; p < n; p++) if (p != at && !all[p].moving && nails.count(all[p].name) && near_(p, at) && all[p].at[1] < all[at].at[1] + .2 && tied_(n, p, at)) under.push_back(all[p].name);      // from above: the blow goes on into what carries it
+        shaken_.erase(who); CutResult K = CutThrough(site, n, who, now, "the wrecking ball", NULL, false); const double rest = kJ > .01 ? sqrt(std::max(0.0, 1 - left / kJ)) : 0; B->into = who; B->push = into; B->on = rg::mul(was, .25 + .6 * rest); B->until = now + 400;      // it goes on, slower
+        if (!under.empty() && kJ > left) { const double each = .6 * (kJ - left) / under.size(); ml->Log(MOD, "ball: %zu parts carry it, %.0f kJ for each", under.size(), each); for (auto& u : under) { const int p = byName(n, u); if (p < 0 || !nails.count(u)) continue; double& h = shaken_[u]; h += each; if (h < stands_(all[p].id)) continue; shaken_.erase(u); const CutResult Q = CutThrough(site, n, u, now, "the wrecking ball", NULL, false); K.down += 1 + Q.down; K.held += Q.held; } }
+        for (auto& f : falls_) if (f.name == who) { const double h = hypot(dir[0], dir[2]); if (h > .2) f.out[0] = dir[0] / h, f.out[1] = dir[2] / h; f.pull = 0; f.v[0] = dir[0] * into * .5; f.v[2] = dir[2] * into * .5; }
+        ml->Log(MOD, "ball: %s hit at %.1f m/s, %.1f kJ, and torn off: %d more come down, %d hold, the ball goes on with %.1f m/s", who.c_str(), into, kJ, K.down, K.held, rg::len(B->on)); if (now - told > 900 || K.down > 0) told = now, snprintf(b, sizeof b, K.down > 0 ? "%.50s torn off. Stand clear: %d more come down" : "%.50s torn off", nm, K.down), ml->Toast(b);
+    }
+    if (!any && !balls_.empty()) balls_.clear(); if (shaken_.size() > 400) shaken_.clear();
+}

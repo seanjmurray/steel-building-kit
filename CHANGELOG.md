@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.2.44, with Grid and Contracts 1.2.44
+
+**New**
+
+- Staging pad (tab Planning and foundations): the next parts of a site plan are brought to it and laid out in the order you build them. Green light shows the part to take next, and where it goes
+- Wrecking ball, 2.5 t and 5 t (tab Site gear): hang it from a crane by its eye and swing it into bolted steel. Each part stands a certain blow: windows least, walls more, columns most. Small blows add up. What hung on the part comes down by the same rules as after a cut
+- The pipe of a hydro turbine: up over the bank, along the ground on piers, down a cliff close to its face, with bends and collars, straight into the turbine. With several turbines side by side no pipe crosses another
+- Taco Valley can only be built on its own map. On any other map the button is gone, and nothing of it comes
+- The flag of Newfoundland and Labrador, on the 8 m flagpole and on the big one of 14 m (tab Scenery)
+- Multiplayer says what is wrong: when a player has no link to the kit, or another version of it, both of you read it on screen. F6, page Crew shows it too. Without that link a player sees no bolts and can neither bolt nor cut
+- The Crew buttons say what they do: "Bolt only" and "Bolt, unbolt, cut". Cutting needs the second
+- Guests see the pipes of the hydro turbines follow the ground, like the host does
+- Mended: the scrap magnet did nothing for a guest. The host's game pulls for them now
+- Mended: a guest without a link read "Cut through" though nothing was cut
+- F6, page Options is one page for a guest: the sounds first, then everything else each player sets for themselves
+- The kit says so on screen when CZ Site Build is missing or did not start. It can do nothing without it
+- modloader.log keeps a line for every freeze longer than a quarter of a second: how long, how busy the computer was, the rain
+
+**Good to know**
+
+- The versions between 1.2.37 and 1.2.44 were test builds. Saves and settings carry over. No piece was removed or renamed
+- In multiplayer every player needs 1.2.44
+
 ## 1.2.37, with Grid and Contracts 1.2.37
 
 **New: demolition**

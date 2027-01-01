@@ -5,8 +5,8 @@
 #include <vector>
 #include "modloader.h"
 // the menu: what its pages show, and what was clicked
-struct MenuKey { std::string group, what, chip, clash; bool usual, must; }; struct MenuOpt { std::string what, help, odd; bool host; std::vector<std::string> pick; int now;  int grp = 0; }; struct MenuCrew { unsigned long long id; std::string name; int may; bool linked; }; struct MenuPlan { std::string name, title, state; };
-struct MenuLay { std::string name, what; bool big; int small; std::vector<std::pair<std::string, int>> parts; };      // a layout; parts: what can be set up by itself; small: how many pieces its small version has
+struct MenuKey { std::string group, what, chip, clash; bool usual, must; }; struct MenuOpt { std::string what, help, odd; bool host; std::vector<std::string> pick; int now;  int grp = 0; }; struct MenuCrew { unsigned long long id; std::string name; int may, linked; }; struct MenuPlan { std::string name, title, state; };
+struct MenuLay { std::string name, what; bool big, shut = false; int small; std::vector<std::pair<std::string, int>> parts; };      // a layout; parts: what can be set up by itself; small: how many pieces its small version has
 struct Menu { bool opti = true; int tab = 0, capture = -1, cards = -1, may = 2; bool host = true, know = true; std::vector<MenuKey> keys; std::vector<MenuOpt> opts; std::vector<MenuCrew> crew; std::vector<std::pair<std::string, std::string>> site; std::vector<std::string> wrong, ask; std::vector<MenuPlan> plans; std::vector<MenuLay> lays; std::string laying; };      // lays: layouts, name and what is in it
 struct PanelView {
     bool open; char kind; std::string name, payload, live;     // kind: M message board, D dispatch board, S scale, B beacon, P location, L loadout bin, H shift board, N site plan, T the menu

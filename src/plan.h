@@ -55,8 +55,10 @@ static void Plans(int n, const double* me) {                    // once a second
     ReleaseSRWLockExclusive(&planLock);
     AcquireSRWLockExclusive(&panelLock); if (panel.open && panel.kind == 'N') { auto q = sitePlans.find(panel.name); if (q != sitePlans.end()) { panel.doneFor = q->second.set; panel.done.assign(q->second.done.begin(), q->second.done.end()); } panel.stock.clear(); for (auto& r : ready) if (r.second > 0) panel.stock[r.first] = r.second; } ReleaseSRWLockExclusive(&panelLock);
 }
+static std::vector<LightBox> StageLight();      // stage.h: the part to take next and its place
 static void PlanLight() {                                       // every tick. In CZ Site Build's view only: its boxes are seen through that view's camera, so on foot they hang before your eyes; there we draw them ourselves
     if (!SB_Building()) return;
+    { const auto v = StageLight(); for (size_t k = 0; k < v.size(); k++) if (LightUp(0x57A1F000u + k, v[k]) < 0) break; }
     static bool told; int r = -2; for (size_t k = 0; k < lightBoxes.size(); k++) { r = LightUp(0x57A10000u + k, lightBoxes[k]); if (r < 0) break; } if (r != -2) lightsDrawn = r;
     if (r == -1 && !told) { told = true; ml->Log(MOD, "site plans: no boxes of light, they need CZ Site Build 1.1.23 or newer"); }
 }
@@ -67,6 +69,7 @@ static void LightFrame() {
     static int (*cam)(double*, double*, float*); static int (*glow)(double*, int); if (!cam) cam = (int (*)(double*, double*, float*))kit_("STL_CameraV1"); if (!glow) glow = (int (*)(double*, int))kit_("STL_GlowV1");
     LightCam c; if (!cam || !cam(c.eye, c.dir, &c.fov)) return; SndEar(c.eye, c.dir, GetTickCount()); if (SB_Building()) return; static bool said; MLImGui g; memset(&g, 0, sizeof g); if (!ml->ImGui || !ml->ImGui(&g)) return; litAt = GetTickCount();
     static double raw[40 * 16]; const int n = glow ? glow(raw, 40) : 0; std::vector<LightBox> piece; for (int k = 0; k < n; k++) { LightBox b; memcpy(b.at, raw + 16 * k, sizeof(double) * 15); b.rgba = (unsigned)raw[16 * k + 15]; piece.push_back(b); }
+    for (auto& b : StageLight()) if (hypot(b.at[0] - c.eye[0], b.at[2] - c.eye[2]) < 120) piece.push_back(b);
     static int (*ropes)(double*, int); if (!ropes) ropes = (int (*)(double*, int))kit_("STL_LinesV1"); static double rope[16 * 8]; const int m = ropes ? ropes(rope, 16) : 0; std::vector<LightRope> R; for (int k = 0; k < m; k++) { LightRope q; memcpy(q.a, rope + 8 * k, 24); memcpy(q.b, rope + 8 * k + 3, 24); q.slack = rope[8 * k + 6]; R.push_back(q); } RopeDraw(g, c, R);
     if (!piece.empty()) LightDraw(g, c, {}, piece); if (!said) { said = true; ml->Log(MOD, "light: drawn over the picture, eye %.1f %.1f %.1f, view %.0f degrees", c.eye[0], c.eye[1], c.eye[2], c.fov); }
 }

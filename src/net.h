@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include "modloader.h"
+#include "version.h"
 typedef unsigned long long Id;
 struct Peer { int no; Id id; };
 struct Net {
@@ -64,10 +65,11 @@ struct Net {
 typedef std::map<std::string, std::string> Table;
 struct Link {
     Net net; Table view;                                       // at a guest's: the host's table
+    int ver = 0;                                               // at a guest's: the kit of the host, 0: one from before 1.2.43, which does not say
     bool linked; int may; DWORD heard, hello, told; Id hostId; unsigned sid; std::vector<std::pair<Peer, std::string>> asks; std::vector<std::string> notes;
-    struct Guest { Table sent; DWORD last; int wrong; bool on; }; std::map<Id, Guest> guests;
+    struct Guest { Table sent; DWORD last; int wrong; bool on; int ver; }; std::map<Id, Guest> guests;
     static unsigned hash(const Table& t) { unsigned h = 2166136261u; for (auto& e : t) { for (char c : e.first) h = (h ^ (unsigned char)c) * 16777619u; h = (h ^ 1) * 16777619u; for (char c : e.second) h = (h ^ (unsigned char)c) * 16777619u; h = (h ^ 2) * 16777619u; } return h; }
-    void Reset() { view.clear(); linked = false; may = 0; heard = hello = told = 0; hostId = 0; asks.clear(); notes.clear(); guests.clear(); sid = GetTickCount() * 2654435761u | 1; }
+    void Reset() { view.clear(); linked = false; may = 0; heard = hello = told = 0; hostId = 0; ver = 0; asks.clear(); notes.clear(); guests.clear(); sid = GetTickCount() * 2654435761u | 1; }
     bool Start(const MLApi* api, const char* mod, int channel) { Reset(); return net.Start(api, mod, channel); }
     // the host's part: hear the requests, keep every guest's table up to date
     void Host(const Table& now, int (*allowed)(Id), unsigned every) {
@@ -78,8 +80,8 @@ struct Link {
             const Peer* who = 0; for (auto& p : P) if (p.id == from) who = &p; if (!who || m.empty()) continue;      // only those in this session
             Guest& g = guests[from];
             if (m[0] == 'H') {
-                int fresh = 0; unsigned h = 0; if (sscanf(m.c_str(), "H1 %d %u", &fresh, &h) != 2) continue; char b[64]; snprintf(b, sizeof b, "W%u %d", sid, allowed(from)); net.Say(from, b);
-                if (!g.on) net.ml->Log(net.mod, "between players: player %d is linked", who->no);
+                int fresh = 0, v_ = 0; unsigned h = 0; if (sscanf(m.c_str(), "H1 %d %u v%d", &fresh, &h, &v_) < 2) continue; g.ver = v_; char b[64]; snprintf(b, sizeof b, "W%u %d v%d", sid, allowed(from), KITVER); net.Say(from, b);
+                if (!g.on) net.ml->Log(net.mod, v_ ? "between players: player %d is linked, kit %d" : "between players: player %d is linked, kit from before 1.2.43", who->no, v_);
                 g.wrong = !fresh && h != hash(g.sent) ? g.wrong + 1 : 0; if (fresh || g.wrong >= 2 || !g.on) { g.sent.clear(); g.wrong = 0; net.Say(from, "C"); } g.on = true; g.last = t;
             } else if (m[0] == 'A' && g.on && asks.size() < 64) asks.push_back({ *who, m.substr(1) });
         }
@@ -98,13 +100,13 @@ struct Link {
         if (!host) { if (linked || !view.empty()) Reset(); return false; } if (host != hostId) { Reset(); hostId = host; }
         Id from; std::string m; for (int k = 0; k < 64 && net.Hear(&from, &m); k++) {
             if (from != host || m.empty()) continue;
-            if (m[0] == 'W') { unsigned s = 0; int a = 0; if (sscanf(m.c_str(), "W%u %d", &s, &a) == 2) { if (!linked) net.ml->Log(net.mod, "between players: linked to the host"); linked = true; may = a; heard = t; } }
+            if (m[0] == 'W') { unsigned s = 0; int a = 0, v_ = 0; const int got = sscanf(m.c_str(), "W%u %d v%d", &s, &a, &v_); if (got >= 2) { if (got == 3) ver = v_; if (!linked) net.ml->Log(net.mod, "between players: linked to the host"); linked = true; may = a; heard = t; } }
             else if (m[0] == 'C') view.clear();
             else if (m[0] == 'T') notes.push_back(m.substr(1, 100));
             else if (m[0] == 'M') { heard = t; size_t a = 1; while (a < m.size()) { size_t e = m.find('\n', a); if (e == std::string::npos) break; const std::string l = m.substr(a, e - a); a = e + 1; if (l.empty()) continue; if (l[0] == '-') view.erase(l.substr(1)); else { const size_t b = l.find('\t'); if (b != std::string::npos) view[l.substr(1, b - 1)] = l.substr(b + 1); } } if (view.size() > 20000) view.clear(); }
         }
         if (linked && t - heard > 12000) { linked = false; net.ml->Log(net.mod, "between players: the host does not answer"); }
-        if (!hello || t - hello > (linked ? 2500u : 1000u)) { hello = t ? t : 1; net.Welcome(host); char b[64]; snprintf(b, sizeof b, "H1 %d %u", linked ? 0 : 1, hash(view)); net.Say(host, b); }
+        if (!hello || t - hello > (linked ? 2500u : 1000u)) { hello = t ? t : 1; net.Welcome(host); char b[64]; snprintf(b, sizeof b, "H1 %d %u v%d", linked ? 0 : 1, hash(view), KITVER); net.Say(host, b); }
         return linked;
     }
     bool Ask(const std::string& what) { return linked && net.Say(hostId, "A" + what); }

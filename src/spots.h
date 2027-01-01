@@ -569,6 +569,7 @@ static const struct Spot { const char* id; int end; float at[3], half[3]; } SPOT
     { "stl_blamp", 0, { 0.00f, 0.08f, 0.00f }, { 0.31f, 0.16f, 0.31f } },
     { "stl_flagb_us", 0, { 0.00f, 0.08f, 0.00f }, { 0.39f, 0.16f, 0.39f } },
     { "stl_flagb_tm", 0, { 0.00f, 0.08f, 0.00f }, { 0.39f, 0.16f, 0.39f } },
+    { "stl_flagb_nl", 0, { 0.00f, 0.08f, 0.00f }, { 0.39f, 0.16f, 0.39f } },
     { "stl_lo2_l", 0, { -7.10f, 0.08f, -4.60f }, { 0.56f, 0.16f, 0.56f } },
     { "stl_lo2_l", 0, { -7.10f, 0.08f, 4.60f }, { 0.56f, 0.16f, 0.56f } },
     { "stl_lo2_l", 1, { 7.10f, 0.08f, -4.60f }, { 0.56f, 0.16f, 0.56f } },

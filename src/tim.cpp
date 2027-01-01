@@ -1327,6 +1327,12 @@ static const Slot SLOTS[] = {
     { "stl_slab2_r", "stl_embed2", { 0, 0.835, 4.5 }, { 0, 0.2, 0 }, 0, 0, 27 },
     { "stl_slab2_r", "stl_embed2", { 0, 0.835, -1.5 }, { 0, 0.2, 0 }, 0, 0, 27 },
     { "stl_slab2_r", "stl_embed2", { 0, 0.835, -4.5 }, { 0, 0.2, 0 }, 0, 0, 27 },
+    // the flag of Newfoundland and Labrador: where the other big flags go
+    { "stl_flagb_nl", "stl_flagb_f", { 0, 0.306, 0 }, { 0, 0.3, 0 }, 0, 0, 0 },
+    { "stl_flagb_nl", "stl_m_roof", { 0, 0.305, 0 }, { 0, 0.3, 0 }, 0, 0, 9 },
+    { "stl_flagb_nl", "stl_m_deck", { 0, 0.355, 0 }, { 0, 0.3, 0 }, 0, 0, 9 },
+    { "stl_flagb_nl", "stl_truss", { 0, 1.800, 0 }, { 0, 0.3, 0 }, 0, 0, 9 },
+    { "stl_flagb_nl", "stl_an_s", { 0, 0.03, 0 }, { 0, 0.3, 0 }, 0, 0, 0 },
     { "-", "-", { 0, 0, 0 }, { 0, 0, 0 }, 7, 0, 0 },      // KEEP, always the last one: bolted to that one, wherever it is
 };
 static const int OWNSLOTS = sizeof SLOTS / sizeof *SLOTS; static int NSLOTS = OWNSLOTS; static const int KEEP = OWNSLOTS - 1;
@@ -1358,6 +1364,8 @@ static const char* boltedNow(int mask, int full) { static char b[48]; if (full =
 static bool leftAlone(const char* name);
 static bool ofSlot(const std::string& name, int s) { const char* p = name.c_str() + (name.compare(0, 10, "delivered_") ? 0 : 10); const char* u = strrchr(p, '_'); return !strcmp(p, SLOTS[s].panel) || (u && atoi(u + 1) && !strncmp(p, SLOTS[s].panel, u - p) && !SLOTS[s].panel[u - p]); }      // a guest with other add-ons than the host counts their places another way
 #include "net.h"
+#include "linksay.h"
+#include "missing.h"
 static Link link_; static bool guest_, linked_;                 // a guest, whose bolts are the host's
 static std::map<std::string, Nail> nails;
 static std::map<std::string, bool> seen;
@@ -1928,8 +1936,8 @@ static void WrenchBolt(uintptr_t site, int n, const double w0[3], DWORD now) {
     ml->Log(MOD, "wrench: %s", P.name);
 }
 // ---- who may bolt. The host sets it for each player, by Steam id: 0 nothing, 1 bolt, 2 bolt and unbolt
-static const char* const MAYS[3] = { "May not bolt", "May bolt, not unbolt", "May bolt and unbolt" };
-static std::map<Id, int> crew; static bool crewRead; static int crewPage = -1; static DWORD crewUntil;
+static const char* const MAYS[3] = { "May not bolt", "May bolt, not unbolt or cut", "May bolt, unbolt and cut" };
+static std::map<Id, int> crew; static uintptr_t siteSaid; static bool crewRead; static int crewPage = -1; static DWORD crewUntil;
 static void ReadCrew() { if (crewRead) return; crewRead = true; const std::string t = LongGet(ml, MOD, "crew"); for (size_t a = 0; a < t.size();) { size_t e = t.find(',', a); if (e == std::string::npos) e = t.size(); Id id; int v; if (sscanf(t.substr(a, e - a).c_str(), "%llu=%d", &id, &v) == 2 && v >= 0 && v <= 2) crew[id] = v; a = e + 1; } }
 static void KeepCrew() { std::string o; for (auto& c : crew) { char b[40]; snprintf(b, sizeof b, "%llu=%d", c.first, c.second); o += (o.empty() ? "" : ",") + std::string(b); } LongSet(ml, MOD, "crew", o); }
 static int newcomers() { char v[16] = ""; ml->Setting(MOD, "guests", v, sizeof v); return !strcmp(v, "none") ? 0 : !strcmp(v, "bolt") ? 1 : 2; }
@@ -1941,8 +1949,8 @@ extern "C" __declspec(dllexport) void STL_LeaveV1(const char* name) { if (name) 
 extern "C" __declspec(dllexport) int STL_MayV1(unsigned long long id) { return mayOf(id); }
 extern "C" __declspec(dllexport) int STL_MineV1(void) { return !guest_ ? 2 : linked_ ? link_.may : -1; }
 // for the menu of the grid add-on: the players and what each may do, one a line: id~may~linked~name, the last one for everyone new
-extern "C" __declspec(dllexport) int STL_CrewV1(char* out, int n) { std::string o; char b[96]; for (auto& p : link_.net.Players()) { auto g = link_.guests.find(p.id); std::string nm = link_.net.NameOf(p); for (char& c : nm) if (c == '\n' || c == '~') c = ' '; if (nm.size() > 40) nm.resize(40); snprintf(b, sizeof b, "%llu~%d~%d~%s\n", (unsigned long long)p.id, mayOf(p.id), g != link_.guests.end() && g->second.on ? 1 : 0, nm.c_str()); o += b; } snprintf(b, sizeof b, "0~%d~1~Everyone new\n", newcomers()); o += b; snprintf(out, n, "%s", o.c_str()); return (int)o.size(); }
-static void SetMay(Id id, int v) { if (v < 0 || v > 2) return; if (!id) { static const char* const V[3] = { "none", "bolt", "all" }; ml->SetSetting(MOD, "guests", V[v]); return; } ReadCrew(); crew[id] = v; KeepCrew(); link_.Tell(id, v == 0 ? "The host took your wrench: you can not bolt now" : v == 1 ? "You may bolt now" : "You may bolt and unbolt now"); char b[48]; snprintf(b, sizeof b, "W%u %d", link_.sid, v); link_.net.Say(id, b); }
+extern "C" __declspec(dllexport) int STL_CrewV1(char* out, int n) { std::string o; char b[96]; for (auto& p : link_.net.Players()) { std::string nm = link_.net.NameOf(p); for (char& c : nm) if (c == '\n' || c == '~') c = ' '; if (nm.size() > 40) nm.resize(40); snprintf(b, sizeof b, "%llu~%d~%d~%s\n", (unsigned long long)p.id, mayOf(p.id), linkOf(link_, p.id), nm.c_str()); o += b; } snprintf(b, sizeof b, "0~%d~1~Everyone new\n", newcomers()); o += b; snprintf(out, n, "%s", o.c_str()); return (int)o.size(); }
+static void SetMay(Id id, int v) { if (v < 0 || v > 2) return; if (!id) { static const char* const V[3] = { "none", "bolt", "all" }; ml->SetSetting(MOD, "guests", V[v]); return; } ReadCrew(); crew[id] = v; KeepCrew(); link_.Tell(id, v == 0 ? "The host took your wrench: you can not bolt now" : v == 1 ? "You may bolt now, not unbolt or cut" : "You may bolt, unbolt and cut now"); char b[48]; snprintf(b, sizeof b, "W%u %d", link_.sid, v); link_.net.Say(id, b); }
 extern "C" __declspec(dllexport) void STL_CrewSetV1(unsigned long long id, int may) { if (!guest_) SetMay(id, may); }
 static bool hidden;                                             // the build cards
 static void CardsSaid() { char k[24] = "", b[112]; ml->KeyName("stl_grid_code", "menu", k, sizeof k); const char* w = ", Options"; if (!k[0]) ml->KeyName(MOD, "cards", k, sizeof k), w = ""; if (hidden) snprintf(b, sizeof b, "Build cards are hidden, bolts locked. %s%s brings them back", k, w); else snprintf(b, sizeof b, "Build cards on"); ml->Toast(b); }
@@ -1961,8 +1969,8 @@ static bool Crew(bool next, bool change) {
     }
     MLCard c; memset(&c, 0, sizeof c); ml->KeyName(MOD, "crew_list", k1, sizeof k1); ml->KeyName(MOD, "nail", k2, sizeof k2);
     if (all_) snprintf(title, sizeof title, "Crew: everyone new"); else snprintf(title, sizeof title, "Crew: %s", link_.net.NameOf(p).c_str());
-    snprintf(state, sizeof state, "%s", MAYS[all_ ? newcomers() : mayOf(p.id)]); auto g = link_.guests.find(p.id);
-    if (all_) snprintf(hint, sizeof hint, P.empty() ? "Nobody else is here" : "For players you have not set yet"); else snprintf(hint, sizeof hint, "%d of %d%s", crewPage + 1, (int)P.size(), g == link_.guests.end() || !g->second.on ? ". Not linked yet: needs the same version of the mod" : "");
+    snprintf(state, sizeof state, "%s", MAYS[all_ ? newcomers() : mayOf(p.id)]);
+    if (all_) snprintf(hint, sizeof hint, P.empty() ? "Nobody else is here" : "For players you have not set yet"); else snprintf(hint, sizeof hint, "%d of %d%s", crewPage + 1, (int)P.size(), !linkOf(link_, p.id) ? ". Not linked: needs the same version of the mod" : linkOf(link_, p.id) == 2 ? ". Has another version of the mod" : "");
     c.title = title; c.state = state; c.hint = hint; c.keys = 2; c.key[0] = k1; c.what[0] = "Next"; c.key[1] = k2; c.what[1] = "Change"; ml->Card(&c); return true;
 }
 static bool HoistTo(uintptr_t site, const std::string& name, const double* at, float yaw, DWORD now); static bool standsUp(const SBPlaced& p); static std::string BraceIt(uintptr_t site, int n, int i, DWORD now);
@@ -2039,6 +2047,8 @@ static bool NailHold(uintptr_t site, SBPlaced& p, Nail& k, const double* t, floa
 #include "lifteye.h"
 #include "section.h"
 #include "magnet.h"
+#include "lay.h"
+#include "ball.h"
 #include "hush.h"
 // a piece that has no place, standing on a loose floor piece: people take that for a foundation. What to do instead, or null
 static const char* onLooseFloor(int n, const SBPlaced& P) {
@@ -2059,7 +2069,7 @@ static void KeptTick(int n, DWORD now) {
 }
 static void OnTick(uintptr_t site) {
     int n = SB_AllPlaced(site, all, 2048); meterPieces = n;
-    if (n < 0) return;
+    if (n < 0) { static NoCz no; if (no.Say(site, czThere(), GetTickCount())) { ml->Toast(NO_CZ); if (!no.logged) no.logged = true, ml->Log(MOD, "CZ Site Build is not there: its site_build.dll is not loaded. The kit needs it, in the folder mods beside ours"); } return; }
     if (n > 2048) n = 2048;
     siteN_ = sectionN = n;
     if (site != lastSite) { KeptRead(); nails.clear(); seen.clear(); held.clear(); wrenches.clear(); link_.Reset(); lastSite = site; siteAt = GetTickCount(); }
@@ -2070,6 +2080,7 @@ static void OnTick(uintptr_t site) {
     }
     int me_ = 0; guest_ = ml->version >= 5 && ml->Session && ml->Session(&me_) && me_ != 0; linked_ = guest_ && link_.Guest_();
     for (auto& t : link_.notes) ml->Toast(t.c_str()); link_.notes.clear();
+    { static LinkSays says; if (site != siteSaid) siteSaid = site, says = LinkSays(); int me2 = 0; const bool with_ = ml->version >= 5 && ml->Session && ml->Session(&me2); if (link_.net.ready && with_ && now - siteAt > 5000) { if (guest_) says.Guest(link_, linked_, now); else says.Host(link_, now); } for (auto& o : says.out) { ml->Toast(o.first.c_str()); if (!o.second.empty()) ml->Log(MOD, "between players: %s", o.second.c_str()); } says.out.clear(); }
     { static DWORD said; if (wrongForm) { wrongForm = 0; if (!said || now - said > 15000) said = now, ml->Toast("A floor form takes the blue \"Floor 25 cm\" edges and posts"); } }
     readLevel(guest_, linked_, link_.view);
     if (linked_) {                                             // the bolts are the host's: the same pieces, the same ends
@@ -2142,24 +2153,25 @@ static void OnTick(uintptr_t site) {
         ++it;
     }
     quiet_.clear(); if (!guest_) { HoistTick(site, n, now); double w_[3]; if (!hoists.empty() && ml->PlayerPos(site, w_)) LiftMarks(n, w_, !sits_, now); }
-    ShearTick(site, n, now); MagnetTick(site, n, now); if (!guest_) FallTick(site, n, now), KeptTick(n, now); else if (linked_) BendView(link_.view, now); BendTick(site, n, now, guest_);
+    ShearTick(site, n, now); MagnetTick(site, n, now); LayTick(site, n, now); BallTick(site, n, now); if (!guest_) FallTick(site, n, now), KeptTick(n, now); else if (linked_) BendView(link_.view, now); BendTick(site, n, now, guest_);
     if (!guest_) {
         for (auto& a : link_.asks) {
             if (TagAsk(a.first, a.second, mayOf(a.first.id) > 0)) continue;
             if (SectionAsk(site, n, a.first, a.second, mayOf(a.first.id) > 1, now)) continue;
+            if (MagAsks(a.first, a.second, now)) continue;
             if (CutAsk(site, n, a.first, a.second, mayOf(a.first.id) > 1, now)) continue;
             char name[96]; int end, bolt; double at[3]; if (sscanf(a.second.c_str(), "%95s %d %d %lf %lf %lf", name, &end, &bolt, at, at + 1, at + 2) != 6) continue;
             const int may = mayOf(a.first.id); const std::string told = may < (bolt ? 1 : 2) ? may ? "The host lets you bolt, not unbolt" : "The host has not given you a wrench yet" : Act(site, n, name, end, bolt != 0, at);
             if (!told.empty()) link_.Tell(a.first.id, told); ml->Log(MOD, "player %d: %s %s, end %d: %s", a.first.no, bolt ? "bolt" : "unbolt", name, end, told.c_str());
         }
         link_.asks.clear(); static DWORD made; static Table T; const bool some = !link_.guests.empty();
-        if (some && now - made >= 100) { made = now; T.clear(); for (auto& k : nails) { char b[160]; snprintf(b, sizeof b, "%s %d %d %d %u", k.second.host.c_str(), k.second.slot, k.second.mask, k.second.full, k.second.corners); T[k.first] = b; } T["#level"] = std::to_string(level_); } if (some) { for (auto it = T.begin(); it != T.end();) if (!it->first.compare(0, 4, "#tag")) it = T.erase(it); else ++it; TagTable(T); BendTable(T); }
+        if (some && now - made >= 100) { made = now; T.clear(); for (auto& k : nails) { char b[160]; snprintf(b, sizeof b, "%s %d %d %d %u", k.second.host.c_str(), k.second.slot, k.second.mask, k.second.full, k.second.corners); T[k.first] = b; } T["#level"] = std::to_string(level_); } if (some) { for (auto it = T.begin(); it != T.end();) if (!it->first.compare(0, 4, "#tag") || !it->first.compare(0, 4, "#mag")) it = T.erase(it); else ++it; TagTable(T); BendTable(T); MagTable(T); }
         link_.Host(T, &mayOf, 100);
         static std::map<Id, bool> greeted; for (auto& p : link_.net.Players()) { auto g = link_.guests.find(p.id); const bool on = g != link_.guests.end() && g->second.on; if (on && !greeted[p.id]) { char b[96], key[24] = ""; ml->KeyName(MOD, "crew_key", key, sizeof key); snprintf(b, sizeof b, "%s: %s. %s to change", link_.net.NameOf(p).c_str(), mayOf(p.id) == 2 ? "may bolt and unbolt" : mayOf(p.id) ? "may bolt" : "may not bolt", key); ml->Toast(b); greeted[p.id] = true; } }
     }
     // CZ holds these objects still; say each tick that the loose ones are ours, so they can be carried and lifted
     for (int i = 0; i < n; i++)
-        if (!all[i].moving && (isPanel(all[i].id) ? !nails.count(all[i].name) && !leftAlone(all[i].name) : cutOf(all[i].id) != NULL && !nails.count(all[i].name)) && held != all[i].name && !quiet_.count(all[i].name)) SB_Mine(site, all[i].machine);
+        if (!all[i].moving && (isPanel(all[i].id) ? !nails.count(all[i].name) && !leftAlone(all[i].name) : (cutOf(all[i].id) != NULL || ballIs(all[i].id)) && !nails.count(all[i].name)) && held != all[i].name && !quiet_.count(all[i].name)) SB_Mine(site, all[i].machine);
     {
         int who = 0;
         if (!(ml->version >= 5 && ml->Session && ml->Session(&who) && who != 0)) { bool any = false; for (auto& g : link_.guests) any |= g.second.on; if (!any) Wrenches(site, n, hidden, now); }      // linked guests have keys of their own
@@ -2452,7 +2464,10 @@ static void BoltSounds(int n, DWORD now) {
     was.swap(is); if (H.size() > 6) return;                    // so many at once is a table arriving, not a wrench
     for (auto& h : H) { const int i = byName(n, h.name); if (i < 0 || all[i].moving) continue; double w[3] = { all[i].at[0], all[i].at[1], all[i].at[2] }; const Joint* j = jointsOf(all[i].id); if (j && h.end < j->n) { const double p[3] = { j->p[h.end][0], 0.2, j->p[h.end][1] }; SB_World(all[i].at, all[i].yaw, p, w); } Snd(h.on ? "wrench" : "unbolt", w, 1, 0); if (h.all_) Snd("done", all[i].at, 1, 940); }
 }
-static void OnTickTimed(uintptr_t site) { MeterTick(site, "bolts and tag lines", OnTick); }
+#include "stall.h"
+static volatile int looseNow;
+static void OnTickTimed(uintptr_t site) { const double a = msNow(); MeterTick(site, "bolts and tag lines", OnTick); static unsigned k; if ((++k & 31) == 0) { int c = 0; for (int i = 0; i < siteN_; i++) c += all[i].moving || !nails.count(all[i].name); looseNow = c; } stall::Tick(a, msNow()); }
+static void OnFrameTimed(uintptr_t site) { stall::Frame(site, looseNow); CutFrame(site); }
 static void OnDrawTimed(uintptr_t object, uint8_t* item) { MeterDraw([&] { OnDraw(object, item); }); }
 BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     if (why != DLL_PROCESS_ATTACH) return TRUE;
@@ -2460,7 +2475,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     if (!(ml = MLBind())) return TRUE;
     AddRows(); for (auto& c : CUTS) TITLES.push_back({ c.id, c.name });
     link_.Start(ml, MOD, 5394001); Hush::it().Start(ml, MOD);
-    if (!ml->Subscribe(MOD, ML_FRAME, (void*)&CutFrame)) cutHere = 0, ml->Log(MOD, "shear: no frame event, cut pieces are taken away at once");
+    if (!ml->Subscribe(MOD, ML_FRAME, (void*)&OnFrameTimed)) cutHere = 0, ml->Log(MOD, "shear: no frame event, cut pieces are taken away at once");
     ml->Log(MOD, ml->Subscribe(MOD, ML_TICK, (void*)&OnTickTimed) ? "ready" : "the tick event is not available");
     if (!ml->Subscribe(MOD, ML_CAMERA, (void*)&OnCamera)) ml->Log(MOD, "no camera event");
     if (!ml->Subscribe(MOD, ML_DRAW_ITEM, (void*)&OnDrawTimed)) ml->Log(MOD, "no draw_item event: pieces are not highlighted");

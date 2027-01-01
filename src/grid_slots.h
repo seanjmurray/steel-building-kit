@@ -634,4 +634,9 @@ static const struct Place { const char* piece; const char* host; double p[3]; do
     { "stl_slab2_r", "stl_embed2", { 0, 0.835, 4.5 }, 0 },
     { "stl_slab2_r", "stl_embed2", { 0, 0.835, -1.5 }, 0 },
     { "stl_slab2_r", "stl_embed2", { 0, 0.835, -4.5 }, 0 },
+    { "stl_flagb_nl", "stl_flagb_f", { 0, 0.306, 0 }, 0 },
+    { "stl_flagb_nl", "stl_m_roof", { 0, 0.305, 0 }, 0 },
+    { "stl_flagb_nl", "stl_m_deck", { 0, 0.355, 0 }, 0 },
+    { "stl_flagb_nl", "stl_truss", { 0, 1.800, 0 }, 0 },
+    { "stl_flagb_nl", "stl_an_s", { 0, 0.03, 0 }, 0 },
 };

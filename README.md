@@ -6,13 +6,15 @@
 
 ![A truck crosses a 24 m truss bridge built from the kit](images/truss_bridge.jpg)
 
-## New in 1.2.37
+## New in 1.2.44
 
-- **Demolition:** a beam shear for the excavator, a magnet that picks up the scrap, and a bay that buys it. Cut a post, and the bolts that are left hold or let go
-- **Lift it in one piece:** bolt a frame, a tower or a bridge span together on the ground and crane all of it at once
-- **Eight ready-made plants** in the site planner, from a wind turbine to an oil field
-- **Doors that open** when you come near, and placing without a crane if you want it
-- **Faster on big sites**
+- **Wrecking ball:** hang it from a crane and swing it into bolted steel. Blows add up until a part comes loose, and what hung on it comes down
+- **Staging pad:** the next parts of a site plan, laid out beside the job in the order you build them
+- **Hydro pipes that fit the ground:** over the bank, along on piers, down the cliff
+- **Multiplayer:** the scrap magnet works for guests, and both players read on screen when a version does not match or a mod is missing
+- **Newfoundland and Labrador flag**
+
+Before that, in 1.2.37: demolition with beam shear and scrap magnet, sections lifted in one piece, ready-made plants, doors that open.
 
 Everything else: [CHANGELOG](CHANGELOG.md)
 
@@ -48,7 +50,7 @@ You need the [Dirt Town Mod Loader](https://www.nexusmods.com/dirttown/mods/87) 
 2. Close the game and extract the zip
 3. Drag the folder `mods` from the zip onto your Dirt Town folder and let Windows merge it. In Steam: right-click Dirt Town > Manage > Browse local files
 
-That is all. Start the game, press **P** on foot for the pieces and **F6** for the menu. Saves and settings stay when you update. In multiplayer, everybody needs the same version.
+That is all. Start the game, press **P** on foot for the pieces and **F6** for the menu. Saves and settings stay when you update. In multiplayer, every player installs all of it, in the same versions: the Mod Loader, CZ's mods and the kit. Who has only the pieces sees no bolts and cannot bolt or cut.
 
 ### Manuals
 

@@ -160,7 +160,13 @@ function step(dt)
 	local me = loader.player_pos()
 	if phase == "look" then
 		if began < 3 then return end
-		if not here() then phase = "elsewhere" loader.toast('This sign belongs on the map "Taco Valley 2"') return end
+		local fits = here()
+		if KEEP and grid.map and grid.map(if fits then 1 else 0) == 1 then -- it was only sent to look at the map, and this is another one
+			phase = "elsewhere"
+			for _, m in world.machines() do if string.sub(m.name, 1, 24) == "delivered_stl_demo_board" then world.remove(m.name) end end
+			return
+		end
+		if not fits then phase = "elsewhere" loader.toast('This sign belongs on the map "Taco Valley 2"') return end
 		if ck == 1 and store then for i, s in STOPS do if store.get(WHO, s[1]) then found[i] = true end end end
 		local n = count()
 		if n == nil then return end

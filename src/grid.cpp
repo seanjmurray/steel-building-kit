@@ -402,11 +402,11 @@ static void Chip(uintptr_t site, int n, double sec) {
     ReleaseSRWLockExclusive(&askLock);
 }
 // ---- the river intakes: real water at the rack, and the ground under the pipe to its turbine
-struct Intake { double at[3], depth, level, wait_; bool known; std::vector<double> ground; std::string turbine; double from[3], to[3]; };
+#include "penstock.h"
+struct Intake { double at[3], depth, level, wait_; bool known; std::vector<double> ground; std::string turbine; PenWay way; std::vector<PenRod> rods; std::vector<double> madeOf_; double drop; };
 static std::map<std::string, Intake> intakes; static bool anyWater;
 static bool isHost = true, shared; static double loadsWeighed, tonnesWeighed, loadsExact; static const double WHEEL_MW = 0.5, WHEEL_DEEP = 0.4;
 static std::map<std::string, double> wheelDepth;               // how deep each water wheel hangs in the river, by its base
-static const int PIPE = 12;
 static void River(int n, double sec) {
     char v[16] = ""; ml->Setting(MOD, "water", v, sizeof v); anyWater = !strcmp(v, "any");
     AcquireSRWLockExclusive(&askLock); std::map<std::string, bool> here;
@@ -419,7 +419,7 @@ static void River(int n, double sec) {
         told.erase(name); q.wait_ -= sec; if (q.wait_ > 0) continue;
         q.wait_ = 6; if (ownerAlive(name)) continue;
         for (int k = 0; k < 6; k++) { const double p[3] = { k % 3 * 1.2 - 1.2, 0, k < 3 ? 2.6 : 4.2 }; double w[3]; SB_World(all[i].at, all[i].yaw, p, w); putOwn(i, k, 5, p[0], p[2], w[0], w[2], 0); }
-        if (!q.turbine.empty()) for (int k = 0; k <= PIPE; k++) { const double t = k / (double)PIPE; Ask a = { 0, 1, q.from[0] + (q.to[0] - q.from[0]) * t, q.from[2] + (q.to[2] - q.from[2]) * t }; put(name, 10 + k, a); }
+        if (!q.turbine.empty()) for (int k = 0; k <= PIPE; k++) { double x, z; penAt(q.way, k, &x, &z); Ask a = { 0, 1, x, z }; put(name, 10 + k, a); }
     }
     for (auto it = intakes.begin(); it != intakes.end();) if (here.count(it->first)) ++it; else it = intakes.erase(it);
     ReleaseSRWLockExclusive(&askLock);
@@ -614,6 +614,7 @@ static void Share() {
     std::vector<int> in; for (int i = 0; i < (int)hostOf.size(); i++) if (!all[i].moving && !strcmp(all[i].id, "stl_hyd_in")) in.push_back(i);
     std::vector<bool> used(in.size());
     const double wind = Wind();
+    std::vector<std::pair<Node*, int>> feeds;      // a turbine and its intake
     for (Node& q : nodes) {
         if (q.kind == K_WIND) q.mw = WIND_MW * wind;
         if (q.kind == K_SOLAR) q.mw = SOLAR_MW;
@@ -622,20 +623,26 @@ static void Share() {
         if (q.kind == K_WHEEL) { auto w = hostOf[q.i] >= 0 ? wheelDepth.find(all[hostOf[q.i]].name) : wheelDepth.end(); q.flow = anyWater || (!isHost && !shared) ? 1 : w == wheelDepth.end() || w->second < 0.05 ? 0 : std::min(1.0, w->second / WHEEL_DEEP); q.mw = WHEEL_MW * q.flow; if (w != wheelDepth.end() && !anyWater && w->second < 0.05) say("Water wheel: it hangs dry. Set the blue edge of its base over the water"); }
         if (q.kind == K_STEAM) q.mw = q.station >= 0 ? stations[q.station].mw : 0;
         if (q.kind != K_HYDRO) continue;
-        int best = -1; double drop = 0.5, flow_ = 1; bool near_ = false, dry = false;
+        int best = -1; double drop = 0.5, flow_ = 1, far_ = 1e9; bool near_ = false, dry = false;
         for (size_t k = 0; k < in.size(); k++) if (!used[k] && flat(all[in[k]].at, q.at) <= INTAKE_REACH) {
             near_ = true; auto w = intakes.find(all[in[k]].name); const bool real = w != intakes.end() && w->second.known && !anyWater;
             if (real && w->second.depth < 0.08) { dry = true; continue; }
-            const double h = (real ? std::max(w->second.level, all[in[k]].at[1] - 1) : all[in[k]].at[1]) - q.at[1]; if (h > drop) drop = h, best = (int)k, flow_ = real ? std::min(1.0, w->second.depth / 0.8) : 1;
+            const double h = (real ? std::max(w->second.level, all[in[k]].at[1] - 1) : all[in[k]].at[1]) - q.at[1]; const double d = flat(all[in[k]].at, q.at); if (h > 0.5 && (h > drop + 0.5 || (h > drop - 0.5 && d < far_))) drop = h, far_ = d, best = (int)k, flow_ = real ? std::min(1.0, w->second.depth / 0.8) : 1;      // the highest water; of two alike, the nearer
         }
         q.drop = best >= 0 ? drop : 0; q.flow = flow_;
         for (auto& w : intakes) if (w.second.turbine == all[q.i].name) w.second.turbine.clear();
         if (best >= 0) {
             used[best] = true; q.mw = std::min(HYDRO_MW, HYDRO_PER_M * drop) * flow_;
-            Intake& w = intakes[all[in[best]].name]; w.turbine = all[q.i].name; const double back[3] = { 0, 0.6, -1.7 }, mouth[3] = { 1.1, 1.25, -3.1 }; SB_World(all[in[best]].at, all[in[best]].yaw, back, w.from); SB_World(q.at, q.yaw, mouth, w.to);
+            Intake& w = intakes[all[in[best]].name]; w.turbine = all[q.i].name; w.drop = drop; feeds.push_back({ &q, in[best] });
         }
         else say(dry ? "Hydro turbine: its river intake stands dry. Set the rack in the water" : near_ ? "Hydro turbine: the water must stand higher than it" : "Hydro turbine: no free river intake within 80 m");
     }
+    // pipes that cross are changed over: the shorter way for both of them. Each turbine then has the drop and the water of its own intake
+    auto gives = [&](const Node& q, int k, double* drop, double* flow_) { auto w = intakes.find(all[k].name); const bool real = w != intakes.end() && w->second.known && !anyWater; if (real && w->second.depth < 0.08) return false; *drop = (real ? std::max(w->second.level, all[k].at[1] - 1) : all[k].at[1]) - q.at[1]; *flow_ = real ? std::min(1.0, w->second.depth / 0.8) : 1; return *drop > 0.5 && flat(all[k].at, q.at) <= INTAKE_REACH; };
+    for (int round = 0, more = 1; more && round < 12; round++) { more = 0; for (size_t a = 0; a < feeds.size(); a++) for (size_t b = a + 1; b < feeds.size(); b++) { double d, f; if (flat(all[feeds[a].second].at, feeds[a].first->at) + flat(all[feeds[b].second].at, feeds[b].first->at) <= flat(all[feeds[b].second].at, feeds[a].first->at) + flat(all[feeds[a].second].at, feeds[b].first->at) + 0.3) continue; if (!gives(*feeds[a].first, feeds[b].second, &d, &f) || !gives(*feeds[b].first, feeds[a].second, &d, &f)) continue; std::swap(feeds[a].second, feeds[b].second); more = 1; } }
+    for (auto& e : feeds) { Node& q = *e.first; double d, f; if (!gives(q, e.second, &d, &f)) continue; q.drop = d; q.flow = f; q.mw = std::min(HYDRO_MW, HYDRO_PER_M * d) * f; Intake& w = intakes[all[e.second].name]; w.turbine = all[q.i].name; const SBPlaced& b = all[e.second]; PenWay y;
+        const double top[3] = { 1.1, 1.9, -1.1 }, out_[3] = { 1.1, 1.9, -3.0 }, mouth[3] = { 1.1, 1.25, -3.1 }, in_[3] = { 1.1, 1.25, -6.0 }; double o[3]; SB_World(b.at, b.yaw, top, y.from); SB_World(b.at, b.yaw, out_, o); y.top[0] = o[0]; y.top[1] = o[2]; SB_World(q.at, q.yaw, mouth, y.to); SB_World(q.at, q.yaw, in_, y.in);
+        if (memcmp(&y, &w.way, sizeof y)) w.way = y, w.ground.clear(), w.wait_ = 0; }
     // ---- the grids of one class, and all that hang together through transformers
     std::vector<int> grid(n), whole(n); for (int i = 0; i < n; i++) grid[i] = find(net, i), whole[i] = i;
     for (int i = 0; i < n; i++) whole[find(whole, i)] = find(whole, grid[i]);
@@ -996,9 +1003,9 @@ static void Picture() {
     for (auto& t : stand) if (!strcmp(t.id, "stl_oheat") && flameOn.count(t.host)) { Draw w; memset(&w, 0, sizeof w); memcpy(w.at, t.at, sizeof w.at); w.yaw = t.yaw; w.kind = 3; w.thick = 0.3; d.push_back(w); }
     for (auto& q : nodes) if (light(q) && q.on && !lightsOff) { Draw x; memset(&x, 0, sizeof x); memcpy(x.at, q.at, sizeof x.at); x.yaw = q.yaw; x.kind = 7; x.load = !strcmp(q.user->id, "stl_mast"); d.push_back(x); }
     for (auto& e : intakes) if (!e.second.turbine.empty()) for (auto& q : nodes) if (q.kind == K_HYDRO && e.second.turbine == all[q.i].name) {
-        const Intake& w = e.second; Draw x; memset(&x, 0, sizeof x); memcpy(x.at, q.at, sizeof x.at); x.yaw = q.yaw; x.kind = 5; double p[PIPE + 1][3];
-        for (int k = 0; k <= PIPE; k++) { const double t = k / (double)PIPE; for (int j = 0; j < 3; j++) p[k][j] = w.from[j] + (w.to[j] - w.from[j]) * t; if (k && k < PIPE && (int)w.ground.size() == PIPE + 1 && w.ground[k] > -1e5) p[k][1] = w.ground[k] + 0.75; }
-        for (int k = 0; k < PIPE; k++) { auto& g_ = x.seg[k]; g_.on = true; g_.r = 0.42; for (int j = 0; j < 3; j++) { const double over = (p[k + 1][j] - p[k][j]) * 0.02; g_.a[j] = p[k][j] - over; g_.b[j] = p[k + 1][j] + over; } }
+        Intake& w = e.second; Draw x; memset(&x, 0, sizeof x); memcpy(x.at, q.at, sizeof x.at); x.yaw = q.yaw; x.kind = 5;
+        std::vector<double> now_; for (double v : w.ground) now_.push_back(round(v * 10) / 10); for (int j = 0; j < 3; j++) now_.push_back(w.way.from[j]), now_.push_back(w.way.to[j]), now_.push_back(w.way.in[j]); if (now_ != w.madeOf_) w.madeOf_ = now_, w.rods = Penstock(w.way, w.ground);      // only when the ground or an end has changed
+        for (size_t k = 0; k < w.rods.size() && k < (size_t)PEN_RODS; k++) { auto& g_ = x.seg[k]; g_.on = true; g_.r = w.rods[k].r; memcpy(g_.a, w.rods[k].a, 24); memcpy(g_.b, w.rods[k].b, 24); }
         d.push_back(x);
     }
     std::unordered_map<long long, std::vector<int>> c;
@@ -1099,10 +1106,10 @@ static void OnDraw(uintptr_t, uint8_t* item) {
             for (int j = 0; j < 3; j++) X[j] = j == 0 ? S_ : 0, Y[j] = j == 1 ? S_ : 0, Z[j] = j == 2 ? S_ : 0;
         } else {
             int a = (int)lround(lx / 0.06) + 1, b = (int)lround((y - 0.8) / 0.25), c_ = (int)lround(lz / 0.06) + 1, own = -1;
-            if (d.kind == 5) {                                 // four by three, inside the generator
-                const int u = (int)lround((lx + 0.45) / 0.3), w = (int)lround((lz + 0.5) / 0.3);
-                if (u < 0 || u > 3 || w < 0 || w > 2 || fabs(lx + 0.45 - 0.3 * u) > 0.03 || fabs(lz + 0.5 - 0.3 * w) > 0.03 || fabs(y - 2.85) > 0.12) continue;
-                own = w * 4 + u;
+            if (d.kind == 5) {                                 // six by four by two, inside the generator
+                const int u = (int)lround((lx + 0.45) / 0.18), w = (int)lround((lz + 0.5) / 0.2), v = (int)lround((y - 2.6) / 0.35);
+                if (u < 0 || u > 5 || w < 0 || w > 3 || v < 0 || v > 1 || fabs(lx + 0.45 - 0.18 * u) > 0.03 || fabs(lz + 0.5 - 0.2 * w) > 0.03 || fabs(y - 2.6 - 0.35 * v) > 0.12) continue;
+                own = (v * 4 + w) * 6 + u;
             } else {
             const bool mid = a == 1 && c_ == 1;                // the middle belongs to the solar tables' rods, and to other bodies on a pole
             if (a < 0 || a > 2 || b < 0 || b > 7 || c_ < 0 || c_ > 2 || (d.kind == 2) != mid || (d.kind == 2 && b > 5)) continue;
@@ -1136,6 +1143,7 @@ static void clock_(double s, char* o, size_t n) { const int v = (int)ceil(std::m
 #include "place.h"
 #include "layout.h"
 #include "menu.h"
+#include "stage.h"
 static int Card(bool host) {
     static char title[48], state[112], hint[96]; char back[24] = "", next[24] = "", take[24] = "";
     ml->KeyName(MOD, "back", back, sizeof back); ml->KeyName(MOD, "next", next, sizeof next); ml->KeyName(MOD, "take", take, sizeof take);
@@ -1210,6 +1218,7 @@ static bool Beside(const double* me, bool host, bool take) {
         c.state = state; if (hint[0]) c.hint = hint; ml->Card(&c); return true;
     }
     if (MakeCard(me, acts || mine() >= 1, take, &c, state, sizeof state, hint, sizeof hint, key, sizeof key)) { c.state = state; if (hint[0]) c.hint = hint; ml->Card(&c); return true; }
+    if (StageCard(me, acts || mine() >= 1, take, &c, state, sizeof state, hint, sizeof hint, key, sizeof key)) { c.state = state; if (hint[0]) c.hint = hint; ml->Card(&c); return true; }
     if (QuarryCard(me, acts, host, take, &c, state, sizeof state, hint, sizeof hint, key, sizeof key)) { c.state = state; if (hint[0]) c.hint = hint; ml->Card(&c); return true; }
     AcquireSRWLockShared(&askLock); bool shown = false;
     for (auto& f : bunkers) {
@@ -1365,7 +1374,7 @@ static void OnTick(uintptr_t site) {
         for (auto& s : stand) if (!strcmp(s.id, "stl_bin")) ran.push_back(Ran{ s.name, { s.at[0], s.at[1], s.at[2] }, s.yaw, 11, false });      // those that ran a second ago; a surge bin needs no power
         const double sec = std::min(5.0, since); since = 0;
         { char v[16] = ""; ml->Setting(MOD, "lights", v, sizeof v); lightsOff = !strcmp(v, "off"); v[0] = 0; ml->Setting(MOD, "buy_coal", v, sizeof v); buyCoal = !strcmp(v, "yes"); isHost = host; v[0] = 0; ml->Setting(MOD, "prospecting", v, sizeof v); prospecting = strcmp(v, "no") != 0; v[0] = 0; ml->Setting(MOD, "contracts", v, sizeof v); contracts_ = strcmp(v, "no") != 0 && !apiHeld(); anyBulk = false; for (int i = 0; i < n; i++) anyBulk |= !strcmp(all[i].id, "stl_bbox"); }
-        windNow = Wind(); Meet(n); if (shared) TakeTable(link_.view, &doneMask); if (host) MeetOil(n); Roofs(n); Survey(n, host); Gates(n); if (host) Scales(); Devs(n); { double m_[3]; Plans(n, ml->PlayerPos(site, m_) ? m_ : 0); } if (now - began > 15000 && adopt) { adopt = false; if (host) KeepJoints(); } if (host) { Dig(n, sec); Quarry(sec); Make(n, sec); Bulk(n, sec); Pours(site, n); Shift(sec); Taken(n, now - began < 20000); River(n, sec); Wheels(n, sec); Dispatch(); } DeckAt(n); Fire(n, sec, pumps); Share(); { bool any = false; for (auto& q : link_.guests) any |= q.second.on; if (host && !any) JointWrench(site, n, now); } if (host) { Chip(site, n, sec); Oil(n, sec); Burn(n, sec); Busy(); } Picture(); Movers();
+        windNow = Wind(); Meet(n); if (shared) TakeTable(link_.view, &doneMask); if (host) MeetOil(n); Roofs(n); Survey(n, host); Gates(n); if (host) Scales(); Devs(n); { double m_[3]; const bool k_ = ml->PlayerPos(site, m_); Plans(n, k_ ? m_ : 0); Stages(n, k_ ? m_ : 0); } if (now - began > 15000 && adopt) { adopt = false; if (host) KeepJoints(); } if (host) { Dig(n, sec); Quarry(sec); Make(n, sec); Bulk(n, sec); Pours(site, n); Shift(sec); Taken(n, now - began < 20000); River(n, sec); Wheels(n, sec); Dispatch(); } DeckAt(n); Fire(n, sec, pumps); Share(); { bool any = false; for (auto& q : link_.guests) any |= q.second.on; if (host && !any) JointWrench(site, n, now); } if (host) { Chip(site, n, sec); Oil(n, sec); Burn(n, sec); Busy(); } Picture(); Movers();
         {   static std::string was_; std::string now__; for (auto& p : problems) now__ += "; " + p;
             static DWORD said_; if (now__ != was_ && now - began > 8000 && (!said_ || now - said_ > 60000)) { said_ = now; was_ = now__; ml->Log(MOD, "making %.1f MW, using %.1f, selling %.1f of %.0f, $%.0f a minute; %zu spans, %zu cables%.600s", now_.wind + now_.solar + now_.hydro + now_.steam + now_.genset + now_.other, now_.used, now_.sold, lineSells, now_.perMin, lines.size(), drops.size(), now__.c_str()); }
         }
@@ -1408,7 +1417,7 @@ static void OnTick(uintptr_t site) {
     if (magnet++ % 300 == 0 && SB_Magnet(Face) && !faced) { faced = true; ml->Log(MOD, "footings turn to face their line"); }
     const bool menu_ = ml->KeyPressed(MOD, "menu") != 0;
     if (SB_Building()) { ClosePanel(); InHand(site); return; }
-    if (!ml->PlayerPos(site, me)) { ClosePanel(); return; }
+    if (!ml->PlayerPos(site, me)) { static double no_[3]; if (!(player != 0 && now - began > 5000 && MenuTick(menu_ && !KeysQuiet(now), no_, now))) ClosePanel(); return; }      // a guest whose place the loader does not know can still set the sound
     memcpy(eye_, me, sizeof eye_); const bool bolt = ml->KeyPressed(MOD, "bolt") != 0;
     if (MenuTick(menu_ && !KeysQuiet(now), me, now) || KeysQuiet(now)) return;
     const bool showing = (haveOffice && flat(me, office) < 6) || (cardUntil && (int)(cardUntil - now) > 0);
@@ -1438,7 +1447,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     if (why != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(h);
     if (!(ml = MLBind())) return TRUE;
-    if (ml->version >= 4 && ml->luau) { ml->LuauFunction(MOD, "stl_grid", "ask", &LuaAsk); ml->LuauFunction(MOD, "stl_grid", "note", &LuaNote); ml->LuauFunction(MOD, "stl_grid", "tell", &LuaTell); ml->LuauFunction(MOD, "stl_grid", "weigh", &LuaWeigh); ml->LuauFunction(MOD, "stl_grid", "pour", &LuaPour); ml->LuauFunction(MOD, "stl_grid", "plan", &LuaPlan); ml->LuauFunction(MOD, "stl_grid", "shear", &LuaShear); ml->LuauFunction(MOD, "stl_grid", "magnet", &LuaMagnet); ml->LuauFunction(MOD, "stl_grid", "ground", &LuaGround); ml->LuauFunction(MOD, "stl_grid", "survey", &LuaSurvey); ml->LuauFunction(MOD, "stl_grid", "known", &LuaKnown); ml->LuauFunction(MOD, "stl_grid", "flag", &LuaFlag); ml->LuauFunction(MOD, "stl_grid", "order", &LuaOrder); ml->LuauFunction(MOD, "stl_grid", "place", &LuaPlace); ml->LuauFunction(MOD, "stl_grid", "sent", &LuaSent); ml->LuauFunction(MOD, "stl_grid", "sound", &LuaSound); ml->LuauFunction(MOD, "stl_grid", "loop", &LuaLoop); ml->LuauFunction(MOD, "stl_grid", "run", &LuaRun); ml->LuauFunction(MOD, "stl_grid", "running", &LuaRunning); ml->LuauFunction(MOD, "stl_grid", "bolted", &LuaBolted); ml->LuauFunction(MOD, "stl_grid", "count", &LuaCount); ml->LuauFunction(MOD, "stl_grid", "find", &LuaFind); ml->LuauFunction(MOD, "stl_grid", "store", &LuaStore); }
+    if (ml->version >= 4 && ml->luau) { ml->LuauFunction(MOD, "stl_grid", "ask", &LuaAsk); ml->LuauFunction(MOD, "stl_grid", "note", &LuaNote); ml->LuauFunction(MOD, "stl_grid", "tell", &LuaTell); ml->LuauFunction(MOD, "stl_grid", "weigh", &LuaWeigh); ml->LuauFunction(MOD, "stl_grid", "pour", &LuaPour); ml->LuauFunction(MOD, "stl_grid", "plan", &LuaPlan); ml->LuauFunction(MOD, "stl_grid", "shear", &LuaShear); ml->LuauFunction(MOD, "stl_grid", "magnet", &LuaMagnet); ml->LuauFunction(MOD, "stl_grid", "ground", &LuaGround); ml->LuauFunction(MOD, "stl_grid", "survey", &LuaSurvey); ml->LuauFunction(MOD, "stl_grid", "known", &LuaKnown); ml->LuauFunction(MOD, "stl_grid", "flag", &LuaFlag); ml->LuauFunction(MOD, "stl_grid", "order", &LuaOrder); ml->LuauFunction(MOD, "stl_grid", "place", &LuaPlace); ml->LuauFunction(MOD, "stl_grid", "sent", &LuaSent); ml->LuauFunction(MOD, "stl_grid", "sound", &LuaSound); ml->LuauFunction(MOD, "stl_grid", "loop", &LuaLoop); ml->LuauFunction(MOD, "stl_grid", "run", &LuaRun); ml->LuauFunction(MOD, "stl_grid", "running", &LuaRunning); ml->LuauFunction(MOD, "stl_grid", "bolted", &LuaBolted); ml->LuauFunction(MOD, "stl_grid", "count", &LuaCount); ml->LuauFunction(MOD, "stl_grid", "find", &LuaFind); ml->LuauFunction(MOD, "stl_grid", "map", &LuaMap); ml->LuauFunction(MOD, "stl_grid", "store", &LuaStore); }
     else ml->Log(MOD, "no extended Luau: fuel bunkers are off, coal boxes work");
     AddRows();
     link_.Start(ml, MOD, 5394002);

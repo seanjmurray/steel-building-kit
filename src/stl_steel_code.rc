@@ -1,7 +1,7 @@
 #include <winver.h>
 1 VERSIONINFO
-FILEVERSION 1,2,37,0
-PRODUCTVERSION 1,2,37,0
+FILEVERSION 1,2,44,0
+PRODUCTVERSION 1,2,44,0
 FILEFLAGSMASK 0x3f
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32
@@ -13,11 +13,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Taco's Mods"
       VALUE "FileDescription", "Steel Building Kit for Dirt Town: bolting, snapping and tag lines"
-      VALUE "FileVersion", "1.2.37"
+      VALUE "FileVersion", "1.2.44"
       VALUE "InternalName", "stl_steel_code"
       VALUE "OriginalFilename", "stl_steel_code.dll"
       VALUE "ProductName", "Steel Building Kit ADDON for CZ Site"
-      VALUE "ProductVersion", "1.2.37"
+      VALUE "ProductVersion", "1.2.44"
       VALUE "LegalCopyright", "Taco's Mods"
       VALUE "Comments", "Mod for the game Dirt Town. Source: https://github.com/seanjmurray/steel-building-kit"
     END
