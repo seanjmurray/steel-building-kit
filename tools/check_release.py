@@ -35,14 +35,10 @@ def changelog(version):
 
 
 def repository():
-    n = int(re.search(r"STLG_VersionV1\(void\)\s*\{\s*return (\d+)", read("src/api.h"))[1])
-    version = f"{n // 10000}.{n // 100 % 100}.{n % 100}"
-    print(f"src/api.h says {version}")
-    top = re.search(r"^## (\d+\.\d+\.\d+)", read("CHANGELOG.md"), re.M)[1]
-    need(top == version, f"CHANGELOG.md starts with {top}")
-    for rc in sorted((ROOT / "src").glob("*.rc")):
-        found = set(re.findall(r'"(?:File|Product)Version", "([\d.]+)"', rc.read_text(encoding="utf-8")))
-        need(found == {version}, f"src/{rc.name} says {', '.join(sorted(found))}")
+    version = re.search(r"^## (\d+\.\d+\.\d+)", read("CHANGELOG.md"), re.M)[1]
+    print(f"CHANGELOG.md starts with {version}")
+    need((ROOT / "checksums" / f"{version}.sha256").exists(), f"checksums/{version}.sha256 is there")
+    need(version in read("VERIFY.md"), f"VERIFY.md lists {version}")
     return version
 
 

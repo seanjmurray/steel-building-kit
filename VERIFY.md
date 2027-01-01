@@ -21,7 +21,3 @@ Every release has one fingerprint, its SHA-256. Change one byte and it is a diff
 | 1.2.21 | `Steel_Kit_for_modders.zip` | `9906c1b15902de856b8782d65bf35f86331ceeb1f2d31bd6cea1ee0917d68158` |
 
 The kit never asks for a password, never needs administrator rights, and never tells you to switch off your antivirus.
-
-## Build it yourself
-
-From 1.2.25 on, the source in `src` gives the two DLLs of the release byte for byte, with MinGW-w64 GCC 13 (win32 threads). The commands are in [BUILD](src/BUILD.md).

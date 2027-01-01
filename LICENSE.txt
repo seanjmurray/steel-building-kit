@@ -1,0 +1,37 @@
+LICENSE: Steel Building Kit ADDON for CZ Site, Grid and Contracts, Taco Valley, Taco's Mods Equipment
+
+Copyright (c) 2026-2027 Taco's Mods (seanjmurray). All rights reserved.
+This covers every version, also those that came out before this text was added.
+
+YOU MAY, FREE OF CHARGE
+1. Install and play the mods, alone and with others, on as many of your own computers as you like, and keep copies for yourself
+2. Make and publish videos, streams, pictures, guides and reviews with them, and earn money with those
+3. Share saves, site plans and layouts you built with them
+4. Change the files for your own use, and send us your corrections and translations
+5. Make and publish mods that need this one or work together with it. What is in the folder "modders" (the guide, the header
+   steel_kit_api.h, the example, the checker, the list of pieces) you may copy, change and ship with your own mods for this
+   purpose, also in paid ones. Name this kit as a requirement and link to its official page
+
+YOU MAY NOT, WITHOUT WRITTEN PERMISSION
+1. Upload or pass on the mods or parts of them anywhere else, changed or not: no mirrors, no packs, no "fixed" or renamed
+   versions. Link to the official pages instead
+2. Use our code, scripts, models, pictures, sounds, texts or layouts in another mod, game or product
+3. Take the program files apart to copy how they work into another mod. What the law allows you in spite of this, for example
+   to make programs work together, stays allowed
+4. Sell the mods, or ask money for access to them
+5. Remove our name or this text, or give the work out as your own
+6. Use the name "Taco's Mods" or its logo for your own mods, or in a way that looks as if we made or approved them
+
+NOT OURS
+- Sounds made from recordings given away freely (CC0): the recordings themselves are free for everyone. Who made them is in
+  README_STEEL_KIT.txt
+- Logos and names of content creators belong to them
+- Dirt Town belongs to its makers, and CZ Site Build, CZ Concrete Works and the other mods named here to theirs
+
+If you break these rules, your permission ends. Put it right within 14 days of hearing from us, the first time, and it is back.
+
+The mods come as they are, without any warranty. As far as the law allows, we are not liable for damage from using them. Make a
+copy of your saves first.
+
+Ask for permission, or tell us about a copy: Discord https://discord.gg/mrkXR2KN9g
+Official pages: https://www.nexusmods.com/dirttown/mods/766 and https://github.com/seanjmurray/steel-building-kit

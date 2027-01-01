@@ -40,7 +40,7 @@ Vehicles in the pictures are from the game or from other mods and are not includ
 
 ## Get it
 
-Download the finished mod from its [Nexus page](https://www.nexusmods.com/dirttown/mods/766) or from this repository's [Releases](https://github.com/seanjmurray/steel-building-kit/releases). The green *Code* button gives you the source, not the mod.
+Download the finished mod from its [Nexus page](https://www.nexusmods.com/dirttown/mods/766) or from this repository's [Releases](https://github.com/seanjmurray/steel-building-kit/releases). The green *Code* button does not give you the mod.
 
 You need the [Dirt Town Mod Loader](https://www.nexusmods.com/dirttown/mods/87) and [CZ Site Build](https://www.nexusmods.com/dirttown/mods/550). CZ Concrete Works is optional, for poured foundations, floors and walls. For big sites you want **CZ Opti** from the CZ Enhanced Pack: Taco Valley with its 633 pieces ran at more than 60 frames a second with it, and at 11 on another computer without it.
 
@@ -76,12 +76,21 @@ There is a [working example](modders/steel_addon_example) to copy and a [checker
 
 | Folder | Holds |
 |---|---|
-| `src` | the C++ and Luau source of both DLLs. See [BUILD](src/BUILD.md) |
 | `modders` | for modders: [guide](modders/README.md), example, checker, piece list and header |
 | `docs` | the manuals that come with the mod, and [how a release is made](docs/RELEASING.md) |
 | `checksums` | the fingerprint of every release |
 
-Models and sounds are in the download, not in the source.
+The source is not public. A modder or a tester who wants to check something can ask on the Discord.
+
+## License
+
+Copyright (c) 2026-2027 Taco's Mods. All rights reserved, for every version. The full text: [LICENSE](LICENSE.txt). In short:
+
+- **Yes:** play it, film it and earn with your videos, share your saves and layouts, and make mods that need the kit or work with it
+- **No, not without asking:** upload it or parts of it elsewhere, changed or not, or use its code, models, sounds or texts in something else
+- The folder `modders` is the exception: take what you need from it for your own mods
+
+Want to use something, or saw a copy? Tell us on the [Discord](https://discord.gg/mrkXR2KN9g).
 
 ## Thanks
 
