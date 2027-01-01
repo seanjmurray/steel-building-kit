@@ -316,7 +316,7 @@ Everything you built stays where it is. Coal boxes keep what is in them; new one
 
 NEEDS
 - Dirt Town game build 8bc760ee0dcf, Dirt Town Mod Loader, CZ Site Build
-- Steel Building Kit 1.2.37 (in this zip)
+- Steel Building Kit 1.2.44 (in this zip)
 
 INSTALL
 1. Close the game. Drag the folder "mods" from the zip onto your Dirt Town folder.

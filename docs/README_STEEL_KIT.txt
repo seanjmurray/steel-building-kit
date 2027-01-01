@@ -1,4 +1,4 @@
-Steel Building Kit ADDON for CZ Site 1.2.37
+Steel Building Kit ADDON for CZ Site 1.2.44
 by Taco's Mods
 
 Crane-built steel buildings, bridges, power, wind and water towers, mine plant and site equipment
@@ -146,11 +146,13 @@ other posts are bolted too. Take away what is under them and they fall. Until th
 The crane feels only the part on the chain, not the weight of the rest. It works when the host drives the crane.
 
 MULTIPLAYER
-- Everyone needs the same folders, in the same version, and the Mod Loader.
+- Everyone installs the same: Mod Loader, CZ's mods and the whole folder "mods" of this kit, all in the same versions.
+  The game can hand a guest the pieces, but not the code: without it they see no bolts and can neither bolt nor cut.
+- Something wrong? Both of you read on screen who has no link or another version. F6, page Crew shows it too.
 - Guests bolt and unbolt like the host: stand at an end, press N. Everyone sees the same bolts and
   cards. Building, buying and moving pieces in the building menu stays with the host.
 - The host decides who may bolt. Press F6 and open Crew: click what each player may do
-  (nothing / bolt / bolt and unbolt). The last row is for everyone new. It is kept for each player, also for the next session.
+  (nothing / bolt only / bolt, unbolt, cut). The last row is for everyone new. It is kept for each player, also for the next session.
 - A guest who opens Crew there sees what they may do.
 - "Build cards are hidden": press F6, Options.
 - No link to the host? The Bolting wrench (Site gear tab) still works then: put it down at an end.
@@ -196,6 +198,22 @@ how much hangs on it. Switch it off over the truck or the scrap bay.
   3.2 tonnes for one piece. Heavier pieces go to the shear or the crane
 - The machine feels the weight. Too much too far out and the magnet cannot hold it
 - Leave the seat and it lets go
+
+WRECKING BALL (tab Site gear)
+Hang it from a crane by the eye on top, with 8 to 12 m of chain, and start it swinging with the crane. Save first.
+- What counts is how hard it hits. The line on the screen says how loose a part is; blows add up until it comes off
+- Windows and doors come off first, then walls, floors, beams, and columns last. The 5 t ball hits twice as hard
+- What hung on the part comes down by the same rules as after a cut. Dropped on a roof, it goes on into what carries the roof
+- It breaks bolted steel of this kit only, not concrete and not other mods' buildings
+
+STAGING PAD (tab Planning and foundations)
+Have the parts of a site plan brought and laid out beside the job, in the order you build them.
+1. Set a site plan board and choose what to build. Lay its foundations: those are made at their place, not on the pad
+2. Set the pad within 150 m of it, where the crane reaches. It is 18 x 10 m and wants level ground
+3. Stand on it: the key on the card brings the next parts, as many as there is room for, at their price
+4. Green light shows the part to take next and where it goes. Once it is off the pad, its place stays lit until it is bolted
+Floors, walls and roofs lie in stacks, beams and columns in rows, bridge girders may stand out at both ends. Bring more
+whenever there is room. Parts too large for the pad come from the build menu.
 
 BUILD A SECTION ON THE GROUND, LIFT IT IN ONE PIECE
 1. Stand a column upright anywhere on level ground, look at it and press N: it is braced there
